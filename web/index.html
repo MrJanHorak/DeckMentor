@@ -36,6 +36,15 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 #setlist .transition{grid-column:1/-1;background:#192537;border-left:2px solid var(--a);padding:9px 12px;border-radius:4px;color:#c5d8e8;font-size:14px}
 #timing{padding:12px 16px;margin-top:12px;background:#172637;border-left:3px solid var(--a);border-radius:6px}
 #timing b{color:var(--a);margin-right:12px}
+#blends{max-height:310px;overflow:auto}
+#blends article{border-left:3px solid var(--a);background:#101927;border-radius:6px;margin:12px 0;padding:12px;overflow-wrap:anywhere}
+#blends article>b{display:block;color:var(--a)}
+#blends p{font-size:14px;margin:8px 0}
+#blends button{font-size:13px;padding:6px 9px}
+#blends .drill{margin-top:10px;width:100%;color:var(--a)}
+#review details{margin-top:14px}
+#review summary{cursor:pointer;color:var(--muted)}
+#history button{display:block;width:100%;text-align:left;margin:4px 0;font-size:13px}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
@@ -47,7 +56,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div id="msg" role="status">Press Play on A to start. Space toggles A, Enter toggles B. Use wired headphones.</div></section>
 <aside><div id="guide"><div class="spread"><span class="tag dot">● &nbsp; Coach</span><small id="step"></small></div>
 <select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
-<div id="review" hidden><h2>Session timeline</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="history"></div></div></aside></main>
+<div id="review" hidden><h2>Transition review</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="blends"></div><details open><summary>Session timeline</summary><div id="history"></div></details></div></aside></main>
 <section id="library" class="box inset"><div class="spread"><div class="row"><h2>Music library</h2><button id="toggleSet" aria-controls="planner">My set</button></div><div class="row"><small id="pick"></small><label class="file">＋ Add music<input id="files" multiple type="file" accept="audio/*" hidden></label></div></div>
 <section id="planner" hidden>
 <div class="spread"><h3>Set order</h3><div id="energyCurve" aria-label="Energy by track"></div></div>
@@ -61,6 +70,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @transitions@
 @planner@
 @timing@
+@review@
 @script@
 @explorer@
 @listen@</script></html>

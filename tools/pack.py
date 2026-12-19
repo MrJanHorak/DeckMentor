@@ -12,6 +12,7 @@ page=page.replace('@explorer@',(root/'web/explorer.js').read_text(encoding='utf8
 page=page.replace('@listen@',(root/'web/listen.js').read_text(encoding='utf8'))
 page=page.replace('@transitions@',(root/'web/transitions.js').read_text(encoding='utf8'))
 page=page.replace('@planner@',(root/'web/planner.js').read_text(encoding='utf8'))
+page=page.replace('@review@',(root/'web/review.js').read_text(encoding='utf8'))
 page=page.replace('@timing@',(root/'web/timing.js').read_text(encoding='utf8'))
 page=page.replace('@script@',(root/'web/studio.js').read_text(encoding='utf8'))
 (dist/'DeckMentor.html').write_text(page,encoding='utf8')

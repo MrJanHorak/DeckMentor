@@ -9,11 +9,11 @@ let tab=0, step=0, held=0, last=0, since=0, wasB=false, missed=false, recorder, 
 let completed=[];
 try {completed=JSON.parse(localStorage.getItem('dm-v1'))||[]} catch {}
 function log(text){
- const el=document.createElement('div'), t=Math.round(ctx.currentTime-starting);
+ const el=document.createElement(recorder?.state==='recording'?'button':'div'), t=Math.floor(ctx.currentTime-starting);
  el.textContent=(recorder?.state==='recording'?Math.floor(t/60)+'m '+t%60+'s   ':'')+text;
  if(recorder?.state==='recording'){
    el.style.cursor='pointer';
-   el.onclick=()=>{const audio=$('audio');if(!audio.hidden){audio.currentTime=Math.max(0,t-4);audio.play()}};
+   el.onclick=()=>replayMoment(t);
  }
  $('#history').prepend(el);
 }
@@ -244,7 +244,11 @@ function switchTo(n){
  all('nav button').forEach((el,i)=>el.classList.toggle('on',n===i));
  $('aside').hidden=n===2;$('main').classList.toggle('wide',n===2);
  $('#guide').hidden=n===3;$('#review').hidden=n!==3;
- $('#summary').textContent=completed.length+' exercises completed on this device.';
+ const count=$('#blends').childElementCount;
+ $('#summary').textContent=recorder?.state==='recording'?'Stop recording to review your blends.':
+  !$('#download').hidden?(count?count+' blend'+(count===1?'':'s')+' detected. Pause both decks to replay.':
+  'No sustained blend detected. Try playing both tracks with the crossfader near centre.') :
+  'Record a mix to revisit your transitions. '+completed.length+' exercises completed.';
  if(n<2){
   if(mode.selectedIndex===3)mode.selectedIndex=0;
   menu.replaceChildren();
@@ -265,6 +269,7 @@ mode.onchange=()=>{
 $('#tip').onclick=()=>{$('#hint').hidden=!$('#hint').hidden;$('#tip').textContent=$('#hint').hidden?'Show hint':'Hide hint'};
 $('#retry').onclick=restart;$('#next').onclick=advance;
 function judge(now){
+ if(recorder?.state==='recording')recordedBlends.sample(ctx.currentTime-starting,a,b);
  updateTiming(now,tab<2 && mode.selectedIndex<2,a,b);
  const dt=Math.min(.12,(now-last)/1000);last=now;
  const both=a.source&&b.source,mid=Math.abs(cross.value)<12;
@@ -309,22 +314,29 @@ function frame(now){decks.forEach(d=>d.draw());judge(now);requestAnimationFrame(
 $('#rec').onclick=()=>{
  ctx.resume();
  stopDemo();if(!window.MediaRecorder)return say('Recording is unavailable. Try current Chrome or Edge.');
- if(recorder?.state==='recording'){recorder.stop();return}
+ if(recorder?.state==='recording'){
+  $('#rec').disabled=true;
+  recordedBlends.finish();
+  recorder.stop();
+  return;
+ }
  if(!$('#download').hidden&&!confirm('Replace the recording in this tab? Save it first if needed.'))return;
  const chunks=[];
  recorder=new MediaRecorder(stream.stream);
  recorder.ondataavailable=e=>chunks.push(e.data);
  recorder.onstop=()=>{
+  $('#rec').disabled=false;
   const link=$('#download'), player=$('audio');
   if(player.src)URL.revokeObjectURL(player.src);
   player.src=link.href=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));
   link.download='DeckMentor.'+(recorder.mimeType.includes('mp4')?'mp4':'webm');
   player.hidden=link.hidden=false;$('#rec').textContent='● Record';
   if(rule()==='stop'&&tab<2)advance();
-  switchTo(3);say('Save the recording before closing this tab. Click a recorded event to seek.');
+  $('#review details').open=!$('#blends').childElementCount;
+  switchTo(3);say('Save the recording before closing this tab. Pause both decks to replay a transition.');
  };
  $('audio').pause();$('audio').hidden=$('#download').hidden=true;
- $('#history').replaceChildren();starting=ctx.currentTime;recorder.start();log('Recording started');$('#rec').textContent='■ Stop';
+ $('#blends').replaceChildren();$('#history').replaceChildren();starting=ctx.currentTime;recorder.start();log('Recording started');$('#rec').textContent='■ Stop';
 };
 document.onkeydown=e=>{
  if(e.repeat||$('#explorer').open||e.target.matches('input,select,button,audio'))return;

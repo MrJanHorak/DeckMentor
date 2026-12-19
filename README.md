@@ -33,6 +33,17 @@ Open **dist → DeckMentor.html** in Chrome or Edge. Keep the volume low to star
 
 On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and the waveform seeks. Four-beat loops use the entered BPM. Space and Enter toggle A and B while the page background has focus. The rotating discs show playback. Use the nudge buttons for timing corrections. The control guide is a schematic of the original SB.
 
+## Review your transitions
+
+1. Press **Record** before the first track starts. Try one blend using Sync and one by ear. Press **Stop** to open Review.
+2. Pause both decks and select **Replay** on a blend. Playback starts up to four seconds before the overlap. Listen for the moment the kicks separate or the bass changes hands.
+3. Select **Practise** on a timing card to open its drill. If you see **Check tempo**, try the Beatmatch by ear drill. For **Check timing**, match the speeds first, then nudge the incoming track. For **Beats together**, try the Bass swap drill.
+4. Use **Save recording** before closing the tab. The audio download does not include the review notes.
+
+![Transition review with track names, blend duration, Sync status and a replay button](docs/review.png)
+
+Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Only included tracks have verified beat timing. Use the session timeline to revisit other moments, including quick cuts.
+
 ## Practise beatmatching
 
 Choose **Practice → Beatmatch by ear** with **Full guide** or **Hints only**. Reset the pair and play both decks with Sync off. Read the timing tip under the decks.
@@ -91,7 +102,7 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 
 - `python tools/pack.py` produces dist/DeckMentor.html and dist/DeckMentor-source.zip using the standard library. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
 - `python tools/music.py` with NumPy regenerates the original practice arrangements. Existing native practice files must match the packaged files for grading. Move older modified files somewhere safe before launching a new build.
-- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input.
+- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/timing.js` and `node tests/review.js` for the coaching rules.
 - Before release, test Windows 11 and macOS on actual original SB hardware. Verify LEDs, pad modes, jog, cue isolation, USB reconnect, Filter Fade, latency, 60-minute recording, replay offsets, disabled controller and profile isolation. Confirm personal music and Serato metadata remain untouched. Conduct the planned five beginner and two experienced DJ sessions and measure unaided first transitions within 15 minutes. Signing, notarization and publication are outstanding.
 
 ## License
