@@ -42,6 +42,11 @@ DECKMENTOR    /    YOUR FIRST MIX
     Turn on 4 loop before saving to keep a four-beat loop instead.
     Shift-click a pad to clear it. The DDJ-SB uses Hot Cue mode.
 
+8   Rehearse your set
+    Open Party. Select a track and load it on a paused deck. Next
+    moves the selection only. Start each track yourself. Watch for
+    the underlined countdown in the final 20 seconds.
+
 The browser uses a subset of the original DDJ-SB controls. A native
 Mixxx-based build is in development for separate stereo headphone and
 speaker outputs. This package contains the browser studio only.

@@ -92,6 +92,14 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 **Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and harmonic relationships where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
 
+## Play a set in Party mode
+
+Use **+ Set** in the music library, then open **Party**. Pick a track from the queue, load it on a paused deck and press Play when ready. **Next** advances the selection only. You decide when to load, start and blend each track. If you reopen a set, use **Add music** to reselect any missing files.
+
+![Party view showing 18 seconds left on A and Velvet Line queued on B](docs/party.png)
+
+The clocks account for tempo changes. An underline warns when a playing deck has 20 seconds or less remaining. An active loop shows **Loop** until you exit it. Playing decks cannot be reloaded. The lesson controls and Reset pair are hidden while this view is open.
+
 ## Connect the original DDJ-SB
 
 Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or sampler in this edition. In Hot Cue mode the first four pads save or recall cues and loops. Shift + pad clears a slot. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.

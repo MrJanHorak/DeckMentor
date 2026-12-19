@@ -39,6 +39,7 @@ const setPlanner = (() => {
  }
  function render(changed=false){
   if(changed)save();
+  if(!document.querySelector("#party").hidden)partyView.refresh();
   toggle.textContent='My set · '+items.length;
   toggle.setAttribute('aria-expanded',String(!panel.hidden));
   list.replaceChildren();
@@ -105,5 +106,5 @@ const setPlanner = (() => {
   tracks.push({file,name:file.name,genre:'Local',bpm:saved?.bpm||0,key:keyNames.includes(saved?.key)?saved.key:'',manualKey:saved?.manualKey===true});
  }
  toggle.onclick=()=>{panel.hidden=!panel.hidden;render()};
- return {add,update,attach,render,identity};
+ return {add,update,attach,render,identity,resolve,entries:()=>items.slice()};
 })();

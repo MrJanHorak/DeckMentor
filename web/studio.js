@@ -85,6 +85,7 @@ class Deck{
    this.loopOff();this.unsync();this.other.unsync();this.offset=0;this.id=id;this.track=track;this.buffer=buf;
    this.find('h3').textContent=track.name;
    loadPads(this);
+   if(tab===4)say('Loaded '+track.name+' on '+names[this.i]+'. Check the faders before pressing Play.');
    setRange(this.slider,0);this.level();
    const data=buf.getChannelData(0), stride=Math.max(1,Math.floor(data.length/170));
    this.peaks=Array.from({length:170},(_,j)=>{
@@ -205,7 +206,7 @@ const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
 const targets={left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
- $('#title').textContent=tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
+ $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
  $('#step').textContent=done?'Complete':(step+1)+' / '+steps().length;
  $('#progress').value=step/steps().length;
  $('#action').textContent=done?'Lesson complete':rule()==='check'?'Listening check':'Try it now';
@@ -242,7 +243,10 @@ function switchTo(n){
  tab=n;
  all('nav button').forEach((el,i)=>el.classList.toggle('on',n===i));
  $('aside').hidden=n===2;$('main').classList.toggle('wide',n===2);
- $('#guide').hidden=n===3;$('#review').hidden=n!==3;
+ partyView.toggle(n===4);
+ $('#pair').hidden=mode.hidden=n===4;
+ document.body.classList.toggle('ear',n!==4 && mode.selectedIndex===2);
+ $('#guide').hidden=n>=3;$('#review').hidden=n!==3;
  const count=$('#blends').childElementCount;
  $('#summary').textContent=recorder?.state==='recording'?'Stop recording to review your blends.':
   !$('#download').hidden?(count?count+' blend'+(count===1?'':'s')+' detected. Pause both decks to replay.':
@@ -310,7 +314,7 @@ function judge(now){
  }
  wasB=!!b.source;
 }
-function frame(now){decks.forEach(d=>d.draw());judge(now);requestAnimationFrame(frame)}
+function frame(now){partyView.update(now);decks.forEach(d=>d.draw());judge(now);requestAnimationFrame(frame)}
 $('#rec').onclick=()=>{
  ctx.resume();
  stopDemo();if(!window.MediaRecorder)return say('Recording is unavailable. Try current Chrome or Edge.');

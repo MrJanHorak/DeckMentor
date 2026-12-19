@@ -148,6 +148,9 @@ with sync_playwright() as p:
     assert page.locator('#setlist select').first.input_value()=='5'
     load=page.get_by_role('button',name='Load 3.wav on B')
     assert load.is_disabled()
+    page.get_by_role('button',name='Party',exact=True).click()
+    assert page.locator('#stage0').is_disabled()
+    assert 'Reselect' in page.locator('#partyDetail').inner_text()
     page.locator('#files').set_input_files(str(root/'content/3.wav'))
     assert page.locator('.song').last.locator('input').input_value()=='85'
     assert page.get_by_label('Key for 3.wav').input_value()=='C'
@@ -167,6 +170,21 @@ with sync_playwright() as p:
     page.locator('#planner').screenshot(path='/tmp/set-preview.png')
     page.get_by_role('button',name='Move Slipstream up').click()
     assert 'outgoing' in page.locator('.transition').last.inner_text()
+    page.get_by_role('button',name='Party',exact=True).click()
+    assert page.locator('#pair').is_hidden()
+    page.click('#partyQueue button:first-child')
+    assert page.locator('#partyName').inner_text()=='Glass Arcade'
+    page.evaluate('a.play()')
+    page.wait_for_function("document.querySelector('#stage0').disabled")
+    page.click('#skipTrack')
+    assert page.locator('#partyName').inner_text()=='Velvet Line'
+    page.click('#stage1')
+    page.wait_for_function('b.id===1 && !b.source && !!a.source')
+    page.evaluate('a.seek(a.buffer.duration-18)')
+    page.wait_for_selector('#remaining0.ending')
+    page.screenshot(path='/tmp/party.png')
+    page.evaluate('a.pause()')
+    page.wait_for_function("!document.querySelector('#stage0').disabled")
     page.click('nav button:nth-child(4)')
     page.click('#practiceSummary')
     assert '1 logged' in page.locator('#practiceList').inner_text()
