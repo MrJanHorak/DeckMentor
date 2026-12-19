@@ -72,6 +72,12 @@ The tip compares playback positions against the included beat grids. It cannot h
 
 The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
 
+### Check the key before blending
+
+**Add music** also estimates major or minor key locally. A green key in the library is an estimate. If the field reads **Key**, the analysis may be pending or uncertain. Use the menu to correct it or select **Key** to clear it. Sharps represent equivalent flats, so choose C# for D♭. Add the track to **My set** to remember your choice.
+
+In **My set**, look for matching keys, relative pairs (Am and C) or neighbours on the circle of fifths (Am and Dm). Try overlapping the melodies, then try just the drums. These suggestions use the original recordings. Changing the tempo in this studio also changes pitch. Check in headphones before mixing.
+
 ## Save cues and loops
 
 Find the first kick in a track and press **1 · + Save**. Seek ahead and press pad 1 again to jump back. Playback continues if the track was running. To save a loop, turn on **4 loop** and press an empty pad. Recall it to repeat four beats from the saved start at the current BPM. Press **4 loop** again to exit. Shift-click a pad to clear it.
@@ -84,7 +90,7 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 ![Four-song set with energy ratings and suggestions for an EQ blend, a cut and a double-time transition](docs/set.png)
 
-**Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and matching original keys where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
+**Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and harmonic relationships where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
 
 ## Connect the original DDJ-SB
 
@@ -129,7 +135,7 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 
 - `python tools/pack.py` produces dist/DeckMentor.html, dist/DeckMentor-source.zip and dist/DeckMentor-offline.zip using the standard library. Run `python tests/package.py` to verify the portable bundle. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
 - `python tools/music.py` with NumPy regenerates the original practice arrangements. Existing native practice files must match the packaged files for grading. Move older modified files somewhere safe before launching a new build.
-- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/tempo.js`, `node tests/timing.js` and `node tests/review.js` for the coaching rules.
+- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/harmony.js`, `node tests/tempo.js`, `node tests/timing.js` and `node tests/review.js` for the coaching rules.
 - Before release, test Windows 11 and macOS on actual original SB hardware. Verify LEDs, pad modes, jog, cue isolation, USB reconnect, Filter Fade, latency, 60-minute recording, replay offsets, disabled controller and profile isolation. Confirm personal music and Serato metadata remain untouched. Conduct the planned five beginner and two experienced DJ sessions and measure unaided first transitions within 15 minutes. Signing, notarization and publication are outstanding.
 
 ## License

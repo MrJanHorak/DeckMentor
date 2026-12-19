@@ -19,7 +19,8 @@ function transitionAdvice(from,to){
  }else{
   hint='Quick cut · Leave Sync off. Cue a clean first beat and switch at the end of a phrase.';
  }
- if(from.key && from.key===to.key)hint+=' Both start in '+from.key+'.';
+ const keys=harmonicAdvice(from.key,to.key);
+ if(keys)hint+=' '+keys;
  if(to.energy-from.energy>=2)hint+=' Big energy lift. Save it for a room ready to move.';
  if(from.energy-to.energy>=2)hint+=' Energy drops here. Try it as a breather.';
  return hint;

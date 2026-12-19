@@ -14,6 +14,7 @@ page=page.replace('@transitions@',(root/'web/transitions.js').read_text(encoding
 page=page.replace('@planner@',(root/'web/planner.js').read_text(encoding='utf8'))
 page=page.replace('@review@',(root/'web/review.js').read_text(encoding='utf8'))
 page=page.replace('@tempo@',(root/'web/tempo.js').read_text(encoding='utf8'))
+page=page.replace('@harmony@',(root/'web/harmony.js').read_text(encoding='utf8'))
 page=page.replace('@pads@',(root/'web/pads.js').read_text(encoding='utf8'))
 page=page.replace('@progress@',(root/'web/progress.js').read_text(encoding='utf8'))
 page=page.replace('@midi@',(root/'web/midi.js').read_text(encoding='utf8'))

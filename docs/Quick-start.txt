@@ -32,7 +32,8 @@ DECKMENTOR    /    YOUR FIRST MIX
 
 6   Mix your own music
     Use Add music and check the BPM estimate. Edit it or use the half
-    and double buttons to correct the pulse. Use + Set
+    and double buttons to correct the pulse. Check the estimated key
+    by ear and choose a correction if necessary. Use + Set
     to plan the order. The browser needs you to reselect personal audio
     files after you reopen it. Music stays on your device.
 

@@ -77,7 +77,7 @@ const setPlanner = (() => {
     const prev=items[i-1];
     const hint=document.createElement('p');
     hint.className='transition';
-    hint.textContent=transitionAdvice({...prev,key:resolve(prev)?.key},{...item,key:track?.key});
+    hint.textContent=transitionAdvice({...prev,key:resolve(prev)?.key??prev.key},{...item,key:track?.key??item.key});
     row.append(hint);
    }
    row.append(title,energy,actions);
@@ -90,19 +90,19 @@ const setPlanner = (() => {
   ].filter(Boolean).join(' ');
  }
  function add(track){
-  items.push({id:identity(track),name:track.name,bpm:track.bpm,energy:track.energy||3});
+  items.push({id:identity(track),name:track.name,bpm:track.bpm,key:track.key,manualKey:track.manualKey,energy:track.energy||3});
   panel.hidden=false;
   render(true);
  }
  function update(track){
-  for(const item of items)if(item.id===identity(track))item.bpm=track.bpm;
+  for(const item of items)if(item.id===identity(track))Object.assign(item,{bpm:track.bpm,key:track.key,manualKey:track.manualKey});
   render(true);
  }
  function attach(file){
   const id=fileKey(file);
   if(tracks.some(t=>identity(t)===id))return;
   const saved=items.find(item=>item.id===id);
-  tracks.push({file,name:file.name,genre:'Local',bpm:saved?.bpm||0,key:'—'});
+  tracks.push({file,name:file.name,genre:'Local',bpm:saved?.bpm||0,key:keyNames.includes(saved?.key)?saved.key:'',manualKey:saved?.manualKey===true});
  }
  toggle.onclick=()=>{panel.hidden=!panel.hidden;render()};
  return {add,update,attach,render,identity};

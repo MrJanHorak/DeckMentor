@@ -121,6 +121,9 @@ with sync_playwright() as p:
     page.wait_for_function('a.id===6')
     page.wait_for_function("tracks[6].analysis==='Estimated BPM'")
     assert abs(page.evaluate("tracks[6].bpm")-85)<.4
+    key=page.get_by_label('Key for 3.wav')
+    assert key.input_value() in ('Em','')
+    key.select_option('C')
     page.locator('.song').last.get_by_title('Double BPM').click()
     assert abs(page.evaluate('tracks[6].bpm')-170)<.8
     page.locator('.song').last.get_by_title('Halve BPM').click()
@@ -147,6 +150,8 @@ with sync_playwright() as p:
     assert load.is_disabled()
     page.locator('#files').set_input_files(str(root/'content/3.wav'))
     assert page.locator('.song').last.locator('input').input_value()=='85'
+    assert page.get_by_label('Key for 3.wav').input_value()=='C'
+    assert 'Relative keys' in page.locator('.transition').first.inner_text()
     load.click()
     page.wait_for_function('b.id===6')
     page.evaluate('midi({data:[0x98,3,127]})')

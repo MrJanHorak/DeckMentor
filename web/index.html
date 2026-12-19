@@ -54,6 +54,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 #practice{margin:15px 0}#practiceSummary{cursor:pointer;color:var(--a)}
 #practiceList button{display:block;width:100%;text-align:left;margin-top:6px}
 #practiceList small{display:block;font-weight:400}
+.song select{width:66px;padding:5px}.song select.estimated{color:var(--a)}@media(max-width:680px){.song span:nth-child(4){display:block}}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
@@ -83,6 +84,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <output id="midiEvent"></output>
 </section></dialog>
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
+@harmony@
 @transitions@
 @planner@
 @tempo@
