@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'content/**'
       - 'tests/coach.cpp'
+      - 'tests/windows_bundle.py'
 
 permissions:
   contents: read
@@ -54,14 +55,10 @@ jobs:
           cmake --install build --prefix "%CD%\dist\DeckMentor"
       - name: Verify portable bundle and version command
         shell: pwsh
-        working-directory: dist/DeckMentor
         run: |
-          foreach ($file in 'mixxx.exe','controllers/Pioneer-DDJ-SB.midi.xml','platforms/qwindows.dll','sqldrivers/qsqlite.dll') {
-            if (!(Test-Path $file)) { throw "Missing $file" }
-          }
-          $app = Start-Process .\mixxx.exe -ArgumentList '--version' -PassThru
-          if (!$app.WaitForExit(60000) -or $app.ExitCode -ne 0) { throw 'Version check failed' }
-          Copy-Item ../../LICENSE,../../LICENSE-Mixxx,../../README.md .
+          python tests/windows_bundle.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item LICENSE,LICENSE-Mixxx,README.md dist/DeckMentor/
       - uses: actions/upload-artifact@v6
         with:
           name: DeckMentor-Windows-x64-development
