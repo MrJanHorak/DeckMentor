@@ -265,6 +265,7 @@ mode.onchange=()=>{
 $('#tip').onclick=()=>{$('#hint').hidden=!$('#hint').hidden;$('#tip').textContent=$('#hint').hidden?'Show hint':'Hide hint'};
 $('#retry').onclick=restart;$('#next').onclick=advance;
 function judge(now){
+ updateTiming(now,tab<2 && mode.selectedIndex<2,a,b);
  const dt=Math.min(.12,(now-last)/1000);last=now;
  const both=a.source&&b.source,mid=Math.abs(cross.value)<12;
  const matched=both&&a.bpm&&b.bpm&&Math.abs(a.bpm-b.bpm)<=.25;
@@ -287,10 +288,11 @@ function judge(now){
   }
   if(rule()==='count'){held=a.source?held+dt*a.bpm/60:0;tests.count=held>=8}
   if(rule()==='align'){
-   const ok=a.id<6&&b.id<6;
-   held=ok&&matched&&phase<.09?held+dt:0;
+   const ok=!a.track?.file&&!b.track?.file;
+   const usingSync=courses[menu.value].name==='Beatmatch by ear'&&(a.lock||b.lock);
+   held=ok&&!usingSync&&matched&&phase<.09?held+dt:0;
    tests.align=held>=4;
-   feedback=ok?'Aligned for '+held.toFixed(1)+' / 4 seconds':'Reset the practice pair for timing checks.';
+   feedback=usingSync?'Release Sync to practise by ear.':ok?'Aligned for '+held.toFixed(1)+' / 4 seconds':'Reset the practice pair for timing checks.';
   }
   if(rule()==='phrase'){
    if(!b.source)missed=false;

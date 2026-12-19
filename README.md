@@ -33,6 +33,16 @@ Open **dist → DeckMentor.html** in Chrome or Edge. Keep the volume low to star
 
 On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and the waveform seeks. Four-beat loops use the entered BPM. Space and Enter toggle A and B while the page background has focus. The rotating discs show playback. Use the nudge buttons for timing corrections. The control guide is a schematic of the original SB.
 
+## Practise beatmatching
+
+Choose **Practice → Beatmatch by ear** with **Full guide** or **Hints only**. Reset the pair and play both decks with Sync off. Read the timing tip under the decks.
+
+1. Use A as your reference. B starts at 118 BPM and falls behind A at 120 BPM. Move B’s tempo slider to the right until the two kicks stop drifting apart.
+2. If B sounds early, tap **− Nudge** on B. If it sounds late, tap **+ Nudge**. Each tap changes playback position by 25 milliseconds. Hold alignment for four seconds.
+3. Try **Ear training** to hide the timing tip and practise the same correction by listening. **Mix** and **Review** also hide the tip.
+
+The tip compares playback positions against the included beat grids. It cannot hear your room or measure hardware latency. For local files, enter BPM to compare tempos and judge beat alignment by ear.
+
 ## Headphones and music
 
 **Headphone practice** uses wired headphones and Split cue. The left ear hears the audience feed, the right ear hears channels selected with PFL. This intentionally routes cue audio to the right channel. Disconnect speakers before enabling it. The recording contains the stereo master only. The native mixer supports physical stereo Main and Headphones pairs.

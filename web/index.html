@@ -34,6 +34,8 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @media(max-width:540px){.song{grid-template-columns:1fr auto}.song .row{grid-column:1/-1}}
 
 #setlist .transition{grid-column:1/-1;background:#192537;border-left:2px solid var(--a);padding:9px 12px;border-radius:4px;color:#c5d8e8;font-size:14px}
+#timing{padding:12px 16px;margin-top:12px;background:#172637;border-left:3px solid var(--a);border-radius:6px}
+#timing b{color:var(--a);margin-right:12px}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
@@ -41,6 +43,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div class="spread"><div><div class="tag">Offline studio &nbsp; / &nbsp; Two decks</div><h1 id="title">First smooth blend</h1></div>
 <div class="row"><button id="pair">Reset pair</button><select id="mode" aria-label="Assistance"><option>Full guide</option><option>Hints only</option><option>Ear training</option><option>Off</option></select></div></div>
 <main><section><div class="box"><div class="rig"><div class="deck"></div><div class="mix"><span class="tag">Mixer</span><div id="knobs"></div><div class="row"><button id="pfl0" style="--c:var(--a)">PFL A</button><button id="pfl1" style="--c:var(--b)">PFL B</button></div><label><input type="checkbox" id="split"> Split cue</label><hr><label class="tag" for="cross">Crossfader</label><div class="row">A<input type="range" id="cross" min="-100" max="100" value="0">B</div><output id="bars">Ready</output></div><div class="deck"></div></div></div>
+<div id="timing" hidden><b></b><span></span></div>
 <div id="msg" role="status">Press Play on A to start. Space toggles A, Enter toggles B. Use wired headphones.</div></section>
 <aside><div id="guide"><div class="spread"><span class="tag dot">● &nbsp; Coach</span><small id="step"></small></div>
 <select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
@@ -57,6 +60,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
 @transitions@
 @planner@
+@timing@
 @script@
 @explorer@
 @listen@</script></html>
