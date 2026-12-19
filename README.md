@@ -1,10 +1,29 @@
 # DeckMentor
 
-An offline DJ practice studio for the original Pioneer DDJ-SB and a Qt coaching panel for Mixxx 2.5.7. This is development software. Test your controller and audio outputs before using it at a party.
+Learn to mix on a Pioneer DDJ-SB or use the on-screen decks. Start with six included tracks, hear an example blend, then follow the highlighted controls to make your own transition.
+
+![DeckMentor showing the two practice decks, mixer, lesson steps and music library](docs/studio.png)
+
+## Start on Windows or macOS
+
+The **offline studio** runs in Chrome or Edge. The **[native desktop build](#native-desktop-build)** adds the full Mixxx audio engine and controller mapping. Both are in development. Test your controller and audio outputs before using them at a party.
+
+If you already have **DeckMentor.html**, open it in your browser and skip to [your first transition](#try-a-first-transition). No installation, account or internet connection is required for playback.
+
+### Build the offline studio from GitHub
+
+1. Choose **Code → Download ZIP** on the branch containing this README. Extract the ZIP.
+2. Install [Python 3.12 or later](https://www.python.org/downloads/) if needed. Open a terminal in the extracted folder containing this README.
+3. Run the command for your computer.
+
+| Computer | Command |
+| --- | --- |
+| Windows | `py -3 tools/pack.py` |
+| macOS | `python3 tools/pack.py` |
+
+Open **dist → DeckMentor.html** in Chrome or Edge. Keep the volume low to start. The file includes the lessons and audio. You can move it to another computer.
 
 ## Try a first transition
-
-From a source checkout, run `python tools/pack.py` with Python 3.12 or later. Open `dist/DeckMentor.html` in a current desktop Chrome or Edge. Everything in the studio is embedded. No account, upload, installation or internet connection is required. Start at a low listening level.
 
 1. Choose **Learn → First smooth blend** and press **Hear a blend**. Hear the incoming hats, then the bass change at four seconds.
 2. Move the highlighted crossfader fully left. Press **Play** on A and count four kicks per bar. Keep both VOL sliders up.
@@ -14,15 +33,23 @@ From a source checkout, run `python tools/pack.py` with Python 3.12 or later. Op
 
 On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and the waveform seeks. Four-beat loops use the entered BPM. Space and Enter toggle A and B while the page background has focus. The rotating discs show playback. Use the nudge buttons for timing corrections. The control guide is a schematic of the original SB.
 
+## Headphones and music
+
 **Headphone practice** uses wired headphones and Split cue. The left ear hears the audience feed, the right ear hears channels selected with PFL. This intentionally routes cue audio to the right channel. Disconnect speakers before enabling it. The recording contains the stereo master only. The native mixer supports physical stereo Main and Headphones pairs.
 
 **Music** accepts formats your browser can decode. Enter the original BPM beside imported tracks before using Sync. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
 
-**Set planning** · Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, change energy from 1 to 5, and load either deck. The bars show the sequence of energy ratings. The browser stores the order, energy, BPM and file identifiers locally when storage is available. After reopening the same page, use **Add music** to reselect your files. Matching uses the filename, size and last modification time. Remove stale entries if you have edited the audio. The audio itself stays on your device.
+## Plan a party set
+
+Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, change energy from 1 to 5, and load either deck. The bars show the sequence of energy ratings. The browser stores the order, energy, BPM and file identifiers locally when storage is available. After reopening the same page, use **Add music** to reselect your files. Matching uses the filename, size and last modification time. Remove stale entries if you have edited the audio. The audio itself stays on your device.
+
+![Four-song set with energy ratings and suggestions for an EQ blend, a cut and a double-time transition](docs/set.png)
 
 **Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and matching original keys where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
 
-**Controller** · Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or performance pad mapping in this edition. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
+## Connect the original DDJ-SB
+
+Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or performance pad mapping in this edition. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
 
 The web studio remembers completed exercises in browser storage where available. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
@@ -41,6 +68,8 @@ Install CMake, a C++20 compiler, Qt 6 with SQLite and the Mixxx build dependenci
 Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For development, launch the mixxx executable from the project root with `--resource-path vendor/mixxx-2.5.7/res/`. For a bundle use the executable inside Contents/MacOS. The regular Qt Widgets UI hosts the mentor. Use the default legacy UI, not a QML build. The overlay keeps Mixxx’s original library, deck, track analysis, effects, recording, shortcuts and controller manager. Engine Prime export and the optional external KeyFinder backend are disabled in the build helper.
 
 ### Native setup and use
+
+![Native coaching panel with Glass Arcade and Velvet Line loaded](docs/native.png)
 
 1. Select **Setup**. Enable the Pioneer DDJ-SB mapping in Controllers, keeping the deck layers on A and B. For mouse-only practice select your computer’s stereo output. In Sound Hardware assign separate Main and Headphones stereo pairs if the driver exposes them. Test both at low volume. If channels are missing check the operating system’s audio device configuration and compatible Pioneer drivers. Use wired audio and increase the buffer if you hear dropouts.
 2. Choose **Load pair** with both decks stopped. Allow analysis to finish, set both channel faders up, centre EQ and check the crossfader assignments. Follow the coach. PFL means headphone cue. The physical master and headphone volume controls require a listening check.
