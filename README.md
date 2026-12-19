@@ -147,6 +147,20 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 4. Select a recording folder under Preferences. Review displays the latest 300 events, including starts, crossfader endpoints, bass cuts and peaks. Stop recording, pause A, choose a recorded event and select **Cue replay on A**. Then press Play. Timing is approximate, especially at recording splits. Start a new recording for each practice attempt.
 5. The native profile defaults to ~/.deckmentor/ with a separate Mixxx library, a Practice folder and mentor.sqlite for local achievements, playlist and timeline. The coach observes control values on the UI thread every 60 ms. It can miss shorter events. Timing checks rely on the bundled practice files. Headroom checks are meter-based and do not assess sound quality. Listening and song selection are self-assessed.
 
+### Use the native Party and Progress tabs
+
+In **Set planner**, add Glass Arcade and Velvet Line. Switch to **Party** and load the first track on A. Press **Next** and load the second on B. The two tabs share the same selection and playlist. Next moves the selection without starting playback. The coach disables loading on playing decks. Use **Mix** or your controller to start each track.
+
+![Native Party panel with two active playback clocks, a shared set and live tempo comparison](docs/native-party.png)
+
+The countdown accounts for tempo changes. Yellow text and an exclamation mark warn at 20 seconds remaining. An active loop replaces the time with **Loop**. The coach compares the selected track with deck A, or uses B when only B is playing. With both decks playing, selecting A compares it against B. Once the target is loaded the coach uses the live tempo gap.
+
+Local songs need to be loaded onto a deck in the current session for the coach to see Mixxx's available BPM and key. Let analysis finish first. Key advice uses original track keys. Check by ear when using pitch adjustments.
+
+In **Progress**, choose a lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
+
+![Native Progress panel after one completed transition](docs/native-progress.png)
+
 ## Development and checks
 
 - `python tools/pack.py` produces dist/DeckMentor.html, dist/DeckMentor-source.zip and dist/DeckMentor-offline.zip using the standard library. Run `python tests/package.py` to verify the portable bundle. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
@@ -162,4 +176,4 @@ DeckMentor code, lessons and original synthesized practice tracks are distribute
 
 The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and a fresh temporary HOME, and run in English with --safe-mode and the absolute resource directory. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
 
-In the development Linux container the integration check passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/runs/50539406515) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. Intel Mac builds are unverified. The Apple silicon build passed the checks described above.
+The Linux integration check loaded the practice pair, completed a nine-step blend, verified both Party load guards, advanced the shared queue, checked live tempo and harmonic advice, and reopened a drill from Progress. It passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/runs/50539406515) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. Intel Mac builds are unverified. The Apple silicon build passed the checks described above.
