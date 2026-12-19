@@ -90,7 +90,7 @@ Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Conn
 
 ![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
 
-The web studio remembers completed exercises in browser storage where available. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
+Under **Review → Practice log**, open any of the 11 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
 ## Native desktop build
 
