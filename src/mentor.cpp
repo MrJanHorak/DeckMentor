@@ -1,5 +1,7 @@
 #include "mentor.h"
 #include "coach.h"
+#include "party.h"
+#include "track/keyutils.h"
 #include <QtWidgets>
 #include <QtSql>
 #include "control/controlproxy.h"
@@ -66,6 +68,9 @@ struct Mentor::Studio {
     QSlider *fade = new QSlider(Qt::Horizontal);
     QLabel *device, *instruction, *hint, *meter, *readout, *status, *position;
     QPushButton *confirm, *tip;
+    QLabel *clocks[2], *partyNote, *plannerNote;
+    QPushButton *stage[2], *nextTrack;
+    QHash<QString,QPair<double,int>> metadata;
     QMap<QString,QPushButton*> diagram;
 
     double value(QString g, QString key) {
@@ -84,8 +89,14 @@ struct Mentor::Studio {
         if (!player) return out;
         auto track = player->getLoadedTrack();
         if (track) {
-            out.name = QFileInfo(track->getLocation()).completeBaseName();
+            out.path = track->getLocation();
+            out.name = QFileInfo(out.path).completeBaseName();
             out.practice = paths.indexOf(track->getLocation());
+            out.duration = track->getDuration();
+            out.rate = value(g,"rate_ratio");
+            out.key = int(track->getKey());
+            if(out.practice<0)metadata.insert(track->getLocation(),qMakePair(track->getBpm(),out.key));
+            else out.key=int(KeyUtils::guessKeyFromText(tracks.at(out.practice)["key"].toString()));
         }
         out.play = value(g,"play")>0;
         out.pfl = value(g,"pfl")>0;
@@ -254,7 +265,10 @@ struct Mentor::Studio {
             auto info=[](const dm::Deck& d){
                 return QString("%1 %2  %3").arg(d.play?"▶":"Ⅱ",d.name.left(15)).arg(d.bpm,0,'f',1);
             };
-            readout->setText(help->currentIndex()==2?"Ear training · listen for double kicks":
+            if(pages->currentIndex()==3)updateParty(f);
+            if(pages->currentIndex()==1)plannerNote->setText(set->currentItem()?
+                    adviceFor(set->currentItem(),f):"Choose a track to plan your transition.");
+            readout->setText(help->currentIndex()==2 && pages->currentIndex()==0?"Ear training · listen for double kicks":
                     QString("A   %1     /     B   %2").arg(info(f.a),info(f.b)));
             QString msg;
             if (f.peak) msg="Peak detected · lower gain";
@@ -313,6 +327,80 @@ struct Mentor::Studio {
         meter=label(layout);
     }
 
+    void party(QVBoxLayout* layout) {
+        auto* times=row(layout);
+        for (int d=0;d<2;++d) {
+            clocks[d]=new QLabel;
+            clocks[d]->setAlignment(Qt::AlignCenter);
+            times->addWidget(clocks[d]);
+        }
+        label(layout,"UP NEXT    /    Select a track, then load a paused deck.")->setObjectName("accent");
+        auto* queue=new QListView;
+        queue->setModel(set->model());
+        queue->setSelectionModel(set->selectionModel());
+        queue->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        queue->setAlternatingRowColors(true);
+        layout->addWidget(queue);
+        auto* actions=row(layout);
+        for(int d=0;d<2;++d) {
+            stage[d]=button(actions,d?"Load B":"Load A",[this,d]{
+                if (auto* item=set->currentItem()) load(item->data(Qt::UserRole).toString(),d);
+            });
+            stage[d]->setEnabled(false);
+        }
+        nextTrack=button(actions,"Next ↓",[this,queue]{
+            const int next=set->currentRow()+1;
+            if(next<set->count()) {
+                set->setCurrentRow(next);
+                queue->scrollTo(queue->currentIndex());
+            }
+        });
+        partyNote=label(layout);
+        label(layout,"Next changes the selection only. Start playback on the controller or in Mix.");
+    }
+
+    void updateParty(const dm::Frame& f) {
+        if (set->currentRow()<0 && set->count()) set->setCurrentRow(0);
+        auto* item=set->currentItem();
+        nextTrack->setEnabled(item && set->currentRow()+1<set->count());
+        for(int d=0;d<2;++d) {
+            const auto& current=d?f.b:f.a;
+            const auto time=dm::remaining(current.duration,current.position,current.rate,current.loop,current.play);
+            const QString side=d?"B":"A";
+            clocks[d]->setText(side+"   "+time.text+(time.ending?"   !":""));
+            const QString style=QString("font-size:22px;font-weight:bold;padding:8px;color:%1;background:#172234")
+                    .arg(time.ending?"#ffda82":d?"#ffa579":"#75f1d3");
+            if(clocks[d]->styleSheet()!=style) clocks[d]->setStyleSheet(style);
+            stage[d]->setEnabled(item && !current.play);
+            stage[d]->setText(QString(current.play?"%1 playing":"Load %1").arg(side));
+        }
+        partyNote->setText(item?adviceFor(item,f):"Add music in Set planner to build your queue.");
+    }
+
+    QString adviceFor(QListWidgetItem* item,const dm::Frame& f) {
+        const auto path=item->data(Qt::UserRole).toString();
+        if(path.isEmpty())return "Missing practice file. Check the Practice folder.";
+        const bool fromB=f.b.play && (!f.a.play || (path==f.a.path && path!=f.b.path));
+        const auto& source=fromB?f.b:f.a;
+        const auto& target=fromB?f.a:f.b;
+        const int id=paths.indexOf(path);
+        const auto candidate=metadata.value(path);
+        const double bpm=id>=0?tracks.at(id)["bpm"].toDouble():candidate.first;
+        const int key=id>=0?int(KeyUtils::guessKeyFromText(tracks.at(id)["key"].toString())):candidate.second;
+        const auto prefix=QString("From %1   ·   Energy %2/5\n").arg(fromB?"B":"A")
+                .arg(item->data(Qt::UserRole+1).toInt());
+        if(source.bpm<=0)return "Start the outgoing deck to compare tracks.";
+        if(path==source.path)return prefix+"Already on the reference deck. Choose the next track.";
+        const auto keys=dm::harmony(source.key,key);
+        if(path==target.path && target.bpm>0) {
+            const QString live=std::abs(source.bpm-target.bpm)<=.25?
+                    "Live tempos match. Check the downbeats by ear.":
+                    QString("Live tempo gap %1 BPM. Check the pitch sliders.").arg(std::abs(source.bpm-target.bpm),0,'f',1);
+            return prefix+live+(keys.isEmpty()?QString():"\nOriginal keys · "+keys);
+        }
+        return prefix+dm::transition(source.bpm,bpm)+(keys.isEmpty()?QString():"\nOriginal keys · "+keys);
+    }
+
     void planner(QVBoxLayout* layout) {
         auto* library=new QComboBox;
         for (QJsonValue t:tracks)
@@ -337,21 +425,7 @@ struct Mentor::Studio {
             if(set->currentItem()) load(set->currentItem()->data(Qt::UserRole).toString(),d);
         });
         button(actions,"Remove",[this]{delete set->takeItem(set->currentRow());saveSet();});
-        auto* advice=label(layout,"Choose a track to plan a transition from A.");
-        QObject::connect(set,&QListWidget::currentItemChanged,ui,[this,advice](QListWidgetItem* item){
-            if (!item) return;
-            const auto a=deck(0);
-            int id=paths.indexOf(item->data(Qt::UserRole).toString());
-            if (a.bpm<=0 || id<0) {
-                advice->setText("Load both decks to compare tempo and key in Mix. Try a short cut between unrelated tempos.");
-                return;
-            }
-            double ratio=tracks.at(id)["bpm"].toDouble()/a.bpm;
-            QString note=std::abs(1-ratio)<.06?"Close tempo · try an eight-bar EQ blend.":
-                (std::abs(.5-ratio)<.025||std::abs(2-ratio)<.05)?"Half/double time · count the shared pulse.":"Wide tempo gap · cut on a downbeat.";
-            if (a.practice>=0 && tracks.at(id)["key"]==tracks.at(a.practice)["key"]) note+=" Same original key.";
-            advice->setText(note);
-        });
+        plannerNote=label(layout);
         QObject::connect(set,&QListWidget::itemDoubleClicked,ui,[this](QListWidgetItem* item){
             bool ok=false;
             int e=QInputDialog::getInt(ui,"Set energy","1 warm-up   →   5 peak",item->data(Qt::UserRole+1).toInt(),1,5,1,&ok);
@@ -389,11 +463,12 @@ struct Mentor::Studio {
             QWidget{background:#101723;color:#e5efff;font-size:14px}
             QTabWidget::pane{border:0}
             QPushButton,QComboBox,QTabBar::tab{background:#22304a;padding:8px;border:1px solid #354561;border-radius:6px}
+            QPushButton:disabled{color:#8894ab;background:#172234}
             QPushButton:hover,QComboBox:hover,QTabBar::tab:selected{background:#334767;color:#80ffdd}
             QPushButton:focus{border:1px solid #72e7c6}
-            QListWidget{background:#172234;alternate-background-color:#202c40;border:none}
-            QListWidget::item{padding:7px}
-            QListWidget::item:selected{background:#304968;color:white}
+            QListView{background:#172234;alternate-background-color:#202c40;border:none}
+            QListView::item{padding:7px}
+            QListView::item:selected{background:#304968;color:white}
             QLabel#accent{color:#75f1d3;font-weight:bold}
             QLabel#copy{font-size:18px;padding:6px 0}
             QSlider::groove:horizontal{height:5px;background:#415477}
@@ -466,6 +541,7 @@ struct Mentor::Studio {
         timeline->setAlternatingRowColors(true);
         history->addWidget(timeline);
         button(history,"Cue replay on A",[this]{replay();});
+        party(tab("Party"));
         QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){if(i==2)review();});
         QObject::connect(course,&QComboBox::currentIndexChanged,ui,[this]{reset();});
         QObject::connect(help,&QComboBox::currentIndexChanged,ui,[this](int i){
