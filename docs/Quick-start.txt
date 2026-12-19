@@ -1,0 +1,43 @@
+DECKMENTOR    /    YOUR FIRST MIX
+
+1   Open the studio
+    Extract the whole ZIP. Open DeckMentor.html in Chrome or Edge on
+    Windows or macOS. Start at low volume. No installation required.
+    If you see code, open the HTML file with your browser.
+
+2   Choose your controls
+    Start with the on-screen controls, or close Serato, connect your
+    original DDJ-SB over USB, then click Connect DDJ-SB. Allow MIDI
+    access if prompted. The browser plays through its audio output.
+    Leave Split cue off for speakers. It is for wired headphones only.
+
+3   Listen first
+    In Learn, choose First smooth blend and click Hear a blend.
+    Listen for the change of bassline about halfway through.
+
+4   Try it
+    Press Reset pair. Move the crossfader left. Press Record, then
+    Play on A. Count four kicks per bar. Turn B's LOW all the way down.
+    Press Sync on B. At the start of the next eight-bar phrase, play B.
+
+    Gradually move the crossfader to centre. Lower A's LOW. Bring B's
+    LOW to centre on the next downbeat. Double-click an EQ slider to
+    centre it. Fade fully right. Pause A.
+
+5   Listen back
+    Press Stop to finish recording. Pause B. In Review, press Replay
+    to hear the lead-in to your transition. Did the bass disappear or
+    get much louder? Try the Bass swap drill. Save the recording before
+    closing the tab. Select Reset pair to start again.
+
+6   Mix your own music
+    Use Add music and enter the original BPM in the library. Use + Set
+    to plan the order. The browser needs you to reselect personal audio
+    files after you reopen it. Music stays on your device.
+
+The browser uses a subset of the original DDJ-SB controls. A native
+Mixxx-based build is in development for separate stereo headphone and
+speaker outputs. This package contains the browser studio only.
+
+Source and documentation are in DeckMentor-source.zip. See README.md,
+LICENSE and LICENSE-Mixxx inside that archive for attribution and terms.

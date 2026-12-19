@@ -8,6 +8,8 @@ Learn to mix on a Pioneer DDJ-SB or use the on-screen decks. Start with six incl
 
 The **offline studio** runs in Chrome or Edge. The **[native desktop build](#native-desktop-build)** adds the full Mixxx audio engine and controller mapping. Both are in development. Test your controller and audio outputs before using them at a party.
 
+If you have **DeckMentor-offline.zip**, extract it first. Follow the [quick start](docs/Quick-start.txt) for a first recorded mix. The nested source ZIP is for development.
+
 If you already have **DeckMentor.html**, open it in your browser and skip to [your first transition](#try-a-first-transition). No installation, account or internet connection is required for playback.
 
 ### Build the offline studio from GitHub
@@ -100,7 +102,7 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 
 ## Development and checks
 
-- `python tools/pack.py` produces dist/DeckMentor.html and dist/DeckMentor-source.zip using the standard library. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
+- `python tools/pack.py` produces dist/DeckMentor.html, dist/DeckMentor-source.zip and dist/DeckMentor-offline.zip using the standard library. Run `python tests/package.py` to verify the portable bundle. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
 - `python tools/music.py` with NumPy regenerates the original practice arrangements. Existing native practice files must match the packaged files for grading. Move older modified files somewhere safe before launching a new build.
 - `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/timing.js` and `node tests/review.js` for the coaching rules.
 - Before release, test Windows 11 and macOS on actual original SB hardware. Verify LEDs, pad modes, jog, cue isolation, USB reconnect, Filter Fade, latency, 60-minute recording, replay offsets, disabled controller and profile isolation. Confirm personal music and Serato metadata remain untouched. Conduct the planned five beginner and two experienced DJ sessions and measure unaided first transitions within 15 minutes. Signing, notarization and publication are outstanding.

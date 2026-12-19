@@ -22,3 +22,9 @@ with zipfile.ZipFile(dist/'DeckMentor-source.zip','w',zipfile.ZIP_DEFLATED) as z
             if p.is_file(): z.write(p,'DeckMentor/'+str(p.relative_to(root)))
     for n in ['README.md','LICENSE','LICENSE-Mixxx','.gitignore','CMakeLists.txt']:
         if (root/n).exists(): z.write(root/n,'DeckMentor/'+n)
+
+# Include corresponding sources so the portable studio can be shared offline.
+with zipfile.ZipFile(dist/'DeckMentor-offline.zip','w') as bundle:
+    bundle.write(dist/'DeckMentor.html','DeckMentor.html',zipfile.ZIP_DEFLATED)
+    bundle.write(root/'docs/Quick-start.txt','Quick-start.txt',zipfile.ZIP_DEFLATED)
+    bundle.write(dist/'DeckMentor-source.zip','DeckMentor-source.zip')
