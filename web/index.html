@@ -21,7 +21,18 @@ dialog{background:#121b2a;color:white;border:1px solid #435475;border-radius:14p
 dialog::backdrop{background:#030711cc}dialog svg{width:100%;margin:15px 0}dialog rect{fill:#243043;stroke:#516484}dialog g{cursor:pointer}dialog text{font-size:12px;fill:white}
 dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{min-height:68px;color:#c0cfe2}
 .mix .row input#cross{--c:#d0dbff}.mix .row{gap:6px}.mix .row input{min-width:0}
-.mix button{font-size:12px;padding:7px;flex:1}.mix hr{margin:14px 0}.mix .row{margin:12px 0}.mix label{font-size:12px}.mix .row input{width:0;flex:1}</style>
+.mix button{font-size:12px;padding:7px;flex:1}.mix hr{margin:14px 0}.mix .row{margin:12px 0}.mix label{font-size:12px}.mix .row input{width:0;flex:1}
+#planner{background:#0e1420;margin:16px 0;padding:16px;border:1px solid #35445b;border-radius:12px}
+#setlist{padding:0;margin:0}
+#setlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.setName{overflow-wrap:anywhere;font-weight:600}.setName small{display:block;font-weight:400}
+#setlist button{padding:6px 10px}button:disabled{opacity:.42;cursor:default}
+#energyCurve{width:38%;display:flex;gap:3px;height:32px;align-items:end}
+#energyCurve span{flex:1;max-width:32px;background:var(--a);border-radius:3px 3px 0 0}
+.song .row button:nth-child(2){color:var(--b)}.song .row button:last-child{color:var(--muted)}
+@media(max-width:780px){#setlist li{grid-template-columns:1fr auto}#setlist .row{grid-column:1/-1;flex-wrap:wrap}.song .row{gap:3px}.song button{padding:5px}}
+@media(max-width:540px){.song{grid-template-columns:1fr auto}.song .row{grid-column:1/-1}}
+</style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
 <div class="row"><button id="explore">Control guide</button><button id="midi">Connect DDJ-SB</button><button id="rec" class="rec">● Record</button></div></header>
@@ -32,13 +43,17 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <aside><div id="guide"><div class="spread"><span class="tag dot">● &nbsp; Coach</span><small id="step"></small></div>
 <select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
 <div id="review" hidden><h2>Session timeline</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="history"></div></div></aside></main>
-<section id="library" class="box inset"><div class="spread"><h2>Music library</h2><div class="row"><small id="pick"></small><label class="file">＋ Add music<input id="files" multiple type="file" accept="audio/*" hidden></label></div></div>
+<section id="library" class="box inset"><div class="spread"><div class="row"><h2>Music library</h2><button id="toggleSet" aria-controls="planner">My set</button></div><div class="row"><small id="pick"></small><label class="file">＋ Add music<input id="files" multiple type="file" accept="audio/*" hidden></label></div></div>
+<section id="planner" hidden>
+<div class="spread"><h3>Set order</h3><div id="energyCurve" aria-label="Energy by track"></div></div>
+<small id="setNotice" role="status"></small><ol id="setlist"></ol></section>
 <div id="tracks"></div></section>
 <p id="msg2"><small>Practice edition · Split cue is for wired headphones. Use the native app for separate stereo speaker and headphone outputs. Set BPM manually on local tracks. Recordings stay in this tab until saved.</small></p>
 <dialog id="explorer"><div class="spread"><h2>DDJ-SB · Explore the controls</h2><button id="close">Close</button></div>
 <small>Choose a control to learn what it does. Simplified layout.</small>
 <svg viewBox="0 0 720 300" aria-label="DDJ-SB control groups"></svg><h3 id="topic"></h3><p id="explain"></p></dialog>
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
+@planner@
 @script@
 @explorer@
 @listen@</script></html>

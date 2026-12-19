@@ -186,16 +186,21 @@ function library(){
    input.onchange=()=>{
     if(+input.value<40||+input.value>250){input.value=t.bpm||'';return}
     for(const d of decks){d.unsync();if(d.track===t)d.loopOff()}
-    t.bpm=+input.value;suggest();
+    t.bpm=+input.value;setPlanner.update(t);suggest();
    };
    el.children[2].replaceChildren(input);
   }
   const buttons=document.createElement('div');buttons.className='row';
   decks.forEach((d,n)=>{const btn=document.createElement('button');btn.textContent='Load '+names[n];btn.onclick=()=>d.load(i);buttons.append(btn)});
+  const add=document.createElement('button');
+  add.textContent='+ Set';
+  add.setAttribute('aria-label','Add '+t.name+' to set');
+  add.onclick=()=>setPlanner.add(t);
+  buttons.append(add);
   el.append(buttons);list.append(el);
  });
 }
-$('#files').onchange=e=>{for(const file of e.target.files)tracks.push({file,name:file.name,genre:'Local',bpm:0,key:'—'});library();e.target.value=''};
+$('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
 const targets={left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
@@ -353,4 +358,4 @@ $('#midi').onclick=async()=>{
   access.onstatechange=bind;bind();
  }catch{say('MIDI unavailable. Check permission in Chrome or Edge, or use the on-screen controls.')}
 };
-library();switchTo(0);reset();requestAnimationFrame(frame);
+library();setPlanner.render();switchTo(0);reset();requestAnimationFrame(frame);

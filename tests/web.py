@@ -49,6 +49,26 @@ with sync_playwright() as p:
     page.locator('#files').set_input_files(str(root/'content/3.wav'))
     page.locator('.song').last.locator('button').first.click()
     page.wait_for_function('a.id===6')
+    page.locator('.song').last.locator('input').fill('85')
+    page.locator('.song').last.locator('input').press('Tab')
+    page.get_by_role('button',name='Add Glass Arcade to set').click()
+    page.get_by_role('button',name='Add 3.wav to set').click()
+    page.get_by_role('button',name='Move 3.wav up').click()
+    page.locator('#setlist select').first.select_option('5')
+    assert '3.wav' in page.locator('#setlist li').first.inner_text()
+    assert page.locator('#energyCurve span').first.get_attribute('title')=='3.wav · 5/5'
+    page.reload(timeout=90000)
+    page.wait_for_function('a.buffer && b.buffer && b.peaks.length')
+    page.click('#toggleSet')
+    assert page.locator('#setlist select').first.input_value()=='5'
+    load=page.get_by_role('button',name='Load 3.wav on B')
+    assert load.is_disabled()
+    page.locator('#files').set_input_files(str(root/'content/3.wav'))
+    assert page.locator('.song').last.locator('input').input_value()=='85'
+    load.click()
+    page.wait_for_function('b.id===6')
+    page.get_by_role('button',name='Remove 3.wav').click()
+    assert page.locator('#setlist li').count()==1
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')
