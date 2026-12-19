@@ -36,6 +36,11 @@ DECKMENTOR    /    YOUR FIRST MIX
     to plan the order. The browser needs you to reselect personal audio
     files after you reopen it. Music stays on your device.
 
+7   Prepare the next transition
+    Press an empty pad to mark a kick. Press it again to jump back.
+    Turn on 4 loop before saving to keep a four-beat loop instead.
+    Shift-click a pad to clear it. The DDJ-SB uses Hot Cue mode.
+
 The browser uses a subset of the original DDJ-SB controls. A native
 Mixxx-based build is in development for separate stereo headphone and
 speaker outputs. This package contains the browser studio only.

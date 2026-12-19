@@ -33,7 +33,7 @@ Open **dist → DeckMentor.html** in Chrome or Edge. Keep the volume low to star
 4. Fade to centre. Turn A’s LOW down and restore B’s LOW to centre on the next downbeat. Double-click EQ to centre. Move fully right. Pause A.
 5. Choose **Reset pair** for another attempt. **Retry** restarts the instructions with the current controls. **Mix** hides the coach. Select **Record** before the next attempt, stop it, then save the recording in **Review** before closing the tab. Select a recorded event to hear its lead-in.
 
-On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and the waveform seeks. Four-beat loops use the entered BPM. Space and Enter toggle A and B while the page background has focus. The rotating discs show playback. Use the nudge buttons for timing corrections. The control guide is a schematic of the original SB.
+On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and the waveform seeks. Four-beat loops use the current track BPM. Space and Enter toggle A and B while the page background has focus. The rotating discs show playback. Use the nudge buttons for timing corrections. The control guide is a schematic of the original SB.
 
 ## Review your transitions
 
@@ -64,6 +64,12 @@ The tip compares playback positions against the included beat grids. It cannot h
 
 The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
 
+## Save cues and loops
+
+Find the first kick in a track and press **1 · + Save**. Seek ahead and press pad 1 again to jump back. Playback continues if the track was running. To save a loop, turn on **4 loop** and press an empty pad. Recall it to repeat four beats from the saved start at the current BPM. Press **4 loop** again to exit. Shift-click a pad to clear it.
+
+Each track has four slots shared across decks. The browser saves positions locally where storage is available. Reopen the same file with **Add music** to restore them. Renaming or modifying a file may break the match. Keep the HTML in the same location and use the same browser profile.
+
 ## Plan a party set
 
 Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, change energy from 1 to 5, and load either deck. The bars show the sequence of energy ratings. The browser stores the order, energy, BPM and file identifiers locally when storage is available. After reopening the same page, use **Add music** to reselect your files. Matching uses the filename, size and last modification time. Remove stale entries if you have edited the audio. The audio itself stays on your device.
@@ -74,7 +80,7 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 ## Connect the original DDJ-SB
 
-Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or performance pad mapping in this edition. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
+Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or sampler in this edition. In Hot Cue mode the first four pads save or recall cues and loops. Shift + pad clears a slot. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
 
 The web studio remembers completed exercises in browser storage where available. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 

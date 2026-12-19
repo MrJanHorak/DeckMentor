@@ -4,7 +4,7 @@ const topics={
  FX:['Effects','The three buttons enable effects. The level knob blends them in. In the native mixer, try a short echo at the end of a phrase and close the effect before the next vocal.'],
  Tempo:['Tempo slider','Change playback speed to stop two beats drifting apart. The centre is the original tempo. Use a small correction, then listen for eight beats.'],
  Jog:['Jog wheel','Nudge the rim to correct a small timing offset. The top surface can scratch in vinyl mode. In the practice studio the Nudge buttons move the playhead by 25 milliseconds.'],
- Pads:['Performance pads','The upper row changes function with Hot Cue, Auto Loop, Manual Loop and Sampler. Try marking the first kick with a hot cue in the native app.'],
+ Pads:['Performance pads','The upper row changes function with Hot Cue, Auto Loop, Manual Loop and Sampler. In Hot Cue mode press a pad to save the first kick or an active four-beat loop. Press again to recall. Shift + pad clears it.'],
  Play:['Play / pause','Start a track on the first beat of a phrase. Press again to pause at the current position.'],
  Cue:['Transport cue','Return to your starting point. On the studio decks here Cue returns to the beginning. Headphone cue is a separate button.'],
  Sync:['Sync','Match tempo and beat timing to the other deck. Listen for the first beat of the phrase yourself. Press again to release sync.'],

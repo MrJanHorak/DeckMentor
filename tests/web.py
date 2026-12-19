@@ -12,6 +12,18 @@ with sync_playwright() as p:
     page.set_default_timeout(30000)
     page.wait_for_function('a.buffer && b.buffer && b.peaks.length')
     page.screenshot(path='/tmp/preview.png')
+    page.evaluate('a.seek(3);midi({data:[0x97,0,127]});a.seek(1);midi({data:[0x97,0,0]})')
+    assert page.evaluate('a.time()===1 && !b.track.pads[0]')
+    page.locator('.pads button').first.click()
+    assert page.evaluate('a.time()===3')
+    page.locator('.loop').first.click()
+    page.locator('.pads button').nth(1).click()
+    page.locator('.cue').first.click()
+    page.evaluate('midi({data:[0x97,1,127]})')
+    assert page.evaluate('a.time()===3 && a.loop===5')
+    page.locator('.cue').first.click()
+    page.evaluate('midi({data:[0x97,8,127]})')
+    assert page.evaluate('!a.track.pads[0]')
     def do(i,expr):
         page.wait_for_function('step==='+str(i))
         page.evaluate(expr)
@@ -86,6 +98,7 @@ with sync_playwright() as p:
     assert page.evaluate('a.bpm')==86
     page.locator('.song').last.locator('input').fill('85')
     page.locator('.song').last.locator('input').press('Tab')
+    page.evaluate('a.seek(2.5);midi({data:[0x97,3,127]})')
     page.get_by_role('button',name='Add Glass Arcade to set').click()
     page.get_by_role('button',name='Add 3.wav to set').click()
     page.get_by_role('button',name='Move 3.wav up').click()
@@ -94,6 +107,9 @@ with sync_playwright() as p:
     assert page.locator('#energyCurve span').first.get_attribute('title')=='3.wav · 5/5'
     page.reload(timeout=90000)
     page.wait_for_function('a.buffer && b.buffer && b.peaks.length')
+    assert page.evaluate('!a.track.pads[0] && a.track.pads[1].loop')
+    page.locator('.pads button').nth(1).click(modifiers=['Shift'])
+    assert page.evaluate('!a.track.pads[1]')
     page.click('#toggleSet')
     assert page.locator('#setlist select').first.input_value()=='5'
     load=page.get_by_role('button',name='Load 3.wav on B')
@@ -102,6 +118,8 @@ with sync_playwright() as p:
     assert page.locator('.song').last.locator('input').input_value()=='85'
     load.click()
     page.wait_for_function('b.id===6')
+    page.evaluate('midi({data:[0x98,3,127]})')
+    assert page.evaluate('b.time()===2.5')
     page.get_by_role('button',name='Remove 3.wav').click()
     assert page.locator('#setlist li').count()==1
     for title in ['Velvet Line','Night Bus','Slipstream']:

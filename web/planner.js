@@ -105,5 +105,5 @@ const setPlanner = (() => {
   tracks.push({file,name:file.name,genre:'Local',bpm:saved?.bpm||0,key:'—'});
  }
  toggle.onclick=()=>{panel.hidden=!panel.hidden;render()};
- return {add,update,attach,render};
+ return {add,update,attach,render,identity};
 })();

@@ -43,7 +43,8 @@ class Deck{
    <canvas width="680" height="128" title="Click to seek"></canvas>
    <div class="disc" title="Use the nudge buttons to push or drag the beat"><span>0:00</span></div>
    <div class="row tempo"><small>−8%</small><input aria-label="Tempo ${names[i]}" type="range" min="-8" max="8" step=".01" value="0"><small>+8%</small></div>
-   <div class="transport"><button class="cue">Cue</button><button class="play">▶︎ Play</button><button class="sync">Sync</button><button class="back">− Nudge</button><button class="loop">4 loop</button><button class="forward">+ Nudge</button></div>`;
+   <div class="transport"><button class="cue">Cue</button><button class="play">▶︎ Play</button><button class="sync">Sync</button><button class="back">− Nudge</button><button class="loop">4 loop</button><button class="forward">+ Nudge</button></div>
+   <div class="pads" role="group" aria-label="Hot cues and loops"></div>`;
   this.find=s=>el.querySelector(s);
   this.slider=this.find('input');
   this.slider.oninput=()=>{this.unsync();this.speed(1+this.slider.value/100)};
@@ -85,6 +86,7 @@ class Deck{
    if(token!==this.version||this.source)return;
    this.loopOff();this.unsync();this.other.unsync();this.offset=0;this.id=id;this.track=track;this.buffer=buf;
    this.find('h3').textContent=track.name;
+   loadPads(this);
    setRange(this.slider,0);this.level();
    const data=buf.getChannelData(0), stride=Math.max(1,Math.floor(data.length/170));
    this.peaks=Array.from({length:170},(_,j)=>{
@@ -154,6 +156,14 @@ class Deck{
   pen.clearRect(0,0,680,128);
   this.peaks.forEach((p,i)=>{pen.fillStyle=i/170<pos?'#435369':color;pen.fillRect(i*4,63-p*65,3,2+p*130)});
   pen.fillStyle='#ffffff70';if(this.id<6)for(let x=0;x<680;x+=170)pen.fillRect(x,0,2,128);
+  this.track.pads.forEach((entry,i)=>{
+   if(!entry)return;
+   const x=680*entry.at/this.buffer.duration;
+   pen.fillStyle='#ffdb97';pen.fillRect(x,0,2,128);
+   pen.fillRect(Math.min(x,654),0,26,26);
+   pen.fillStyle='#10151e';pen.font='bold 20px sans-serif';
+   pen.fillText(i+1,Math.min(x,654)+7,20);
+  });
   pen.fillStyle='white';pen.fillRect(pos*680,0,3,128);
  }
 }
@@ -335,6 +345,10 @@ document.onkeydown=e=>{
  if(['Space','Enter'].includes(e.code)){e.preventDefault();decks[+(e.code==='Enter')].play()}
 };
 function midi({data:[status,key,v]}){
+ if((status===0x97||status===0x98)&&v>0){
+  if(key<=3 || (key>=8&&key<=11))usePad(decks[status-0x97],key%4,key>=8);
+  return;
+ }
  const d=decks[status&15], type=status&240;
  if(status===0xb6&&key===31)return setRange(cross,Math.round(v*200/127-100));
  if(!d)return;
@@ -359,7 +373,7 @@ $('#midi').onclick=async()=>{
    const devices=[...access.inputs.values()].filter(p=>/DDJ[- ]?SB(?![23])/i.test(p.name)&&p.state==='connected');
    devices.forEach(p=>p.onmidimessage=midi);
    $('#midi').textContent=devices.length?'● DDJ-SB':'Connect DDJ-SB';
-   say(devices.length?'DDJ-SB connected · transport, mixer, tempo and jog rim.':'No original DDJ-SB found. Check USB and close other DJ apps.');
+   say(devices.length?'DDJ-SB connected · transport, mixer, Hot Cue pads, tempo and jog rim.':'No original DDJ-SB found. Check USB and close other DJ apps.');
   };
   access.onstatechange=bind;bind();
  }catch{say('MIDI unavailable. Check permission in Chrome or Edge, or use the on-screen controls.')}
