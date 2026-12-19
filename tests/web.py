@@ -69,6 +69,15 @@ with sync_playwright() as p:
     page.wait_for_function('b.id===6')
     page.get_by_role('button',name='Remove 3.wav').click()
     assert page.locator('#setlist li').count()==1
+    for title in ['Velvet Line','Night Bus','Slipstream']:
+        page.get_by_role('button',name='Add '+title+' to set').click()
+    hints=page.locator('.transition').all_text_contents()
+    assert 'EQ blend' in hints[0] and '+1.7%' in hints[0]
+    assert 'Quick cut' in hints[1]
+    assert 'Shared pulse' in hints[2] and 'Em' in hints[2] and 'energy lift' in hints[2]
+    page.locator('#planner').screenshot(path='/tmp/set-preview.png')
+    page.get_by_role('button',name='Move Slipstream up').click()
+    assert 'outgoing' in page.locator('.transition').last.inner_text()
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')

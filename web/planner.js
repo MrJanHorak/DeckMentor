@@ -73,6 +73,13 @@ const setPlanner = (() => {
    decks.forEach((deck,d)=>actions.append(button('Load '+names[d],'Load '+item.name+' on '+names[d],
     ()=>deck.load(tracks.indexOf(track)),!track)));
    actions.append(button('×','Remove '+item.name,()=>{items.splice(i,1);render(true)}));
+   if(i>0){
+    const prev=items[i-1];
+    const hint=document.createElement('p');
+    hint.className='transition';
+    hint.textContent=transitionAdvice({...prev,key:resolve(prev)?.key},{...item,key:track?.key});
+    row.append(hint);
+   }
    row.append(title,energy,actions);
    list.append(row);
   });

@@ -32,6 +32,8 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 .song .row button:nth-child(2){color:var(--b)}.song .row button:last-child{color:var(--muted)}
 @media(max-width:780px){#setlist li{grid-template-columns:1fr auto}#setlist .row{grid-column:1/-1;flex-wrap:wrap}.song .row{gap:3px}.song button{padding:5px}}
 @media(max-width:540px){.song{grid-template-columns:1fr auto}.song .row{grid-column:1/-1}}
+
+#setlist .transition{grid-column:1/-1;background:#192537;border-left:2px solid var(--a);padding:9px 12px;border-radius:4px;color:#c5d8e8;font-size:14px}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
@@ -53,6 +55,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <small>Choose a control to learn what it does. Simplified layout.</small>
 <svg viewBox="0 0 720 300" aria-label="DDJ-SB control groups"></svg><h3 id="topic"></h3><p id="explain"></p></dialog>
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
+@transitions@
 @planner@
 @script@
 @explorer@
