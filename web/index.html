@@ -63,6 +63,11 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 #partyQueue [aria-pressed=true]{color:var(--a);border-color:var(--a)}
 #party button:disabled{opacity:.55;cursor:default}
 @media(max-width:1160px){header{flex-wrap:wrap;height:auto;padding:12px 0}nav{order:3;width:100%;flex-wrap:wrap}}
+#soundCheck{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:14px}
+#soundCheck summary{color:var(--a);cursor:pointer;margin-bottom:9px}
+#soundCheck label{display:block;margin:11px 0}
+#soundCheck input{accent-color:var(--a)}
+#checkWarnings{color:#ffdb97;margin-top:7px}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button><button>Party</button></nav>
@@ -82,7 +87,17 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <span class="tag">Up next</span><h2 id="partyName"></h2><small id="partyDetail"></small>
 <div class="row"><button id="stage0">Load A</button><button id="stage1">Load B</button></div>
 <div class="spread"><span class="tag">My set</span><button id="skipTrack">Next ↓</button></div>
-<div id="partyQueue"></div></div></aside></main>
+<div id="partyQueue"></div>
+<details id="soundCheck">
+<summary id="checkTitle">Sound check</summary>
+<small id="signalRoute"></small>
+<div id="checkWarnings" role="status"></div>
+<label><input type="checkbox" id="heardMaster"> I heard the master at low volume on the intended output.</label>
+<label><input type="checkbox" id="heardCue"> With the fader on A and PFL B on, I heard A left and B right.</label>
+<label><input type="checkbox" id="testedControls"> <span id="checkControlsLabel"></span></label>
+<label><input type="checkbox" id="checkedSet"> I tried the first transition and have a backup track.</label>
+<button id="checkAgain">Reset checklist</button>
+</details></div></aside></main>
 <section id="library" class="box inset"><div class="spread"><div class="row"><h2>Music library</h2><button id="toggleSet" aria-controls="planner">My set</button></div><div class="row"><small id="pick"></small><label class="file">＋ Add music<input id="files" multiple type="file" accept="audio/*" hidden></label></div></div>
 <section id="planner" hidden>
 <div class="spread"><h3>Set order</h3><div id="energyCurve" aria-label="Energy by track"></div></div>
@@ -110,4 +125,5 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @script@
 @explorer@
 @midi@
-@listen@</script></html>
+@listen@
+@preflight@</script></html>

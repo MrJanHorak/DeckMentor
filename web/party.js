@@ -38,6 +38,7 @@ const partyView=(()=>{
  };
  function update(now){
   if(panel.hidden||now-lastUpdate<180)return;
+  soundCheck.tick(now);
   lastUpdate=now;
   const state=decks.map(d=>Number(!!d.source)).join('');
   if(state!==previousState){previousState=state;refresh()}
@@ -53,6 +54,7 @@ const partyView=(()=>{
   panel.hidden=!on;
   if(on){
    refresh();
+   soundCheck.refresh();
    say('Choose the next track, then load a paused deck. Press Play when ready.');
   }
  }

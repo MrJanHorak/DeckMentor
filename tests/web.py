@@ -40,12 +40,13 @@ with sync_playwright() as p:
     page.click('#explore')
     page.locator('[data-key="Low"]').first.click()
     assert page.locator('#topic').inner_text()=='Low EQ'
-    page.evaluate("""() => {
+    fake_midi=("""() => {
         window.sb={name:'Pioneer DDJ-SB',state:'connected'};
         window.otherSB={name:'DDJ-SB2',state:'connected'};
         window.access={inputs:new Map([[1,sb],[2,otherSB]])};
         Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access});
     }""")
+    page.evaluate(fake_midi)
     page.click('#checkDevice')
     page.wait_for_function('sb.onmidimessage===midi && !otherSB.onmidimessage')
     page.check('#testMidi')
@@ -149,9 +150,24 @@ with sync_playwright() as p:
     assert page.locator('#setlist select').first.input_value()=='5'
     load=page.get_by_role('button',name='Load 3.wav on B')
     assert load.is_disabled()
+    page.evaluate(fake_midi)
+    page.click('#midi')
+    page.wait_for_function('sb.onmidimessage===midi')
     page.get_by_role('button',name='Party',exact=True).click()
     assert page.locator('#stage0').is_disabled()
     assert 'Reselect' in page.locator('#partyDetail').inner_text()
+    page.click('#checkTitle')
+    assert '1 missing file' in page.locator('#checkWarnings').inner_text()
+    page.check('#heardMaster')
+    page.check('#testedControls')
+    page.check('#split')
+    page.wait_for_selector('#heardCue:visible')
+    assert not page.is_checked('#heardMaster')
+    assert 'Headphones only' in page.locator('#checkWarnings').inner_text()
+    page.uncheck('#split')
+    page.evaluate("sb.state='disconnected';access.onstatechange()")
+    page.wait_for_function("!document.querySelector('#testedControls').checked")
+    page.click('#checkTitle')
     page.locator('#files').set_input_files(str(root/'content/3.wav'))
     assert page.locator('.song').last.locator('input').input_value()=='85'
     assert page.get_by_label('Key for 3.wav').input_value()=='C'
@@ -184,6 +200,15 @@ with sync_playwright() as p:
     page.evaluate('a.seek(a.buffer.duration-18)')
     page.wait_for_selector('#remaining0.ending')
     page.screenshot(path='/tmp/party.png')
+    page.click('#checkTitle')
+    assert 'missing file' not in page.locator('#checkWarnings').inner_text()
+    page.check('#heardMaster')
+    page.check('#testedControls')
+    page.check('#checkedSet')
+    assert '3/3' in page.locator('#checkTitle').inner_text()
+    page.locator('#soundCheck').screenshot(path='/tmp/sound-check.png')
+    page.click('#checkAgain')
+    assert '0/3' in page.locator('#checkTitle').inner_text()
     page.evaluate('a.pause()')
     page.wait_for_function("!document.querySelector('#stage0').disabled")
     page.click('nav button:nth-child(4)')

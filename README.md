@@ -108,6 +108,16 @@ Use **+ Set** in the music library, then open **Party**. Pick a track from the q
 
 The clocks account for tempo changes. An underline warns when a playing deck has 20 seconds or less remaining. An active loop shows **Loop** until you exit it. Playing decks cannot be reloaded. The lesson controls and Reset pair are hidden while this view is open.
 
+### Before the first song
+
+Open **Party → Sound check**. The browser reports its audio state, the current control method and missing set entries. If it shows **Screen** when you expect a controller, use **Connect DDJ-SB**. Check the output yourself at low volume. A running browser audio engine cannot tell whether the audience can hear the intended speakers.
+
+![Browser sound check with three listening and preparation checks confirmed](docs/sound-check.png)
+
+For a wired headphone rehearsal, enable **Split cue**, move the fader fully to A and press PFL B. Play both tracks. Listen for A in your left ear and B in your right. Turn Split cue off and check the stereo master again before connecting speakers. For separate stereo cue and master outputs use the native app.
+
+The checklist is local to the current tab. Changes to the route, controller or set can clear the corresponding check. **Reset checklist** clears confirmations without changing playback.
+
 ## Connect the original DDJ-SB
 
 Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or sampler in this edition. In Hot Cue mode the first four pads save or recall cues and loops. Shift + pad clears a slot. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
