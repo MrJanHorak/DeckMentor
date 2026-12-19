@@ -42,7 +42,7 @@ class MacBuild(unittest.TestCase):
                 patch.object(mac.subprocess,'run') as launch:
             mac.main()
             self.assertIn('-DCMAKE_OSX_ARCHITECTURES=arm64',commands[0])
-            self.assertTrue(any(c[:3]==('lipo','-verify_arch','arm64') for c in commands))
+            self.assertIn(('lipo',launch.call_args.args[0][0],'-verify_arch','arm64'),commands)
             self.assertEqual(os.environ['VCPKG_TARGET_TRIPLET'],mac.TRIPLET)
             self.assertTrue((Path(tmp)/'dist/DeckMentor-macOS-arm64.zip').exists())
             launch.assert_called_once()

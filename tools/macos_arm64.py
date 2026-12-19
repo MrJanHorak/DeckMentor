@@ -54,7 +54,7 @@ def main():
         run('cmake','--install','build-arm64','--prefix',tmp)
         app = Path(tmp)/'DeckMentor.app'
         binary = app/'Contents/MacOS/DeckMentor'
-        run('lipo','-verify_arch','arm64',binary)
+        run('lipo',binary,'-verify_arch','arm64')
         run('codesign','--verify','--deep','--strict',app)
         if not (app/'Contents/Resources/controllers/Pioneer-DDJ-SB.midi.xml').is_file():
             raise SystemExit('Missing DDJ-SB mapping')

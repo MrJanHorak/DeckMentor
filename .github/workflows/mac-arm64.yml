@@ -21,10 +21,10 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           architecture: arm64
@@ -36,7 +36,7 @@ jobs:
           python tests/macos_arm64.py
       - name: Compile, test and verify the installed application
         run: python tools/macos_arm64.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: DeckMentor-Apple-silicon-development
           path: dist/DeckMentor-macOS-arm64.zip
