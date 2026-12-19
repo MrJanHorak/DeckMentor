@@ -8,9 +8,17 @@ Learn to mix on a Pioneer DDJ-SB or use the on-screen decks. Start with six incl
 
 The **offline studio** runs in Chrome or Edge. The **[native desktop build](#native-desktop-build)** adds the full Mixxx audio engine and controller mapping. Both are in development. Test your controller and audio outputs before using them at a party.
 
+To download a tested browser build, sign in to GitHub, open a successful [Offline studio run](https://github.com/MrJanHorak/DeckMentor/actions/workflows/offline.yml) and select **DeckMentor-offline** under **Artifacts**. Downloads expire after 14 days. You can also [build the ZIP locally](#build-the-offline-studio-from-github).
+
 If you have **DeckMentor-offline.zip**, extract it first. Follow the [quick start](docs/Quick-start.txt) for a first recorded mix. The nested source ZIP is for development.
 
 If you already have **DeckMentor.html**, open it in your browser and skip to [your first transition](#try-a-first-transition). No installation, account or internet connection is required for playback.
+
+### Try the native Windows x64 build
+
+Sign in to GitHub, open a successful [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml) and choose **DeckMentor-Windows-x64-development** under **Artifacts**. Downloads expire after seven days. This is an unsigned development build. Windows may display a security warning.
+
+Extract **all** files into a new folder. Launch **mixxx.exe** inside it. Keep the included libraries, controller mappings and skins together. DeckMentor uses the Mixxx executable name and its own settings folder. Start at low volume and follow [Native setup and use](#native-setup-and-use). The browser studio has its own Party mode, practice log and set planner. It does not share its saved metadata with the native app.
 
 ### Try the native Apple silicon build
 
@@ -154,4 +162,4 @@ DeckMentor code, lessons and original synthesized practice tracks are distribute
 
 The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and a fresh temporary HOME, and run in English with --safe-mode and the absolute resource directory. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
 
-In the development Linux container the integration check passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. Windows and Intel Mac builds remain unverified. The Apple silicon build passed the checks described above.
+In the development Linux container the integration check passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/runs/50539406515) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. Intel Mac builds are unverified. The Apple silicon build passed the checks described above.
