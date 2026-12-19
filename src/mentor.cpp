@@ -401,6 +401,47 @@ struct Mentor::Studio {
         return prefix+dm::transition(source.bpm,bpm)+(keys.isEmpty()?QString():"\nOriginal keys · "+keys);
     }
 
+    void progressTab(QVBoxLayout* layout) {
+        auto* summary=label(layout);
+        summary->setObjectName("accent");
+        auto* exercises=new QListWidget;
+        exercises->setObjectName("exerciseHistory");
+        exercises->setAlternatingRowColors(true);
+        layout->addWidget(exercises);
+        auto* open=button(layout,"Practise selected",[this,exercises]{
+            const int id=exercises->currentRow();
+            if (id<0 || id>=courses.size())return;
+            choose(courses.at(id)["drill"].toBool());
+            course->setCurrentIndex(course->findData(id));
+            pages->setCurrentIndex(0);
+        });
+        open->setObjectName("resumeExercise");
+        QObject::connect(exercises,&QListWidget::itemActivated,open,[open]{open->click();});
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout](int page){
+            if (pages->widget(page)!=layout->parentWidget())return;
+            exercises->clear();
+            int finished=0, next=-1;
+            for(int id=0;id<courses.size();++id) {
+                auto q=query("SELECT count(*),date(max(completed),'localtime') FROM progress WHERE id=?",{id});
+                if(!q.next()){
+                    summary->setText("Practice history unavailable");
+                    exercises->clear();
+                    return;
+                }
+                const int count=q.value(0).toInt();
+                if(count>0)++finished;
+                else if(next<0)next=id;
+                const auto c=courses.at(id);
+                const QString detail=count?QString("%1 completed   ·   Last %2").arg(count).arg(q.value(1).toString()):
+                        next==id?"Try next":"Not started";
+                exercises->addItem(QString("%1   /   %2\n%3").arg(c["drill"].toBool()?"Practice":"Learn",
+                        c["name"].toString(),detail));
+            }
+            summary->setText(QString("%1 of %2 exercises completed").arg(finished).arg(courses.size()));
+            exercises->setCurrentRow(next<0?0:next);
+        });
+    }
+
     void planner(QVBoxLayout* layout) {
         auto* library=new QComboBox;
         for (QJsonValue t:tracks)
@@ -542,6 +583,7 @@ struct Mentor::Studio {
         history->addWidget(timeline);
         button(history,"Cue replay on A",[this]{replay();});
         party(tab("Party"));
+        progressTab(tab("Progress"));
         QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){if(i==2)review();});
         QObject::connect(course,&QComboBox::currentIndexChanged,ui,[this]{reset();});
         QObject::connect(help,&QComboBox::currentIndexChanged,ui,[this](int i){

@@ -80,6 +80,16 @@ static void startupCheck() {
                                     if(!advice)qFatal("Party transition advice missing");
                                     w->grab().save("native-party.png");
                                     qInfo()<<"DeckMentor party checks passed";
+                                    tabs->setCurrentIndex(4);
+                                    auto* exercises=w->findChild<QListWidget*>("exerciseHistory");
+                                    if(!exercises || exercises->count()<5 ||
+                                            !exercises->item(3)->text().contains("1 completed"))
+                                        qFatal("Completion was not recorded");
+                                    w->grab().save("native-progress.png");
+                                    exercises->setCurrentRow(4);
+                                    w->findChild<QPushButton*>("resumeExercise")->click();
+                                    if(tabs->currentIndex()!=0 || tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=4)
+                                        qFatal("Could not reopen drill");
                                     QCoreApplication::exit(0);
                                 });
                             });
