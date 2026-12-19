@@ -12,6 +12,14 @@ If you have **DeckMentor-offline.zip**, extract it first. Follow the [quick star
 
 If you already have **DeckMentor.html**, open it in your browser and skip to [your first transition](#try-a-first-transition). No installation, account or internet connection is required for playback.
 
+### Try the native Apple silicon build
+
+The [macOS 15 ARM64 build](https://github.com/MrJanHorak/DeckMentor/actions/runs/50535144911) passed compilation, coaching tests, signature and architecture checks, and a command-line launch. The executable targets Apple silicon, including M2–M5. Full graphical startup, live audio, and USB hardware still need testing.
+
+1. Sign in to GitHub and open a successful [Apple silicon build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/mac-arm64.yml). Under **Artifacts** download **DeckMentor-Apple-silicon-development**. Artifacts expire after seven days.
+2. Extract the downloaded archive, then open **DeckMentor-macOS-arm64.zip** in Finder. Move **DeckMentor.app** to Applications. This development build is ad-hoc signed and has no Apple notarization. Gatekeeper may block it. The offline studio is available if you cannot launch it.
+3. Start with low volume and the built-in speakers. Follow [Native setup and use](#native-setup-and-use) to load the practice pair and test the DDJ-SB. Check that cueing the muted deck is audible only in headphones before raising the master volume.
+
 ### Build the offline studio from GitHub
 
 1. Choose **Code → Download ZIP** on the branch containing this README. Extract the ZIP.
@@ -132,4 +140,4 @@ DeckMentor code, lessons and original synthesized practice tracks are distribute
 
 The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and a fresh temporary HOME, and run in English with --safe-mode and the absolute resource directory. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
 
-In the development Linux container the integration check passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. Windows and macOS builds are unverified.
+In the development Linux container the integration check passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. Windows and Intel Mac builds remain unverified. The Apple silicon build passed the checks described above.
