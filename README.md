@@ -54,13 +54,15 @@ Choose **Practice → Beatmatch by ear** with **Full guide** or **Hints only**. 
 2. If B sounds early, tap **− Nudge** on B. If it sounds late, tap **+ Nudge**. Each tap changes playback position by 25 milliseconds. Hold alignment for four seconds.
 3. Try **Ear training** to hide the timing tip and practise the same correction by listening. **Mix** and **Review** also hide the tip.
 
-The tip compares playback positions against the included beat grids. It cannot hear your room or measure hardware latency. For local files, enter BPM to compare tempos and judge beat alignment by ear.
+The tip compares playback positions against the included beat grids. It cannot hear your room or measure hardware latency. For local files, check the BPM estimate and judge beat alignment by ear.
 
 ## Headphones and music
 
 **Headphone practice** uses wired headphones and Split cue. The left ear hears the audience feed, the right ear hears channels selected with PFL. This intentionally routes cue audio to the right channel. Disconnect speakers before enabling it. The recording contains the stereo master only. The native mixer supports physical stereo Main and Headphones pairs.
 
-**Music** accepts formats your browser can decode. Enter the original BPM beside imported tracks before using Sync. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
+**Music** accepts formats your browser can decode. **Add music** automatically estimates the tempo of each imported song on your device. Check the estimate before using Sync. Select **½** or **2×** if you count the pulse at half or double speed. Edit the BPM field for a manual correction. Saved set entries retain the corrected tempo.
+
+The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
 
 ## Plan a party set
 
@@ -105,7 +107,7 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 
 - `python tools/pack.py` produces dist/DeckMentor.html, dist/DeckMentor-source.zip and dist/DeckMentor-offline.zip using the standard library. Run `python tests/package.py` to verify the portable bundle. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
 - `python tools/music.py` with NumPy regenerates the original practice arrangements. Existing native practice files must match the packaged files for grading. Move older modified files somewhere safe before launching a new build.
-- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/timing.js` and `node tests/review.js` for the coaching rules.
+- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/tempo.js`, `node tests/timing.js` and `node tests/review.js` for the coaching rules.
 - Before release, test Windows 11 and macOS on actual original SB hardware. Verify LEDs, pad modes, jog, cue isolation, USB reconnect, Filter Fade, latency, 60-minute recording, replay offsets, disabled controller and profile isolation. Confirm personal music and Serato metadata remain untouched. Conduct the planned five beginner and two experienced DJ sessions and measure unaided first transitions within 15 minutes. Signing, notarization and publication are outstanding.
 
 ## License

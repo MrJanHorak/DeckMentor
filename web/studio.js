@@ -170,7 +170,7 @@ function reset(){
 }
 $('#pair').onclick=()=>{stopDemo();reset()};
 function suggest(){
- if(!a.bpm)return;
+ if(!a.bpm){$('#pick').textContent='';return}
  const candidate=tracks.filter(t=>t!==a.track && t.bpm).sort((x,y)=>Math.abs(x.bpm-a.bpm)-Math.abs(y.bpm-a.bpm))[0];
  $('#pick').textContent=candidate?'Near A · '+candidate.name+' ('+Math.abs(candidate.bpm-a.bpm).toFixed(1)+' BPM apart)':'';
 }
@@ -181,15 +181,7 @@ function library(){
   for(const text of [t.name,t.genre,t.bpm+' BPM',t.key,t.energy?'▰'.repeat(t.energy):'']){
     const span=document.createElement('span');span.textContent=text;el.append(span);
   }
-  if(t.file){
-   const input=document.createElement('input');input.type='number';input.placeholder='BPM';input.min=40;input.max=250;input.value=t.bpm||'';
-   input.onchange=()=>{
-    if(+input.value<40||+input.value>250){input.value=t.bpm||'';return}
-    for(const d of decks){d.unsync();if(d.track===t)d.loopOff()}
-    t.bpm=+input.value;setPlanner.update(t);suggest();
-   };
-   el.children[2].replaceChildren(input);
-  }
+  if(t.file)tempoControls(el,t);
   const buttons=document.createElement('div');buttons.className='row';
   decks.forEach((d,n)=>{const btn=document.createElement('button');btn.textContent='Load '+names[n];btn.onclick=()=>d.load(i);buttons.append(btn)});
   const add=document.createElement('button');

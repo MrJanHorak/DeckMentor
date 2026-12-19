@@ -74,11 +74,16 @@ with sync_playwright() as p:
     page.select_option('#mode',label='Full guide')
     page.evaluate('a.pause();b.pause()')
     page.locator('#files').set_input_files(str(root/'content/3.wav'))
-    page.locator('.song').last.locator('button').first.click()
+    page.locator('.song').last.get_by_role('button',name='Load A').click()
     page.wait_for_function('a.id===6')
-    page.evaluate('a.play();b.play()')
-    page.wait_for_function("document.querySelector('#timing').innerText.includes('Tempo unknown')")
-    page.evaluate('a.pause();b.pause()')
+    page.wait_for_function("tracks[6].analysis==='Estimated BPM'")
+    assert abs(page.evaluate("tracks[6].bpm")-85)<.4
+    page.locator('.song').last.get_by_title('Double BPM').click()
+    assert abs(page.evaluate('tracks[6].bpm')-170)<.8
+    page.locator('.song').last.get_by_title('Halve BPM').click()
+    page.locator('.song').last.locator('input').fill('86')
+    page.locator('.song').last.locator('input').press('Tab')
+    assert page.evaluate('a.bpm')==86
     page.locator('.song').last.locator('input').fill('85')
     page.locator('.song').last.locator('input').press('Tab')
     page.get_by_role('button',name='Add Glass Arcade to set').click()

@@ -31,7 +31,8 @@ DECKMENTOR    /    YOUR FIRST MIX
     closing the tab. Select Reset pair to start again.
 
 6   Mix your own music
-    Use Add music and enter the original BPM in the library. Use + Set
+    Use Add music and check the BPM estimate. Edit it or use the half
+    and double buttons to correct the pulse. Use + Set
     to plan the order. The browser needs you to reselect personal audio
     files after you reopen it. Music stays on your device.
 
