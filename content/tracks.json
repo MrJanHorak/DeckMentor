@@ -1,0 +1,8 @@
+[
+  {"name":"Glass Arcade","genre":"House","bpm":120,"root":45,"key":"Am","energy":4},
+  {"name":"Velvet Line","genre":"Disco","bpm":118,"root":50,"key":"Dm","energy":3},
+  {"name":"Soft Focus","genre":"Pop","bpm":104,"root":45,"key":"Am","energy":2},
+  {"name":"Night Bus","genre":"Hip-hop","bpm":85,"root":40,"key":"Em","energy":2},
+  {"name":"Voltage","genre":"Electronic","bpm":128,"root":42,"key":"F#m","energy":4},
+  {"name":"Slipstream","genre":"Drum & bass","bpm":170,"root":40,"key":"Em","energy":5}
+]

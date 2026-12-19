@@ -1,0 +1,5 @@
+<RCC><qresource prefix="/studio">
+<file>tracks.json</file><file>lessons.json</file>
+<file>0.wav</file><file>1.wav</file><file>2.wav</file>
+<file>3.wav</file><file>4.wav</file><file>5.wav</file>
+</qresource></RCC>
