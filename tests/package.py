@@ -15,6 +15,7 @@ class OfflinePackage(unittest.TestCase):
             self.assertEqual(set(bundle.namelist()), {
                 'DeckMentor.html', 'Quick-start.txt', 'DeckMentor-source.zip'})
             self.assertIn(b'DeckMentor.html', bundle.read('Quick-start.txt'))
+            self.assertEqual(bundle.read('Quick-start.txt'), (dist / 'Quick-start.txt').read_bytes())
             page = bundle.read('DeckMentor.html')
             self.assertEqual(page, (dist / 'DeckMentor.html').read_bytes())
             self.assertNotRegex(page, rb'@[a-z]+@')

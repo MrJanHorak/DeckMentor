@@ -1,9 +1,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import shutil
+import os
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path=None if os.getenv('DM_BUNDLED_BROWSER') else shutil.which('chromium'),headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1440,'height':960})
     errors=[]
     page.on('pageerror',lambda e: (print(e),errors.append(e)))
