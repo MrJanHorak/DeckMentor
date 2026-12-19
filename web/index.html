@@ -49,6 +49,8 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 .song input[type=number]{width:67px}
 @media(max-width:680px){.song .tempoOptions:nth-child(5){display:flex;grid-column:1/-1}}
 .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}.pads button{padding:7px 0;font-size:11px;color:var(--muted);border-style:dashed}.pads .saved{border:1px solid var(--c);color:var(--c)}@media(max-width:1200px){.pads{grid-template-columns:repeat(2,1fr)}}
+#diagnostic{padding:12px;background:#0a101b;border-radius:9px}#diagnostic .row{flex-wrap:wrap}
+#midiEvent{color:var(--a);display:block;margin-top:6px;font-size:14px;font-variant-numeric:tabular-nums}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
@@ -69,7 +71,12 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <p id="msg2"><small>Practice edition · Split cue is for wired headphones. Use the native app for separate stereo speaker and headphone outputs. Check estimated tempos by ear. Edit BPM or use ½ and 2×. Recordings stay in this tab until saved.</small></p>
 <dialog id="explorer"><div class="spread"><h2>DDJ-SB · Explore the controls</h2><button id="close">Close</button></div>
 <small>Choose a control to learn what it does. Simplified layout.</small>
-<svg viewBox="0 0 720 300" aria-label="DDJ-SB control groups"></svg><h3 id="topic"></h3><p id="explain"></p></dialog>
+<svg viewBox="0 0 720 300" aria-label="DDJ-SB control groups"></svg><h3 id="topic"></h3><p id="explain"></p>
+<section id="diagnostic">
+<div class="row"><button id="checkDevice">Check USB MIDI</button><small id="deviceName">No input selected</small></div>
+<label><input id="testMidi" type="checkbox"> Test controls without changing the mix</label>
+<output id="midiEvent"></output>
+</section></dialog>
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
 @transitions@
 @planner@
@@ -79,4 +86,5 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @review@
 @script@
 @explorer@
+@midi@
 @listen@</script></html>

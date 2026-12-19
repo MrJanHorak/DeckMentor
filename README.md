@@ -82,6 +82,14 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or sampler in this edition. In Hot Cue mode the first four pads save or recall cues and loops. Shift + pad clears a slot. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
 
+### Check a controller before mixing
+
+1. Open **Control guide** and enable **Test controls without changing the mix**. Click **Check USB MIDI** and grant access if prompted.
+2. Move the crossfader, then turn each LOW knob. Check that the diagram highlights the matching control and the readout changes. An unmapped input means MIDI arrived but the browser has no action for it.
+3. Restore the physical knobs and faders to match the screen before closing the guide. Closing it restores live MIDI control. This test only isolates MIDI in DeckMentor. Physical output volume knobs can still affect your speakers or headphones.
+
+![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
+
 The web studio remembers completed exercises in browser storage where available. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
 ## Native desktop build

@@ -39,7 +39,34 @@ with sync_playwright() as p:
     page.click('#explore')
     page.locator('[data-key="Low"]').first.click()
     assert page.locator('#topic').inner_text()=='Low EQ'
+    page.evaluate("""() => {
+        window.sb={name:'Pioneer DDJ-SB',state:'connected'};
+        window.otherSB={name:'DDJ-SB2',state:'connected'};
+        window.access={inputs:new Map([[1,sb],[2,otherSB]])};
+        Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access});
+    }""")
+    page.click('#checkDevice')
+    page.wait_for_function('sb.onmidimessage===midi && !otherSB.onmidimessage')
+    page.check('#testMidi')
+    before=page.evaluate('cross.value')
+    page.evaluate('sb.onmidimessage({data:[182,31,127]})')
+    assert page.evaluate('cross.value')==before
+    assert 'Crossfader' in page.locator('#midiEvent').inner_text()
+    page.evaluate('sb.onmidimessage({data:[152,0,127]})')
+    assert page.evaluate('!b.track.pads[0]')
+    assert 'Deck B · Pad 1' in page.locator('#midiEvent').inner_text()
+    page.evaluate('sb.onmidimessage({data:[177,15,0]})')
+    assert 'B1 0F 00' in page.locator('#midiEvent').inner_text()
+    page.locator('#explorer').screenshot(path='/tmp/controller.png')
+    page.evaluate('sb.onmidimessage({data:[177,88,45]})')
+    assert 'Unmapped' in page.locator('#midiEvent').inner_text()
+    page.evaluate("sb.state='disconnected';access.onstatechange()")
+    assert page.evaluate('sb.onmidimessage===null')
+    page.evaluate("sb.state='connected';access.onstatechange()")
     page.click('#close')
+    page.wait_for_function("!document.querySelector('#testMidi').checked")
+    page.evaluate('sb.onmidimessage({data:[182,31,127]})')
+    assert page.evaluate('cross.value')=='100'
     page.click('#rec')
     do(0,'midi({data:[182,31,0]})')
     do(1,'a.play()')

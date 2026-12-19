@@ -344,38 +344,4 @@ document.onkeydown=e=>{
  if(e.repeat||$('#explorer').open||e.target.matches('input,select,button,audio'))return;
  if(['Space','Enter'].includes(e.code)){e.preventDefault();decks[+(e.code==='Enter')].play()}
 };
-function midi({data:[status,key,v]}){
- if((status===0x97||status===0x98)&&v>0){
-  if(key<=3 || (key>=8&&key<=11))usePad(decks[status-0x97],key%4,key>=8);
-  return;
- }
- const d=decks[status&15], type=status&240;
- if(status===0xb6&&key===31)return setRange(cross,Math.round(v*200/127-100));
- if(!d)return;
- if(type===144&&v>0){
-  if(key===84)return $('#pfl'+d.i).click();
-  const action={11:'.play',12:'.cue',88:'.sync'}[key];
-  if(action)d.find(action).click();
- }
- if(type===176){
-  if(key===0)setRange(d.slider,(64-v)/8);
-  if(key===33&&v!==64)d.seek(d.time()+(v-64)*.003);
-  if(key===19)setRange($('#gain'+d.i),v*100/127);
-  const eq={7:'high',11:'mid',15:'low'}[key];
-  if(eq)setRange($('#'+eq+d.i),(v-64)*(eq==='low'?30:24)/64);
- }
-}
-$('#midi').onclick=async()=>{
- ctx.resume();
- try{
-  const access=await navigator.requestMIDIAccess();
-  const bind=()=>{
-   const devices=[...access.inputs.values()].filter(p=>/DDJ[- ]?SB(?![23])/i.test(p.name)&&p.state==='connected');
-   devices.forEach(p=>p.onmidimessage=midi);
-   $('#midi').textContent=devices.length?'● DDJ-SB':'Connect DDJ-SB';
-   say(devices.length?'DDJ-SB connected · transport, mixer, Hot Cue pads, tempo and jog rim.':'No original DDJ-SB found. Check USB and close other DJ apps.');
-  };
-  access.onstatechange=bind;bind();
- }catch{say('MIDI unavailable. Check permission in Chrome or Edge, or use the on-screen controls.')}
-};
 library();setPlanner.render();switchTo(0);reset();requestAnimationFrame(frame);
