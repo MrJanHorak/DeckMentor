@@ -1,0 +1,143 @@
+# DeckMentor
+
+Learn to mix on a Pioneer DDJ-SB or use the on-screen decks. Start with six included tracks, hear an example blend, then follow the highlighted controls to make your own transition.
+
+![DeckMentor showing the two practice decks, mixer, lesson steps and music library](docs/studio.png)
+
+## Start on Windows or macOS
+
+The **offline studio** runs in Chrome or Edge. The **[native desktop build](#native-desktop-build)** adds the full Mixxx audio engine and controller mapping. Both are in development. Test your controller and audio outputs before using them at a party.
+
+If you have **DeckMentor-offline.zip**, extract it first. Follow the [quick start](docs/Quick-start.txt) for a first recorded mix. The nested source ZIP is for development.
+
+If you already have **DeckMentor.html**, open it in your browser and skip to [your first transition](#try-a-first-transition). No installation, account or internet connection is required for playback.
+
+### Try the native Apple silicon build
+
+The [macOS 15 ARM64 build](https://github.com/MrJanHorak/DeckMentor/actions/runs/50535144911) passed compilation, coaching tests, signature and architecture checks, and a command-line launch. The executable targets Apple silicon, including M2–M5. Full graphical startup, live audio, and USB hardware still need testing.
+
+1. Sign in to GitHub and open a successful [Apple silicon build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/mac-arm64.yml). Under **Artifacts** download **DeckMentor-Apple-silicon-development**. Artifacts expire after seven days.
+2. Extract the downloaded archive, then open **DeckMentor-macOS-arm64.zip** in Finder. Move **DeckMentor.app** to Applications. This development build is ad-hoc signed and has no Apple notarization. Gatekeeper may block it. The offline studio is available if you cannot launch it.
+3. Start with low volume and the built-in speakers. Follow [Native setup and use](#native-setup-and-use) to load the practice pair and test the DDJ-SB. Check that cueing the muted deck is audible only in headphones before raising the master volume.
+
+### Build the offline studio from GitHub
+
+1. Choose **Code → Download ZIP** on the branch containing this README. Extract the ZIP.
+2. Install [Python 3.12 or later](https://www.python.org/downloads/) if needed. Open a terminal in the extracted folder containing this README.
+3. Run the command for your computer.
+
+| Computer | Command |
+| --- | --- |
+| Windows | `py -3 tools/pack.py` |
+| macOS | `python3 tools/pack.py` |
+
+Open **dist → DeckMentor.html** in Chrome or Edge. Keep the volume low to start. The file includes the lessons and audio. You can move it to another computer.
+
+## Try a first transition
+
+1. Choose **Learn → First smooth blend** and press **Hear a blend**. Hear the incoming hats, then the bass change at four seconds.
+2. Move the highlighted crossfader fully left. Press **Play** on A and count four kicks per bar. Keep both VOL sliders up.
+3. Turn the orange LOW slider fully left. Press **Sync** on B. Count through bar 8 and press **Play** on B at the start of the next phrase.
+4. Fade to centre. Turn A’s LOW down and restore B’s LOW to centre on the next downbeat. Double-click EQ to centre. Move fully right. Pause A.
+5. Choose **Reset pair** for another attempt. **Retry** restarts the instructions with the current controls. **Mix** hides the coach. Select **Record** before the next attempt, stop it, then save the recording in **Review** before closing the tab. Select a recorded event to hear its lead-in.
+
+On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and the waveform seeks. Four-beat loops use the current track BPM. Space and Enter toggle A and B while the page background has focus. The rotating discs show playback. Use the nudge buttons for timing corrections. The control guide is a schematic of the original SB.
+
+## Review your transitions
+
+1. Press **Record** before the first track starts. Try one blend using Sync and one by ear. Press **Stop** to open Review.
+2. Pause both decks and select **Replay** on a blend. Playback starts up to four seconds before the overlap. Listen for the moment the kicks separate or the bass changes hands.
+3. Select **Practise** on a timing card to open its drill. If you see **Check tempo**, try the Beatmatch by ear drill. For **Check timing**, match the speeds first, then nudge the incoming track. For **Beats together**, try the Bass swap drill.
+4. Use **Save recording** before closing the tab. The audio download does not include the review notes.
+
+![Transition review with track names, blend duration, Sync status and a replay button](docs/review.png)
+
+Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Only included tracks have verified beat timing. Use the session timeline to revisit other moments, including quick cuts.
+
+## Practise beatmatching
+
+Choose **Practice → Beatmatch by ear** with **Full guide** or **Hints only**. Reset the pair and play both decks with Sync off. Read the timing tip under the decks.
+
+1. Use A as your reference. B starts at 118 BPM and falls behind A at 120 BPM. Move B’s tempo slider to the right until the two kicks stop drifting apart.
+2. If B sounds early, tap **− Nudge** on B. If it sounds late, tap **+ Nudge**. Each tap changes playback position by 25 milliseconds. Hold alignment for four seconds.
+3. Try **Ear training** to hide the timing tip and practise the same correction by listening. **Mix** and **Review** also hide the tip.
+
+The tip compares playback positions against the included beat grids. It cannot hear your room or measure hardware latency. For local files, check the BPM estimate and judge beat alignment by ear.
+
+## Headphones and music
+
+**Headphone practice** uses wired headphones and Split cue. The left ear hears the audience feed, the right ear hears channels selected with PFL. This intentionally routes cue audio to the right channel. Disconnect speakers before enabling it. The recording contains the stereo master only. The native mixer supports physical stereo Main and Headphones pairs.
+
+**Music** accepts formats your browser can decode. **Add music** automatically estimates the tempo of each imported song on your device. Check the estimate before using Sync. Select **½** or **2×** if you count the pulse at half or double speed. Edit the BPM field for a manual correction. Saved set entries retain the corrected tempo.
+
+The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
+
+## Save cues and loops
+
+Find the first kick in a track and press **1 · + Save**. Seek ahead and press pad 1 again to jump back. Playback continues if the track was running. To save a loop, turn on **4 loop** and press an empty pad. Recall it to repeat four beats from the saved start at the current BPM. Press **4 loop** again to exit. Shift-click a pad to clear it.
+
+Each track has four slots shared across decks. The browser saves positions locally where storage is available. Reopen the same file with **Add music** to restore them. Renaming or modifying a file may break the match. Keep the HTML in the same location and use the same browser profile.
+
+## Plan a party set
+
+Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, change energy from 1 to 5, and load either deck. The bars show the sequence of energy ratings. The browser stores the order, energy, BPM and file identifiers locally when storage is available. After reopening the same page, use **Add music** to reselect your files. Matching uses the filename, size and last modification time. Remove stale entries if you have edited the audio. The audio itself stays on your device.
+
+![Four-song set with energy ratings and suggestions for an EQ blend, a cut and a double-time transition](docs/set.png)
+
+**Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and matching original keys where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
+
+## Connect the original DDJ-SB
+
+Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Connect DDJ-SB and allow MIDI if your browser offers it. The browser has an experimental subset of the Mixxx mapping for play, cue, sync, headphone cue, tempo, jog rim, EQ, channel levels and crossfader. It reads the coarse controller values. No LED output, scratch surface, secondary layers or sampler in this edition. In Hot Cue mode the first four pads save or recall cues and loops. Shift + pad clears a slot. Use on-screen controls if permission is unavailable. USB MIDI and audio output are separate.
+
+### Check a controller before mixing
+
+1. Open **Control guide** and enable **Test controls without changing the mix**. Click **Check USB MIDI** and grant access if prompted.
+2. Move the crossfader, then turn each LOW knob. Check that the diagram highlights the matching control and the readout changes. An unmapped input means MIDI arrived but the browser has no action for it.
+3. Restore the physical knobs and faders to match the screen before closing the guide. Closing it restores live MIDI control. This test only isolates MIDI in DeckMentor. Physical output volume knobs can still affect your speakers or headphones.
+
+![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
+
+Under **Review → Practice log**, open any of the 11 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
+
+## Native desktop build
+
+The source includes a reproducible overlay for Mixxx. Python 3.12+ downloads the pinned archive and verifies its hash. The first build needs network access. Extract the source zip first. Avoid editing generated files inside vendor. The executable and stock resources retain upstream Mixxx filenames. Use a separate build directory and keep the resulting app separate from an installed copy of Mixxx.
+
+    python tools/prepare.py
+
+Install CMake, a C++20 compiler, Qt 6 with SQLite and the Mixxx build dependencies for your platform. The following commands run from the DeckMentor root. These are build instructions, not signed installers.
+
+* **Windows x64** · Use a Visual Studio 2022 x64 Native Tools command prompt with CMake and Ninja. Run `call vendor\mixxx-2.5.7\tools\windows_buildenv.bat setup` to prepare the upstream dependencies, then `python tools/build.py -G Ninja` in the same prompt. Run the built mixxx.exe with the resource path below.
+* **Apple silicon (M1 and newer, including M2–M5)** · Use an ARM64 Python 3.12+, Xcode with the macOS SDK, CMake 3.31 and Ninja. Run `python3 tools/macos_arm64.py`. The helper verifies the 1.28 GB Mixxx dependency download, builds for ARM64 in a separate directory, runs the coaching tests and checks the installed bundle architecture, ad-hoc signature, controller mapping and version command. Some build tools in the upstream cross-build SDK may require Rosetta. The target app is ARM64. The local developer archive at `dist/DeckMentor-macOS-arm64.zip` has no Developer ID signature or notarization. This is an experimental build path. No specific Mac or controller combination has been hardware-tested.
+* **macOS Intel** · Install Xcode tools, CMake and Ninja. In bash run `source vendor/mixxx-2.5.7/tools/macos_buildenv.sh setup` then `python3 tools/build.py -G Ninja`.
+* **Linux** · See vendor/mixxx-2.5.7/tools/debian_buildenv.sh for dependencies. Run `python3 tools/build.py -G Ninja`.
+
+Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For development, launch the mixxx executable from the project root with `--resource-path vendor/mixxx-2.5.7/res/`. For a bundle use the executable inside Contents/MacOS. The regular Qt Widgets UI hosts the mentor. Use the default legacy UI, not a QML build. The overlay keeps Mixxx’s original library, deck, track analysis, effects, recording, shortcuts and controller manager. Engine Prime export and the optional external KeyFinder backend are disabled in the build helper.
+
+### Native setup and use
+
+![Native coaching panel with Glass Arcade and Velvet Line loaded](docs/native.png)
+
+1. Select **Setup**. Enable the Pioneer DDJ-SB mapping in Controllers, keeping the deck layers on A and B. For mouse-only practice select your computer’s stereo output. In Sound Hardware assign separate Main and Headphones stereo pairs if the driver exposes them. Test both at low volume. If channels are missing check the operating system’s audio device configuration and compatible Pioneer drivers. Use wired audio and increase the buffer if you hear dropouts.
+2. Choose **Load pair** with both decks stopped. Allow analysis to finish, set both channel faders up, centre EQ and check the crossfader assignments. Follow the coach. PFL means headphone cue. The physical master and headphone volume controls require a listening check.
+3. Choose **Mix** to hide the panel and **F9** to restore it. The native Ear training option masks the panel readout. Use a waveform-free Mixxx layout to avoid seeing the main waveforms. **Set planner** accepts local files, practice tracks or the current A track. Drag to reorder, double-click to rate energy and select a practice target for a tempo comparison. Native Serato library browsing uses Mixxx’s supported reader. Keep automatic tag writing disabled, avoid explicit metadata export and back up your library first. No smart-crate conversion or Serato write-back is provided by DeckMentor.
+4. Select a recording folder under Preferences. Review displays the latest 300 events, including starts, crossfader endpoints, bass cuts and peaks. Stop recording, pause A, choose a recorded event and select **Cue replay on A**. Then press Play. Timing is approximate, especially at recording splits. Start a new recording for each practice attempt.
+5. The native profile defaults to ~/.deckmentor/ with a separate Mixxx library, a Practice folder and mentor.sqlite for local achievements, playlist and timeline. The coach observes control values on the UI thread every 60 ms. It can miss shorter events. Timing checks rely on the bundled practice files. Headroom checks are meter-based and do not assess sound quality. Listening and song selection are self-assessed.
+
+## Development and checks
+
+- `python tools/pack.py` produces dist/DeckMentor.html, dist/DeckMentor-source.zip and dist/DeckMentor-offline.zip using the standard library. Run `python tests/package.py` to verify the portable bundle. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
+- `python tools/music.py` with NumPy regenerates the original practice arrangements. Existing native practice files must match the packaged files for grading. Move older modified files somewhere safe before launching a new build.
+- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input. Run `node tests/tempo.js`, `node tests/timing.js` and `node tests/review.js` for the coaching rules.
+- Before release, test Windows 11 and macOS on actual original SB hardware. Verify LEDs, pad modes, jog, cue isolation, USB reconnect, Filter Fade, latency, 60-minute recording, replay offsets, disabled controller and profile isolation. Confirm personal music and Serato metadata remain untouched. Conduct the planned five beginner and two experienced DJ sessions and measure unaided first transitions within 15 minutes. Signing, notarization and publication are outstanding.
+
+## License
+
+DeckMentor code, lessons and original synthesized practice tracks are distributed under GPL-2.0-or-later. Mixxx and the original Pioneer DDJ-SB mapping are copyright the Mixxx development team and contributors, GPL-2.0-or-later. The repository’s original MIT notice is preserved in [LICENSE](LICENSE). The GPL terms for this import and the Mixxx notices are in [LICENSE-Mixxx](LICENSE-Mixxx). See the pinned [Mixxx source](https://github.com/mixxxdj/mixxx/tree/2.5.7) for notices. Distribute corresponding source with builds. DeckMentor is independent of Pioneer DJ and Serato.
+
+## Integration test notes
+
+The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and a fresh temporary HOME, and run in English with --safe-mode and the absolute resource directory. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
+
+In the development Linux container the integration check passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. Windows and Intel Mac builds remain unverified. The Apple silicon build passed the checks described above.

@@ -1,0 +1,489 @@
+#include "mentor.h"
+#include "coach.h"
+#include <QtWidgets>
+#include <QtSql>
+#include "control/controlproxy.h"
+#include "controllers/controller.h"
+#include "controllers/controllermanager.h"
+#include "coreservices.h"
+#include "mixer/basetrackplayer.h"
+#include "mixer/playermanager.h"
+#include "recording/recordingmanager.h"
+#include "track/track.h"
+#include "util/cmdlineargs.h"
+
+namespace {
+QJsonDocument resource(QString name) {
+    QFile file(":/studio/"+name+".json");
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    return QJsonDocument::fromJson(file.readAll());
+}
+QString eqGroup(const QString& g) {
+    return QString("[EqualizerRack1_%1_Effect1]").arg(g);
+}
+QString group(int d) {return d==0 ? "[Channel1]" : "[Channel2]";}
+QLabel* label(QVBoxLayout* layout, QString text = {}) {
+    auto* l = new QLabel(text);
+    l->setWordWrap(true);
+    l->setTextFormat(Qt::PlainText);
+    layout->addWidget(l);
+    return l;
+}
+QHBoxLayout* row(QVBoxLayout* layout) {
+    auto* h = new QHBoxLayout;
+    layout->addLayout(h);
+    return h;
+}
+template<class Fn>
+QPushButton* button(QLayout* layout, QString title, Fn fn) {
+    auto* b = new QPushButton(title);
+    b->setAutoDefault(false);
+    layout->addWidget(b);
+    QObject::connect(b, &QPushButton::clicked, b, fn);
+    return b;
+}
+}
+
+struct Mentor::Studio {
+    Mentor* ui;
+    std::shared_ptr<mixxx::CoreServices> core;
+    QMap<QString,ControlProxy*> controls;
+    QJsonArray courses = resource("lessons")["courses"].toArray();
+    QJsonArray tracks = resource("tracks").array();
+    QDir dir{CmdlineArgs::Instance().getSettingsPath()};
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE","mentor");
+    QElapsedTimer clock;
+    qint64 last = 0, since = 0, started = 0;
+    dm::Frame prev;
+    dm::Judge judge;
+    QStringList paths;
+    QString recording;
+    int step = 0;
+
+    QComboBox *course = new QComboBox, *help = new QComboBox;
+    QTabWidget* pages = new QTabWidget;
+    QListWidget *timeline = new QListWidget, *set = new QListWidget;
+    QSlider *fade = new QSlider(Qt::Horizontal);
+    QLabel *device, *instruction, *hint, *meter, *readout, *status, *position;
+    QPushButton *confirm, *tip;
+    QMap<QString,QPushButton*> diagram;
+
+    double value(QString g, QString key) {
+        auto& proxy = controls[g+key];
+        if (!proxy) proxy = new ControlProxy(g,key,ui);
+        return proxy->get();
+    }
+    void put(QString g, QString key, double v) {
+        value(g,key);
+        controls[g+key]->set(v);
+    }
+    dm::Deck deck(int d) {
+        dm::Deck out;
+        auto g = group(d);
+        auto player = core->getPlayerManager()->getPlayer(g);
+        if (!player) return out;
+        auto track = player->getLoadedTrack();
+        if (track) {
+            out.name = QFileInfo(track->getLocation()).completeBaseName();
+            out.practice = paths.indexOf(track->getLocation());
+        }
+        out.play = value(g,"play")>0;
+        out.pfl = value(g,"pfl")>0;
+        out.sync = value(g,"sync_enabled")>0;
+        out.loop = value(g,"loop_enabled")>0;
+        out.bass = value(eqGroup(g),"parameter1");
+        out.position = value(g,"playposition");
+        out.phase = value(g,"beat_distance");
+        out.bpm = value(g,"bpm");
+        if (out.practice>=0) {
+            out.phase = std::fmod(out.position*128,1.);
+            out.bpm = tracks.at(out.practice)["bpm"].toDouble()*value(g,"rate_ratio");
+        }
+        return out;
+    }
+    dm::Frame snapshot() {
+        return {deck(0),deck(1),value("[Master]","crossfader"),
+                value("[Main]","peak_indicator")>0,value("[Main]","vu_meter")>.01,
+                core->getRecordingManager()->isRecordingActive()};
+    }
+    QSqlQuery query(QString sql, QVariantList args={}) {
+        QSqlQuery q(db);
+        q.prepare(sql);
+        for (const auto& a : args) q.addBindValue(a);
+        if (!q.exec()) status->setText("History unavailable · "+q.lastError().text());
+        return q;
+    }
+    void mark(QString msg) {
+        const auto ms = recording.isEmpty() ? -1 : clock.elapsed()-started;
+        query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",
+              {msg,ms,recording.isEmpty()?QStringLiteral(""):recording});
+    }
+    void review() {
+        timeline->clear();
+        auto q=query("SELECT * FROM events ORDER BY rowid DESC LIMIT 300");
+        while (q.next()) {
+            const int t=q.value(2).toInt()/1000;
+            auto stamp=q.value(3).toString().isEmpty()?q.value(0).toString():
+                    QString("%1m %2s").arg(t/60).arg(t%60);
+            auto* item=new QListWidgetItem(stamp+"   "+q.value(1).toString(),timeline);
+            item->setData(Qt::UserRole,q.value(3));
+            item->setData(Qt::UserRole+1,t);
+        }
+    }
+    void load(QString path, int d) {
+        if (path.isEmpty()) return;
+        if (value(group(d),"play")>0 || !QFileInfo::exists(path) || path==recording) {
+            status->setText("Pause the target deck and choose an available, finished file.");
+            return;
+        }
+        core->getPlayerManager()->slotLoadLocationToPlayer(path,group(d),false);
+        status->setText("Requested "+QFileInfo(path).fileName()+" on "+(d?"B":"A"));
+    }
+    void replay() {
+        auto* item=timeline->currentItem();
+        if (!item) return;
+        auto path=item->data(Qt::UserRole).toString();
+        if (path.isEmpty() || prev.recording || value(group(0),"play")>0) {
+            status->setText("Choose a recorded marker, stop recording and pause A first.");
+            return;
+        }
+        load(path,0);
+        const int seconds=qMax(0,item->data(Qt::UserRole+1).toInt()-5);
+        auto* waiter=new QTimer(ui);
+        QObject::connect(waiter,&QTimer::timeout,ui,[this,path,seconds,waiter,tries=0]() mutable {
+            auto p=core->getPlayerManager()->getPlayer(group(0));
+            auto t=p?p->getLoadedTrack():nullptr;
+            if (t && t->getLocation()==path && t->getDuration()>0 && !value(group(0),"play")) {
+                put(group(0),"playposition",seconds/t->getDuration());
+                status->setText("Press Play on A to listen from five seconds before the event.");
+            } else if (++tries<50) return;
+            waiter->stop();
+            waiter->deleteLater();
+        });
+        waiter->start(100);
+    }
+    int index() const {return course->currentData().toInt();}
+    QJsonArray steps() const {return courses.at(index())["steps"].toArray();}
+    QJsonArray current() const {return steps().at(step).toArray();}
+    QString rule() const {return current().at(0).toString();}
+    void paintStep() {
+        const bool done=step>=steps().size();
+        position->setText(done?"SESSION COMPLETE":QString("STEP  %1 / %2").arg(step+1).arg(steps().size()));
+        instruction->setText(done?"Nice work. Repeat without hints or pick the next lesson.":current().at(1).toString());
+        hint->setText(current().at(2).toString());
+        hint->hide();
+        tip->setVisible(!done);
+        const bool mixing=rule()=="left" || rule()=="middle" || rule()=="right";
+        fade->setStyleSheet(mixing && help->currentIndex()==0?"border:1px solid #68ebce;":"");
+        confirm->setVisible(done || rule()=="check");
+        confirm->setText(done?"Next lesson":"Checked");
+        for (auto it=diagram.begin();it!=diagram.end();++it) {
+            const bool active = it.key().split(' ').contains(rule()) && help->currentIndex()==0;
+            it.value()->setStyleSheet(active?"background:#6af5cc;color:#101722;":"");
+        }
+    }
+    void reset() {
+        step=0;
+        judge={};
+        since=clock.elapsed();
+        paintStep();
+    }
+    void advance() {
+        if (step>=steps().size()) {
+            course->setCurrentIndex((course->currentIndex()+1)%course->count());
+            reset();
+            return;
+        }
+        ++step;
+        judge={};
+        since=clock.elapsed();
+        if (step==steps().size()) {
+            mark("Completed · "+course->currentText());
+            query("INSERT INTO progress VALUES(?,datetime('now'))",{index()});
+        }
+        paintStep();
+    }
+    void choose(bool practice) {
+
+        const QSignalBlocker guard(course);
+        course->clear();
+        for (int i=0;i<courses.size();++i) {
+            auto c=courses.at(i);
+            if (practice!=c["drill"].toBool()) continue;
+            auto q=query("SELECT count(*) FROM progress WHERE id=?",{i});
+            const bool passed=q.next() && q.value(0).toInt()>0;
+            course->addItem((passed?QString("✓  "):QString())+c["name"].toString(),i);
+        }
+        reset();
+    }
+    void tick() {
+        const qint64 now=clock.elapsed();
+        const auto f=snapshot();
+        if (f.recording && (!prev.recording || recording!=core->getRecordingManager()->getRecordingLocation())) {
+            started=now;
+            recording=core->getRecordingManager()->getRecordingLocation();
+            mark("Recording started");
+        }
+        if (!f.recording && prev.recording) {
+            mark("Recording ended");
+            recording.clear();
+        }
+        if (f.peak && !prev.peak) mark("Peak · reduce gain, try Headroom");
+        if (f.a.play && !prev.a.play) mark("A started · "+f.a.name);
+        if (f.b.play && !prev.b.play) {
+            mark("B started · "+f.b.name);
+            if (f.a.play && f.a.practice>=0)
+                mark(QString("A phrase offset · %1 beats").arg(f.boundary(),0,'f',1));
+        }
+        if (f.recording) {
+            if (f.both() && !prev.both()) mark("Overlap · listen for competing bass");
+            if (!f.both() && prev.both()) mark("Overlap ended");
+            if ((f.fade>.9 && prev.fade<=.9)||(f.fade<-.9 && prev.fade>=-.9))
+                mark(f.fade>0?"Faded to B":"Faded to A");
+            if (f.b.pfl!=prev.b.pfl) mark(f.b.pfl?"B cue on":"B cue off");
+            if (f.b.sync!=prev.b.sync) mark(f.b.sync?"B Sync on":"B Sync off");
+            if ((f.a.bass<.16)!=(prev.a.bass<.16) || (f.b.bass<.16)!=(prev.b.bass<.16))
+                mark(QString("LOW   A %1   B %2").arg(f.a.bass,0,'f',2).arg(f.b.bass,0,'f',2));
+        }
+        if (ui->isVisible()) {
+            ui->setWindowTitle(f.recording?"DeckMentor   /   ● Recording":"DeckMentor   /   Pioneer DDJ-SB");
+            if (!fade->isSliderDown()) {
+                QSignalBlocker guard(fade);
+                fade->setValue(qRound(f.fade*100));
+            }
+            auto info=[](const dm::Deck& d){
+                return QString("%1 %2  %3").arg(d.play?"▶":"Ⅱ",d.name.left(15)).arg(d.bpm,0,'f',1);
+            };
+            readout->setText(help->currentIndex()==2?"Ear training · listen for double kicks":
+                    QString("A   %1     /     B   %2").arg(info(f.a),info(f.b)));
+            QString msg;
+            if (f.peak) msg="Peak detected · lower gain";
+            else if (judge.missed) msg="Missed the phrase · pause B and cue it again";
+            else if ((rule()=="align" && (f.a.practice<0 || f.b.practice<0)) ||
+                    (rule()=="phrase" && f.a.practice<0)) msg="Load the practice tracks to check timing";
+            else if (help->currentIndex()!=2 && f.a.play && f.a.practice>=0)
+                msg=QString("Bar %1 / 8    •    Beat %2 / 4").arg(int(f.a.position*32)%8+1).arg(int(f.a.position*128)%4+1);
+            if (judge.held>0) msg+=QString("     Held %1").arg(judge.held,0,'f',1);
+            meter->setText(msg);
+            if (pages->currentIndex()==0 && now-since>400 &&
+                    judge.pass(rule(),f,prev,(now-last)/1000.)) advance();
+            if (now/1500!=last/1500) {
+                ControllerManager* manager=core->getControllerManager().get();
+                QPointer<QLabel> display(device);
+                QMetaObject::invokeMethod(manager,[manager,display]{
+                    QStringList names;
+                    for(auto* c:manager->getControllers())
+                        if(c->isOpen()) names<<c->getName();
+                    QMetaObject::invokeMethod(qApp,[display,names]{
+                        if(display) display->setText(names.isEmpty()?"On-screen controls   /   No open controller":names.join(" · "));
+                    },Qt::QueuedConnection);
+                },Qt::QueuedConnection);
+            }
+        }
+        prev=f;
+        last=now;
+    }
+    void controller(QVBoxLayout* layout) {
+        auto* h=row(layout);
+        for (int d=0;d<2;d++) {
+            auto* column=new QVBoxLayout;
+            h->addLayout(column);
+            const QString g=group(d), side=d?"B":"A";
+            auto* jog=button(column,side+"   ◉   Jog", [this,d]{
+                hint->setText("Use the outer rim for a temporary tempo nudge. In vinyl mode the top surface can stop the track. Shift modifies jog sensitivity.");
+                hint->show();
+            });
+            jog->setStyleSheet("border-radius:18px;background:#273651;border:2px solid #506286;");
+            jog->setMinimumHeight(42);
+            auto* knobs=row(column);
+            diagram["low"+side]=button(knobs,"LOW −",[this,g]{put(eqGroup(g),"parameter1",0);});
+            diagram["bass"+side]=button(knobs,"12:00",[this,g]{put(eqGroup(g),"parameter1",1);});
+            auto* pads=row(column);
+            diagram["pfl"+side]=button(pads,"PFL",[this,g]{put(g,"pfl",!value(g,"pfl"));});
+            diagram["sync"+side]=button(pads,"Sync",[this,g]{put(g,"sync_enabled",!value(g,"sync_enabled"));});
+            diagram["play"+side+(d?" phrase":" count")]=button(pads,"▶  Ⅱ",[this,g]{put(g,"play",!value(g,"play"));});
+        }
+        fade->setRange(-100,100);
+        fade->setAccessibleName("Crossfader");
+        auto* strip=row(layout);
+        strip->addWidget(new QLabel("A"));
+        strip->addWidget(fade);
+        strip->addWidget(new QLabel("B"));
+        QObject::connect(fade,&QSlider::valueChanged,ui,[this](int v){put("[Master]","crossfader",v/100.);});
+        meter=label(layout);
+    }
+
+    void planner(QVBoxLayout* layout) {
+        auto* library=new QComboBox;
+        for (QJsonValue t:tracks)
+            library->addItem(QString("%1  ·  %2    %3 BPM    %4").arg(t["name"].toString(),t["genre"].toString())
+                .arg(t["bpm"].toInt()).arg(t["key"].toString()));
+        layout->addWidget(library);
+        auto* bar=row(layout);
+        button(bar,"Add track",[this,library]{add(paths.at(library->currentIndex()),tracks.at(library->currentIndex())["energy"].toInt());});
+        button(bar,"My files",[this]{
+            for (auto file:QFileDialog::getOpenFileNames(ui,"Add music",{},"Music (*.mp3 *.flac *.wav *.ogg *.aif *.aiff *.m4a)"))
+                add(file,3);
+        });
+        button(bar,"Use A",[this]{
+            auto player=core->getPlayerManager()->getPlayer(group(0));
+            if (player && player->getLoadedTrack()) add(player->getLoadedTrack()->getLocation(),3);
+        });
+        label(layout,"Drag to order • Double-click to set energy (1–5)");
+        set->setDragDropMode(QAbstractItemView::InternalMove);
+        layout->addWidget(set);
+        auto* actions=row(layout);
+        for(int d=0;d<2;d++) button(actions,d?"Load B":"Load A",[this,d]{
+            if(set->currentItem()) load(set->currentItem()->data(Qt::UserRole).toString(),d);
+        });
+        button(actions,"Remove",[this]{delete set->takeItem(set->currentRow());saveSet();});
+        auto* advice=label(layout,"Choose a track to plan a transition from A.");
+        QObject::connect(set,&QListWidget::currentItemChanged,ui,[this,advice](QListWidgetItem* item){
+            if (!item) return;
+            const auto a=deck(0);
+            int id=paths.indexOf(item->data(Qt::UserRole).toString());
+            if (a.bpm<=0 || id<0) {
+                advice->setText("Load both decks to compare tempo and key in Mix. Try a short cut between unrelated tempos.");
+                return;
+            }
+            double ratio=tracks.at(id)["bpm"].toDouble()/a.bpm;
+            QString note=std::abs(1-ratio)<.06?"Close tempo · try an eight-bar EQ blend.":
+                (std::abs(.5-ratio)<.025||std::abs(2-ratio)<.05)?"Half/double time · count the shared pulse.":"Wide tempo gap · cut on a downbeat.";
+            if (a.practice>=0 && tracks.at(id)["key"]==tracks.at(a.practice)["key"]) note+=" Same original key.";
+            advice->setText(note);
+        });
+        QObject::connect(set,&QListWidget::itemDoubleClicked,ui,[this](QListWidgetItem* item){
+            bool ok=false;
+            int e=QInputDialog::getInt(ui,"Set energy","1 warm-up   →   5 peak",item->data(Qt::UserRole+1).toInt(),1,5,1,&ok);
+            if (ok) {rate(item,e);saveSet();}
+        });
+        QObject::connect(set->model(),&QAbstractItemModel::rowsMoved,ui,[this]{saveSet();});
+        auto q=query("SELECT path, energy FROM playlist ORDER BY rowid");
+        while(q.next()) add(q.value(0).toString(),q.value(1).toInt(),false);
+    }
+    void rate(QListWidgetItem* item,int e) {
+        item->setData(Qt::UserRole+1,e);
+        item->setText(QString::number(e)+"    "+QFileInfo(item->data(Qt::UserRole).toString()).completeBaseName());
+    }
+    void add(QString path,int e,bool save=true) {
+        auto* item=new QListWidgetItem(set);
+        item->setData(Qt::UserRole,path);
+        rate(item,e);
+        if (save) saveSet();
+    }
+    void saveSet() {
+        if(!db.transaction()) return;
+        bool ok=query("DELETE FROM playlist").isActive();
+        for(int i=0;i<set->count() && ok;++i) {
+            auto item=set->item(i);
+            ok=query("INSERT INTO playlist VALUES(?,?)",{item->data(Qt::UserRole),item->data(Qt::UserRole+1)}).isActive();
+        }
+        if (!ok || !db.commit()) db.rollback();
+    }
+
+    Studio(Mentor* window,std::shared_ptr<mixxx::CoreServices> services):ui(window),core(services) {
+        clock.start();
+        ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
+        ui->resize(480,660);
+        ui->setStyleSheet(R"(
+            QWidget{background:#101723;color:#e5efff;font-size:14px}
+            QTabWidget::pane{border:0}
+            QPushButton,QComboBox,QTabBar::tab{background:#22304a;padding:8px;border:1px solid #354561;border-radius:6px}
+            QPushButton:hover,QComboBox:hover,QTabBar::tab:selected{background:#334767;color:#80ffdd}
+            QPushButton:focus{border:1px solid #72e7c6}
+            QListWidget{background:#172234;alternate-background-color:#202c40;border:none}
+            QListWidget::item{padding:7px}
+            QListWidget::item:selected{background:#304968;color:white}
+            QLabel#accent{color:#75f1d3;font-weight:bold}
+            QLabel#copy{font-size:18px;padding:6px 0}
+            QSlider::groove:horizontal{height:5px;background:#415477}
+            QSlider::handle:horizontal{background:#81e7d3;width:18px;margin:-8px 0;border-radius:3px}
+        )");
+        auto* main=new QVBoxLayout(ui);
+        auto* nav=row(main);
+        label(main,"DECKMENTOR     /     DDJ-SB")->setObjectName("accent");
+        button(nav,"Learn",[this]{choose(false);pages->setCurrentIndex(0);});
+        button(nav,"Practice",[this]{choose(true);pages->setCurrentIndex(0);});
+        button(nav,"Mix   F9",[this]{ui->hide();});
+        button(nav,"Setup",[this]{
+            QMetaObject::invokeMethod(ui->parentWidget(),"slotOptionsPreferences",Qt::QueuedConnection);
+        });
+        button(nav,"Review",[this]{pages->setCurrentIndex(2);review();});
+        device=label(main,"Checking controllers…");
+        readout=label(main);
+        main->addWidget(pages);
+        status=label(main,"F9 opens the coach from Mix. Pause decks before loading.");
+        db.setDatabaseName(dir.filePath("mentor.sqlite"));
+        if (!db.open()) status->setText(db.lastError().text());
+        query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
+        query("CREATE TABLE IF NOT EXISTS events(stamp TEXT, note TEXT, ms INTEGER, recording TEXT)");
+        query("CREATE TABLE IF NOT EXISTS playlist(path TEXT, energy INTEGER)");
+        dir.mkpath("Practice");
+        for(int i=0;i<tracks.size();++i) {
+            QString path=dir.filePath("Practice/"+tracks.at(i)["name"].toString()+".wav");
+            QFile original(QString(":/studio/%1.wav").arg(i));
+            if (!QFileInfo::exists(path)) original.copy(path);
+            QFile disk(path);
+            bool verified=disk.open(QIODevice::ReadOnly) && original.open(QIODevice::ReadOnly)
+                    && disk.size()==original.size() && disk.readAll()==original.readAll();
+            paths<< (verified?path:QString());
+            if (!verified) status->setText("Practice track missing or modified · "+path);
+        }
+        auto tab=[this](QString name){
+            auto* w=new QWidget;
+            pages->addTab(w,name);
+            return new QVBoxLayout(w);
+        };
+        auto* learn=tab("Guide");
+        auto* options=row(learn);
+        options->addWidget(course,1);
+        help->addItems({"Full guide","Hints","Ear training","Off"});
+        options->addWidget(help);
+        auto* line=row(learn);
+        button(line,"Load pair",[this]{
+            if (value(group(0),"play")||value(group(1),"play")) {status->setText("Pause both decks first.");return;}
+            load(paths.at(0),0);load(paths.at(1),1);
+        });
+        button(line,"Retry",[this]{reset();});
+        button(line,"Record / stop",[this]{
+            auto recorder=core->getRecordingManager();
+            if(recorder->isRecordingActive()) recorder->stopRecording();
+            else recorder->startRecording();
+        });
+        position=label(learn);
+        position->setObjectName("accent");
+        instruction=label(learn);
+        instruction->setObjectName("copy");
+        controller(learn);
+        hint=label(learn);
+        auto* buttons=row(learn);
+        tip=button(buttons,"Hint",[this]{hint->setVisible(!hint->isVisible());});
+        confirm=button(buttons,"Checked",[this]{advance();});
+        learn->addStretch();
+        planner(tab("Set planner"));
+        auto* history=tab("Timeline");
+        label(history,"Latest events • Choose a recording marker to revisit it.");
+        timeline->setAlternatingRowColors(true);
+        history->addWidget(timeline);
+        button(history,"Cue replay on A",[this]{replay();});
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){if(i==2)review();});
+        QObject::connect(course,&QComboBox::currentIndexChanged,ui,[this]{reset();});
+        QObject::connect(help,&QComboBox::currentIndexChanged,ui,[this](int i){
+            if(i==3) {ui->hide();help->setCurrentIndex(0);}
+            paintStep();
+        });
+        choose(false);
+        auto* timer=new QTimer(ui);
+        QObject::connect(timer,&QTimer::timeout,ui,[this]{tick();});
+        timer->start(60);
+    }
+};
+
+Mentor::Mentor(QWidget* parent, std::shared_ptr<mixxx::CoreServices> core)
+    :QDialog(parent,Qt::Tool),studio(std::make_unique<Studio>(this,core)) {
+    auto* toggle=new QShortcut(QKeySequence(Qt::Key_F9),parent);
+    toggle->setContext(Qt::ApplicationShortcut);
+    connect(toggle,&QShortcut::activated,this,[this]{if(isVisible())hide();else openStudio();});
+}
+void Mentor::openStudio(){show();raise();}
+Mentor::~Mentor() = default;

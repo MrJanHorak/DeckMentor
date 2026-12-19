@@ -1,0 +1,62 @@
+{
+ "version":1,
+ "courses":[
+ {"name":"Sound check","steps":[
+ ["check","Set master and headphone volumes low. In Preferences › Controllers enable Pioneer DDJ-SB, or use the on-screen decks.","Close other DJ apps first. For delayed sound try wired headphones and a smaller audio buffer. Increase the buffer if it crackles."],
+ ["left","Move the crossfader all the way left. This sends only deck A to the audience.","The horizontal slider below both channel faders controls the blend."],
+ ["playA","Load the practice pair, then start A. Raise the left channel fader and gently raise master volume.","Use Glass Arcade on A and Velvet Line on B. Wait for track analysis."],
+ ["check","Can you hear a steady kick? Check Main output in Sound Hardware before continuing.","Select the DDJ-SB stereo pair feeding your speakers. Check the physical level knob."]]},
+ {"name":"Find the one","steps":[
+ ["playA","Start Glass Arcade on A. Tap a foot to each kick.","If the song ended, return to the start with Cue."],
+ ["count","Count 1 2 3 4 for two bars with A playing.","A bar is four beats here. Listen for the snare on two and four."],
+ ["check","Listen for the drum fill before a new eight-bar phrase. Say ONE on the crash.","Try counting eight groups of four. The arrangement changes on each new phrase."]]},
+ {"name":"Headphone cue","steps":[
+ ["left","Keep the crossfader left and both channel faders up.","The crowd hears A. Start A if it is stopped."],
+ ["pflB","Press the mixer headphone CUE for B. The transport Cue pad does a different job.","Set Headphones in Sound Hardware to the other stereo output, and turn headphone mix toward Cue."],
+ ["playB","Play B privately and check that the audience still hears only A.","If you hear B in the speakers, recheck routing. Keep levels low."],
+ ["check","Confirm the two outputs are separate, then pause B and return it to the beginning.","The controller adjusts headphone level directly. You decide when it sounds right."]]},
+ {"name":"First smooth blend","steps":[
+ ["left","Load the practice pair. Put both channel faders up and the crossfader left.","Both LOW knobs should start at 12 o’clock. Turn off Filter Fade."],
+ ["playA","Start A. Listen for the four steady kicks in each bar.","Wait for the waveform and beat grid to appear."],
+ ["lowB","Turn B’s LOW knob down to remove the incoming bass.","Two basslines at full level can mask each other."],
+ ["syncB","Engage Sync on B while A plays.","Wait for both tracks to finish analysis. On the controller press SYNC on the right."],
+ ["playB","Start B on the first beat of a new phrase.","Listen for the fill and crash. Sync aligns beats but you choose the phrase."],
+ ["middle","Move the crossfader to the centre over four beats.","You should hear B’s higher sounds over A’s bass."],
+ ["lowA","Lower A’s LOW knob as you make space for the new bass.","Keep both tracks playing. Listen for a thinner sound."],
+ ["bassB","Bring B’s LOW back to 12 o’clock.","Avoid boosting past the centre."],
+ ["right","Finish the transition by moving the crossfader right.","Pause A and reset its LOW knob before loading another track."]]},
+ {"name":"Beatmatch by ear","drill":true,"steps":[
+ ["manual","Use the practice pair. Disable Sync on both decks and play them together.","Listen for two separate kick drums. Reset the tempo sliders to centre."],
+ ["tempo","Use B’s tempo slider until the beats stop drifting.","If B falls further behind, speed it up. Aim within 0.25 BPM."],
+ ["align","Gently push or drag B’s jog rim to align the kicks for four seconds.","A nudge changes timing briefly. Use the slider to fix persistent drift. Verified grids required."]]},
+ {"name":"Bass swap","drill":true,"steps":[
+ ["both","Start both decks at matched tempo. Centre the crossfader.","Use Sync if needed."],
+ ["lowB","Cut the LOW on B while A carries the bass.","Listen for one clear kick."],
+ ["lowA","Cut A’s bass at the end of a bar.","Aim for a short gap."],
+ ["bassB","Restore B’s bass to centre on the next downbeat.","Try the same move in the other direction."]]},
+ {"name":"Phrase launch","drill":true,"steps":[
+ ["playA","Load the pair, keep B paused at the beginning and start A.","The practice songs change every eight bars."],
+ ["phrase","Launch B at the next eight-bar boundary on A.","If you miss, pause B, cue to the start and try again. Only the included A tracks have verified boundaries."]]},
+ {"name":"Recover a mix","drill":true,"steps":[
+ ["both","Play both tracks, then nudge B out of time.","Listen for a double kick."],
+ ["left","Protect the audience by fading back to A.","One steady track buys you time."],
+ ["pflB","Cue B in your headphones and realign it.","Use Sync or nudge the rim."],
+ ["align","Hold alignment for four seconds.","If timing drifts, correct tempo first."],
+ ["middle","Blend back to centre when ready.","Recover calmly. The audience can wait."]]},
+ {"name":"Headroom","drill":true,"steps":[
+ ["both","Play both decks and centre the crossfader.","Return both EQ sections to neutral."],
+ ["clean","Maintain audible output without peak warnings for eight seconds.","Lower channel gain or faders if red lights appear. On this mapping Shift + Filter adjusts gain."]]},
+ {"name":"Loops and effects","steps":[
+ ["playA","Start A. Choose Auto Loop and try a four-beat loop.","Repeat the instrumental section to extend a short intro."],
+ ["loop","Engage a loop on A.","Use the loop controls in the mixing workspace."],
+ ["check","Sweep the filter gently, return to centre and exit the loop on beat one.","Try one effect at a time. Compare the level before and after."]]},
+ {"name":"Change the energy","steps":[
+ ["check","Try Night Bus into Slipstream. Count two fast beats for every slow beat. Leave Sync off.","85 and 170 BPM share a pulse. Both practice songs are in E minor."],
+ ["check","Cue a clean intro, then cut to the new groove on a downbeat.","For unrelated tempos try a short fade over the ending. Avoid overlapping vocals."],
+ ["check","Compare the energy change. Pick a familiar backup track if the room loses interest.","Prepare a warm-up, a peak and a recovery choice. A compatible key is only a suggestion."]]},
+ {"name":"Record a mini-set","steps":[
+ ["record","Prepare three tracks, check levels and start recording.","Use the Mix recording controls. Check available space and recording directory."],
+ ["check","Make two transitions. Choose the second song for the room and leave a backup ready.","Try a gradual blend followed by a quick cut."],
+ ["stop","Stop recording and open Review.","Replay a transition, pick one improvement and repeat the matching drill."]]}
+ ]
+}

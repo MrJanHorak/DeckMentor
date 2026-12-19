@@ -1,0 +1,44 @@
+name: Apple silicon build
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/deckmentor-studio, main]
+    paths:
+      - '.github/workflows/mac-arm64.yml'
+      - 'tools/macos_arm64.py'
+      - 'tools/build.py'
+      - 'tools/prepare.py'
+      - 'src/**'
+      - 'content/**'
+      - 'tests/coach.cpp'
+      - 'tests/macos_arm64.py'
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          architecture: arm64
+      - name: Check native host and install build tools
+        run: |
+          test "$(uname -m)" = arm64
+          python -m pip install cmake==3.31.6 ninja==1.11.1.4
+          python tools/prepare.py
+          python tests/macos_arm64.py
+      - name: Compile, test and verify the installed application
+        run: python tools/macos_arm64.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DeckMentor-Apple-silicon-development
+          path: dist/DeckMentor-macOS-arm64.zip
+          if-no-files-found: error
+          retention-days: 7
