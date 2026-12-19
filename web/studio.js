@@ -143,6 +143,7 @@ class Deck{
   if(!this.buffer)return say('Let the track finish loading.');
   if(this.source)return this.pause();
   if(this.lock && this.other.source)this.offset=this.aligned();
+  if(this.i===1)this.onPhrase=launchOnPhrase(this.other,this);
   this.startAudio();log(names[this.i]+' playing · '+this.track.name);
  }
  draw(){
@@ -170,13 +171,18 @@ const decks=all('.deck').map((e,i)=>new Deck(e,i)),[a,b]=decks;
 cross.oninput=()=>decks.forEach(d=>d.level());
 cross.onchange=()=>log('Crossfader '+cross.value);
 cross.ondblclick=()=>setRange(cross,0);
-function reset(){
+function reset(pair=[0,1]){
  decks.forEach((d,i)=>{
-  d.pause();d.unsync();d.load(i);
+  d.pause();d.unsync();d.load(pair[i]);
   for (const key of ['low','mid','high','gain']) setRange($('#'+key+i),key==='gain'?90:0);
  });
  setRange(cross,0);restart();say('Pair reset. Start with the crossfader on A.');
 }
+$('#drillPair').onclick=()=>{
+ if(a.source||b.source)return say('Pause both decks before loading the drill.');
+ stopDemo();reset(courses[menu.value].pair);
+ setRange(cross,-100);
+};
 $('#pair').onclick=()=>{stopDemo();reset()};
 function suggest(){
  if(!a.bpm){$('#pick').textContent='';return}
@@ -203,10 +209,12 @@ function library(){
 }
 $('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
-const targets={left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
+const targets={pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
+ $('#drillPair').hidden=!courses[menu.value]?.pair;
+ $('#example').hidden=!!courses[menu.value]?.pair;
  $('#step').textContent=done?'Complete':(step+1)+' / '+steps().length;
  $('#progress').value=step/steps().length;
  $('#action').textContent=done?'Lesson complete':rule()==='check'?'Listening check':'Try it now';
@@ -308,6 +316,11 @@ function judge(now){
    if(a.id>=6) feedback='Use an included track on A for phrase checks.';
    else if(both&&!wasB){tests.phrase=Math.abs(a.beats-32*Math.round(a.beats/32))<.42;missed=!tests.phrase}
    if(missed)feedback='Missed the boundary. Cue B and retry after bar 8.';
+  }
+  if(courses[menu.value].pair){
+   const [result,tip]=checkHandoff(courses[menu.value].pair);
+   if(result!==null)tests[rule()]=result;
+   feedback=tip;
   }
   $('#feedback').textContent=feedback;
   if(tests[rule()])advance();

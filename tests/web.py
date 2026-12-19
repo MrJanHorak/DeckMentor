@@ -97,7 +97,7 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('audio').pause()")
     page.screenshot(path='/tmp/review.png')
     page.click('#practiceSummary')
-    assert '1 of 11' in page.locator('#practiceSummary').inner_text()
+    assert '1 of 13' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')
     page.click('#blends .drill')
@@ -216,6 +216,32 @@ with sync_playwright() as p:
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.locator('#practiceList button').filter(has_text='Phrase launch').click()
     assert page.locator('#title').inner_text()=='Phrase launch'
+    for drill,bpm in [('Double-time handoff',85),('Pop to electronic cut',104)]:
+        page.select_option('#course',label=drill)
+        page.click('#drillPair')
+        page.wait_for_function('step===1')
+        do(1,'a.play()')
+        page.wait_for_timeout(420)
+        page.evaluate('a.seek(15);b.play()')
+        page.wait_for_function("document.querySelector('#feedback').innerText.includes('Cue B')")
+        assert page.evaluate('step===2')
+        page.evaluate("b.find('.cue').click()")
+        page.wait_for_function('!wasB')
+        if bpm==104:
+            page.evaluate('setRange(cross,100);a.seek(32*60/104);b.play()')
+            page.wait_for_function("document.querySelector('#feedback').innerText.includes('Cue B')")
+            assert page.evaluate('step===2')
+            page.evaluate("b.find('.cue').click();setRange(cross,-100)")
+        page.evaluate(f'a.seek(32*60/{bpm});b.play()')
+        if bpm==104:
+            page.evaluate('setRange(cross,100)')
+        page.wait_for_function('step===3')
+        if bpm==85:
+            do(3,'setRange(cross,0)')
+            do(4,'setRange(cross,100)')
+        page.click('#next')
+        assert page.locator('#step').inner_text()=='Complete'
+        page.evaluate('a.pause();b.pause()')
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')

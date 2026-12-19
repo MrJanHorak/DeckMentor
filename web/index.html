@@ -78,7 +78,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div id="timing" hidden><b></b><span></span></div>
 <div id="msg" role="status">Press Play on A to start. Space toggles A, Enter toggles B. Use wired headphones.</div></section>
 <aside><div id="guide"><div class="spread"><span class="tag dot">● &nbsp; Coach</span><small id="step"></small></div>
-<select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
+<select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="drillPair" hidden>Load drill pair</button><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
 <div id="review" hidden><h2>Transition review</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="blends"></div><details id="practice"><summary id="practiceSummary">Practice log</summary>
 <small id="storageNotice" hidden>Browser storage unavailable. Progress may be temporary.</small>
 <div id="practiceList"></div></details><details open><summary>Session timeline</summary><div id="history"></div></details></div><div id="party" hidden>
@@ -120,6 +120,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @pads@
 @timing@
 @review@
+@openformat@
 @progress@
 @party@
 @script@

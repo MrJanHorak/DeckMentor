@@ -100,6 +100,17 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 **Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and harmonic relationships where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
 
+## Practise open-format transitions
+
+In the browser choose **Practice**, select one of these drills and press **Load drill pair** with both decks paused. That button resets the mixer, loads the two practice songs and starts with the crossfader on A. Leave Sync and loops off. Start A and count eight bars.
+
+| Drill | Transition | What to listen for |
+| --- | --- | --- |
+| Double-time handoff | Night Bus (85 BPM) → Slipstream (170 BPM) | Start B on the next beat one. Centre the fader. Listen for two fast beats per slow beat before fading right. |
+| Pop to electronic cut | Soft Focus (104 BPM) → Voltage (128 BPM) | Start B on the next beat one. Move fully right within one incoming beat so the different tempos barely overlap. |
+
+The coach checks that B starts from the beginning with the fader left, within a quarter beat of an eight-bar boundary on A. If you miss, press **Cue** on B, return the fader left and wait for the next phrase. Use **Load drill pair** to start over. Finish with the listening check to log the exercise.
+
 ## Play a set in Party mode
 
 Use **+ Set** in the music library, then open **Party**. Pick a track from the queue, load it on a paused deck and press Play when ready. **Next** advances the selection only. You decide when to load, start and blend each track. If you reopen a set, use **Add music** to reselect any missing files.
@@ -130,7 +141,7 @@ Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Conn
 
 ![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
 
-Under **Review → Practice log**, open any of the 11 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
+Under **Review → Practice log**, open any of the 13 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
 ## Native desktop build
 
