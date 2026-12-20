@@ -1,6 +1,10 @@
 // Input subset of the Mixxx original Pioneer DDJ-SB mapping.
 // Use the same decoder in practice and diagnostic mode.
 function decodeSB(status,key,v){
+ if(status===0xb6 && (key===23||key===24)){
+  const deck=decks[key-23];
+  return {deck,topic:'Filter',run:()=>setRange($('#filter'+deck.i),Math.round((v-64)*100/(v<64?64:63)))};
+ }
  if(status===0xb6 && key===31)return {topic:'Fade',run:()=>setRange(cross,Math.round(v*200/127-100))};
  if((status===0x97||status===0x98) && (key<=3 || (key>=8&&key<=11))){
   const deck=decks[status-0x97];
