@@ -51,6 +51,19 @@ static void startupCheck() {
                             qInfo()<<"DeckMentor transition complete";
                             auto* tabs=w->findChild<QTabWidget*>();
                             if(!tabs || tabs->count()<4)qFatal("Party tab missing");
+                            for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                                if(b->text()=="Next lesson")b->click();
+                            if(tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=4)
+                                qFatal("Curriculum did not advance into practice");
+                            tabs->setCurrentIndex(2);
+                            bool scored=false;
+                            for(auto* l:tabs->currentWidget()->findChildren<QLabel*>())
+                                if(l->text().contains("% in time"))scored=true;
+                            if(!scored)qFatal("Practice timing score missing");
+                            w->grab().save("native-score.png");
+                            for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                                if(b->text().startsWith("Practise ·"))b->click();
+                            if(tabs->currentIndex()!=0)qFatal("Suggested exercise did not open");
                             tabs->setCurrentIndex(1);
                             auto* library=tabs->currentWidget()->findChild<QComboBox*>();
                             for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>()){
@@ -115,7 +128,7 @@ static void startupCheck() {
                         case 6:fader->setValue(0);break;
                         case 7:click("LOW",0);break;
                         case 8:click("12:00",1);break;
-                        case 9:fader->setValue(100);break;
+                        case 9:QTimer::singleShot(2300,fader,[fader]{fader->setValue(100);});break;
                         }
                         return;
                     }

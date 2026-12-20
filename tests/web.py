@@ -12,7 +12,11 @@ with sync_playwright() as p:
     page.goto('https://studio.test/',timeout=90000)
     page.set_default_timeout(30000)
     page.wait_for_function('a.buffer && b.buffer && b.peaks.length')
+    page.wait_for_function("document.querySelector('.sectionStrip').children.length===4")
     page.screenshot(path='/tmp/preview.png')
+    page.locator('.sectionStrip').first.locator('button').nth(1).click()
+    assert page.evaluate('a.time()===16')
+    page.evaluate('a.seek(0)')
     page.evaluate('a.seek(3);midi({data:[0x97,0,127]});a.seek(1);midi({data:[0x97,0,0]})')
     assert page.evaluate('a.time()===1 && !b.track.pads[0]')
     page.locator('.pads button').first.click()
@@ -102,8 +106,16 @@ with sync_playwright() as p:
     assert 'Beatmatch by ear' in page.locator('#focus button').first.inner_text()
     page.locator('#focus').screenshot(path='/tmp/focus.png')
     page.click('#focus summary')
+    assert page.locator('#mixMap .markers button').count()==1
+    page.click('#mixMap .markers button')
+    page.wait_for_function("!document.querySelector('audio').paused")
+    page.locator('#mixMap canvas').click(position={'x':40,'y':20})
+    page.wait_for_function("document.querySelector('#msg').innerText.includes('selected time')")
+    page.evaluate("document.querySelector('audio').pause()")
     page.click('#practiceSummary')
-    assert '1 of 14' in page.locator('#practiceSummary').inner_text()
+    assert page.locator('#practiceList h3').count()==5
+    assert 'Foundations' in page.locator('#practiceList h3').first.inner_text()
+    assert '1 of 15' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')
     page.click('#blends .drill')
@@ -157,6 +169,8 @@ with sync_playwright() as p:
     page.evaluate('a.play()')
     page.wait_for_function("document.querySelector('.markBeat').disabled")
     page.evaluate('a.pause()')
+    page.locator('.sectionStrip').first.locator('button').first.click()
+    assert page.evaluate('Math.abs(a.time()-2.824)<.0001')
     page.evaluate('a.seek(2.5);midi({data:[0x97,3,127]})')
     page.get_by_role('button',name='Add Glass Arcade to set').click()
     page.get_by_role('button',name='Add 3.wav to set').click()
@@ -204,6 +218,7 @@ with sync_playwright() as p:
     page.locator('.gridPanel').last.locator('summary').click()
     page.locator('.clearBeat').last.click()
     assert page.evaluate('b.track.anchor===null && !b.lock')
+    page.locator('.phrases').last.wait_for(state='hidden')
     page.locator('.gridPanel').last.locator('summary').click()
     page.get_by_role('button',name='Remove 3.wav').click()
     assert page.locator('#setlist li').count()==1
@@ -293,6 +308,31 @@ with sync_playwright() as p:
     page.click('#next')
     assert page.locator('#step').inner_text()=='Complete'
     page.evaluate('a.pause();b.pause()')
+    page.click('#next')
+    assert page.locator('#title').inner_text()=='Mix your own pair'
+    page.wait_for_function("document.querySelector('#feedback').innerText.includes('different local')")
+    page.evaluate("""async()=>{
+        setPlanner.attach(new File([tracks[6].file],'second.wav',{type:'audio/wav'}));
+        tracks[7].bpm=85;
+        await Promise.all([a.load(6),b.load(7)]);
+    }""")
+    page.wait_for_function("document.querySelector('#feedback').innerText.includes('Set beat 1')")
+    page.evaluate('editGrid(a,1);editGrid(b,2)')
+    page.wait_for_function('step===1')
+    page.locator('.sectionStrip').first.locator('button').first.click()
+    page.locator('.sectionStrip').last.locator('button').first.click()
+    do(1,'setRange(cross,-100)')
+    do(2,'a.play()')
+    page.evaluate('b.play()')
+    page.wait_for_function("document.querySelector('#feedback').innerText.includes('Missed')")
+    do(3,'b.pause();b.seek(2);a.seek(1+32*60/85);b.play()')
+    do(4,'setRange(cross,0)')
+    do(5,'setRange(cross,100)')
+    page.click('#next')
+    assert page.locator('#step').inner_text()=='Complete'
+    page.evaluate('a.pause();b.pause()')
+    page.click('#next')
+    assert page.locator('#practice').get_attribute('open') is not None
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')

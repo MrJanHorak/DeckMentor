@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const sections=require('../web/phrases.js');
+const audio=new Float32Array(35000);
+audio.fill(.1,1000,17000);
+audio.fill(.5,17000,33000);
+const buffer={numberOfChannels:1,length:audio.length,duration:35,sampleRate:1000,getChannelData:()=>audio};
+assert.deepEqual(sections(buffer,{bpm:120,file:true}),[]);
+const map=sections(buffer,{bpm:120,file:true,anchor:1});
+assert.deepEqual(map.map(x=>x.start),[1,17,33]);
+assert.ok(map[1].change>3 && map[2].change<-3 && map[2].partial);
+assert.equal(map[1].level,1);
+audio.fill(0);
+assert.ok(sections(buffer,{bpm:120}).every(x=>x.level===0 && x.change===0));
+console.log('Phrase map checks passed');

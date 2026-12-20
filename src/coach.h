@@ -4,7 +4,7 @@
 
 namespace dm {
 struct Deck {
-    bool play = false, sync = false, pfl = false, loop = false;
+    bool inMix = false, play = false, sync = false, pfl = false, loop = false;
     double bass = 1, bpm = 0, phase = 0, position = 0;
     double duration = 0, rate = 1;
     int practice = -1, key = 0;

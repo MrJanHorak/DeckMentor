@@ -31,8 +31,16 @@ const practiceLog=(()=>{
   $('#practiceSummary').textContent='Practice log · '+done+' of '+ids.length+' complete';
   $('#storageNotice').hidden=!temporary;
   const pending=ids.find(id=>!records.has(id));
+  let stage;
   for(const id of ids){
    const exercise=courses[id],record=records.get(id);
+   if(stage!==exercise.stage){
+    stage=exercise.stage;
+    const group=ids.filter(i=>courses[i].stage===stage);
+    const heading=document.createElement('h3');
+    heading.textContent=stage+'   ·   '+group.filter(i=>records.has(i)).length+'/'+group.length;
+    list.append(heading);
+   }
    const button=document.createElement('button');
    const detail=document.createElement('small');
    button.textContent=(record?'✓ ':'')+exercise.name;

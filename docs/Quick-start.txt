@@ -29,6 +29,7 @@ DECKMENTOR    /    YOUR FIRST MIX
     to hear the lead-in to your transition. Did the bass disappear or
     get much louder? Try the Bass swap drill. Save the recording before
     closing the tab. Select Reset pair to start again.
+    Click a mint band in the Recording timeline to hear that moment.
     Open Timing trend for a drill based on your recent scored blends.
 
 6   Mix your own music
@@ -56,6 +57,12 @@ DECKMENTOR    /    YOUR FIRST MIX
     press Load drill pair. Listen for two fast beats per slow beat.
     Reverse the transition with Half-time bass swap. Use Pop to
     electronic cut for a much quicker switch.
+
+10  Practise with personal music
+    Choose Mix your own pair in Practice. Mark a phrase start in each
+    song. Click the first block below each waveform while paused. Match
+    tempos by hand, then start B as A enters its next eight-bar block.
+    Use Review and the Practice log to revisit any of the five stages.
 
 The browser uses a subset of the original DDJ-SB controls. A native
 Mixxx-based build is in development for separate stereo headphone and

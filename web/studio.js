@@ -6,6 +6,7 @@ master.gain.value=.58;
 master.connect(ctx.destination); master.connect(stream);
 const names=['A','B'], cross=$('#cross'), menu=$('#course'), mode=$('#mode');
 let tab=0, step=0, held=0, last=0, since=0, wasB=false, missed=false, recorder, starting=0;
+const mixMap=setupTimeline($('audio'));
 function log(text){
  const el=document.createElement(recorder?.state==='recording'?'button':'div'), t=Math.floor(ctx.currentTime-starting);
  el.textContent=(recorder?.state==='recording'?Math.floor(t/60)+'m '+t%60+'s   ':'')+text;
@@ -39,6 +40,7 @@ class Deck{
   this.postEQ=tail;tail.connect(this.volume);
   el.innerHTML=`<div class="deckhead"><b>${names[i]}</b><h3></h3><small class="tempo"></small></div>
    <canvas width="680" height="128" title="Click to seek"></canvas>
+   <div hidden class="phrases"><div class="sectionStrip"></div><small class="sectionInfo"></small></div>
    <div class="disc" title="Use the nudge buttons to push or drag the beat"><span>0:00</span></div>
    <div class="row tempo"><small>−8%</small><input aria-label="Tempo ${names[i]}" type="range" min="-8" max="8" step=".01" value="0"><small>+8%</small></div>
    <div class="transport"><button class="cue">Cue</button><button class="play">▶︎ Play</button><button class="sync">Sync</button><button class="back">− Nudge</button><button class="loop">4 loop</button><button class="forward">+ Nudge</button></div>
@@ -50,6 +52,7 @@ class Deck{
    <button class="clearBeat">Clear grid</button></div></details>`;
   this.find=s=>el.querySelector(s);
   this.drawGrid=setupGrid(this);
+  this.drawPhrases=setupPhrases(this);
   this.slider=this.find('input');
   this.slider.oninput=()=>{this.unsync();this.speed(1+this.slider.value/100)};
   this.slider.ondblclick=()=>setRange(this.slider,0);
@@ -153,13 +156,17 @@ class Deck{
   if(!this.buffer)return say('Let the track finish loading.');
   if(this.source)return this.pause();
   if(this.lock && this.other.source)this.offset=this.aligned();
-  if(this.i===1)this.onPhrase=launchOnPhrase(this.other,this);
+  if(this.i===1){
+   this.onPhrase=launchOnPhrase(this.other,this);
+   this.personalStart=personalLaunch(this.other,this);
+  }
   this.startAudio();log(names[this.i]+' playing · '+this.track.name);
  }
  draw(){
   if(!this.buffer)return;
   this.drawGrid();
   const t=this.time(), pos=t/this.buffer.duration;
+  this.drawPhrases(t);
   this.find('.disc').style.setProperty('--angle',t*180+'deg');
   this.find('.disc span').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   this.find('small.tempo').textContent=this.bpm?this.bpm.toFixed(1)+' BPM':'Set BPM';
@@ -220,12 +227,13 @@ function library(){
 }
 $('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
-const targets={halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
+const targets={localCue:'#cross',localLaunch:'.deck:last-child .play',localHold:'#cross',localFinish:'#cross',halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
  $('#drillPair').hidden=!courses[menu.value]?.pair;
- $('#example').hidden=!!courses[menu.value]?.pair;
+ $('#example').hidden=!!(courses[menu.value]?.pair||courses[menu.value]?.personal);
+ $('#stageName').textContent=courses[menu.value]?.stage||'';
  $('#step').textContent=done?'Complete':(step+1)+' / '+steps().length;
  $('#progress').value=step/steps().length;
  $('#action').textContent=done?'Lesson complete':rule()==='check'?'Listening check':'Try it now';
@@ -241,7 +249,7 @@ function show(){
  };
  $('#copy').textContent=done?'Try again with fewer visual cues, or move to the next exercise.':studioText[menu.value+'.'+step]||current[1];
  $('#hint').textContent=current?.[2]||'';$('#hint').hidden=true;
- $('#next').hidden=!done&&rule()!=='check';$('#next').textContent=done?'Next lesson':'Checked';
+ $('#next').hidden=!done&&rule()!=='check';$('#next').textContent=done?(+menu.value+1<courses.length?'Next lesson':'View progress'):'Checked';
  $('#tip').hidden=done;$('#tip').textContent='Show hint';
  all('.target').forEach(el=>el.classList.remove('target'));
  if(tab<2 && mode.selectedIndex===0 && targets[rule()])$(targets[rule()]).classList.add('target');
@@ -249,7 +257,18 @@ function show(){
 }
 function restart(){held=step=0;since=performance.now();missed=false;show()}
 function advance(){
- if(!rule()){menu.selectedIndex=(menu.selectedIndex+1)%menu.length;return restart()}
+ if(!rule()){
+  const next=+menu.value+1;
+  if(next===courses.length){
+   switchTo(3);
+   $('#practice').open=true;
+  }else{
+   switchTo(courses[next].drill?1:0);
+   menu.value=String(next);
+   restart();
+  }
+  return;
+ }
  step++;held=0;since=performance.now();missed=false;
  if(!rule()){
   log('Completed · '+courses[menu.value].name);
@@ -263,6 +282,7 @@ function switchTo(n){
  all('nav button').forEach((el,i)=>el.classList.toggle('on',n===i));
  $('aside').hidden=n===2;$('main').classList.toggle('wide',n===2);
  partyView.toggle(n===4);
+ mixMap.show(n===3);
  $('#pair').hidden=mode.hidden=n===4;
  document.body.classList.toggle('ear',n!==4 && mode.selectedIndex===2);
  $('#guide').hidden=n>=3;$('#review').hidden=n!==3;
@@ -292,7 +312,11 @@ mode.onchange=()=>{
 $('#tip').onclick=()=>{$('#hint').hidden=!$('#hint').hidden;$('#tip').textContent=$('#hint').hidden?'Show hint':'Hide hint'};
 $('#retry').onclick=restart;$('#next').onclick=advance;
 function judge(now){
- if(recorder?.state==='recording')recordedBlends.sample(ctx.currentTime-starting,a,b);
+ if(recorder?.state==='recording'){
+  const elapsed=ctx.currentTime-starting;
+  recordedBlends.sample(elapsed,a,b);
+  mixMap.sample(elapsed,outputLevel());
+ }
  updateTiming(now,tab<2 && mode.selectedIndex<2,a,b);
  const dt=Math.min(.12,(now-last)/1000);last=now;
  const both=a.source&&b.source,mid=Math.abs(cross.value)<12;
@@ -333,6 +357,11 @@ function judge(now){
    if(result!==null)tests[rule()]=result;
    feedback=tip;
   }
+  if(courses[menu.value].personal){
+   const [result,tip]=checkPersonal(dt);
+   tests[rule()]=result;
+   feedback=tip;
+  }
   $('#feedback').textContent=feedback;
   if(tests[rule()])advance();
  }
@@ -345,10 +374,12 @@ $('#rec').onclick=()=>{
  if(recorder?.state==='recording'){
   $('#rec').disabled=true;
   recordedBlends.finish();
+  mixMap.finish(ctx.currentTime-starting);
   recorder.stop();
   return;
  }
  if(!$('#download').hidden&&!confirm('Replace the recording in this tab? Save it first if needed.'))return;
+ mixMap.reset();
  const chunks=[];
  recorder=new MediaRecorder(stream.stream);
  recorder.ondataavailable=e=>chunks.push(e.data);
