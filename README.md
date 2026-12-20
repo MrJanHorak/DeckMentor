@@ -50,7 +50,7 @@ Use **Progress** in the native app or **Review → Practice log** in the browser
 | 1 · Foundations | Count beat one, check your headphone cue and complete a first blend. | Both editions. Native also includes Sound check. |
 | 2 · Beat control | Beatmatch manually, swap bass, launch on a phrase and recover a drifting mix. | Both |
 | 3 · Set building | Keep headroom, practise loops, vary the energy and record a mini-set. | Both |
-| 4 · Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Browser |
+| Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Native stage 6, browser stage 4 |
 | Your library | Mark two songs, launch on a phrase and hold a manual blend. | Native stage 4, browser stage 5 |
 | EQ and effects | Create space for a lead with filtering, echo and a midrange cut. | Native stage 5, browser stage 6 |
 
@@ -163,6 +163,10 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 **Rehearsing transitions** · Each pair in My set gets a suggestion based on the original tempos. Try a blend when the incoming speed needs at most 6% adjustment, count a shared pulse for tempos close to a 2:1 ratio, or rehearse a clean cut for a larger jump. The planner flags big energy shifts and harmonic relationships where known. Reordering and editing a rating update the tips without changing playback. Use your ears to check the actual phrase, pitch and vocal overlap.
 
 ## Practise open-format transitions
+
+On desktop, select **Practice → Double-time handoff** or **Pop to electronic cut**. Pause both decks and choose **Load pair** to load the tracks for that drill. Leave Sync and loops off and start at the tracks’ original speeds. The coach checks the selected pair and the launch at an eight-bar boundary. The cut exercise checks that the crossfader reaches B within one incoming beat. Use headphones and confirm the result by listening.
+
+
 
 In the browser choose **Practice**, select one of these drills and press **Load drill pair** with both decks paused. That button resets the mixer, loads the two practice songs and starts with the crossfader on A. Leave Sync and loops off. Start A and count eight bars.
 
