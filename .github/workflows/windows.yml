@@ -44,7 +44,7 @@ jobs:
           if ((Get-FileHash $archive).Hash -ne 'a9d809ae9c52d8a553af1bb8a58565649ced7b1f938d1d37c1c7d83ad53aacf3') { throw 'Unexpected SDK checksum' }
           7z x $archive -oC:\deps -bso0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          "MIXXX_VCPKG_ROOT=C:\deps$sdk" >> $env:GITHUB_ENV
+          "MIXXX_VCPKG_ROOT=C:\deps\$sdk" >> $env:GITHUB_ENV
       - name: Compile with MSVC, run coaching tests and install
         shell: cmd
         run: |
