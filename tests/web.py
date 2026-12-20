@@ -103,6 +103,8 @@ with sync_playwright() as p:
     page.locator('#focus').screenshot(path='/tmp/focus.png')
     page.click('#focus summary')
     page.click('#practiceSummary')
+    assert page.locator('#practiceList h3').count()==4
+    assert 'Foundations' in page.locator('#practiceList h3').first.inner_text()
     assert '1 of 14' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')

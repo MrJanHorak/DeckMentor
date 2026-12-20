@@ -226,6 +226,7 @@ function show(){
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
  $('#drillPair').hidden=!courses[menu.value]?.pair;
  $('#example').hidden=!!courses[menu.value]?.pair;
+ $('#stageName').textContent=courses[menu.value]?.stage||'';
  $('#step').textContent=done?'Complete':(step+1)+' / '+steps().length;
  $('#progress').value=step/steps().length;
  $('#action').textContent=done?'Lesson complete':rule()==='check'?'Listening check':'Try it now';
@@ -241,7 +242,7 @@ function show(){
  };
  $('#copy').textContent=done?'Try again with fewer visual cues, or move to the next exercise.':studioText[menu.value+'.'+step]||current[1];
  $('#hint').textContent=current?.[2]||'';$('#hint').hidden=true;
- $('#next').hidden=!done&&rule()!=='check';$('#next').textContent=done?'Next lesson':'Checked';
+ $('#next').hidden=!done&&rule()!=='check';$('#next').textContent=done?(+menu.value+1<courses.length?'Next lesson':'View progress'):'Checked';
  $('#tip').hidden=done;$('#tip').textContent='Show hint';
  all('.target').forEach(el=>el.classList.remove('target'));
  if(tab<2 && mode.selectedIndex===0 && targets[rule()])$(targets[rule()]).classList.add('target');
@@ -249,7 +250,18 @@ function show(){
 }
 function restart(){held=step=0;since=performance.now();missed=false;show()}
 function advance(){
- if(!rule()){menu.selectedIndex=(menu.selectedIndex+1)%menu.length;return restart()}
+ if(!rule()){
+  const next=+menu.value+1;
+  if(next===courses.length){
+   switchTo(3);
+   $('#practice').open=true;
+  }else{
+   switchTo(courses[next].drill?1:0);
+   menu.value=String(next);
+   restart();
+  }
+  return;
+ }
  step++;held=0;since=performance.now();missed=false;
  if(!rule()){
   log('Completed · '+courses[menu.value].name);

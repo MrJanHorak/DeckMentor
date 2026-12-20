@@ -1,6 +1,6 @@
 // Append only so existing locally saved course IDs remain stable.
 courses.push({
- name:'Double-time handoff',drill:true,pair:[3,5],steps:[
+ name:'Double-time handoff',stage:'4 · Open format',drill:true,pair:[3,5],steps:[
   ['pair','Press Load drill pair for Night Bus → Slipstream. Start with the crossfader on A.','Pause both decks first. Keep Sync off and both tempo sliders centred.'],
   ['playA','Start Night Bus at 85 BPM. Count two quick taps per kick.','Slipstream runs at 170 BPM. The two tracks share a pulse.'],
   ['launch','Play B from the start on beat one after an eight-bar phrase.','Watch for bar 8, then play B as the counter returns to bar 1.'],
@@ -9,14 +9,14 @@ courses.push({
   ['check','Did the faster rhythm land cleanly? Press Checked to finish.','If the kicks sounded doubled, repeat and launch B a little earlier or later.']
  ]
 },{
- name:'Pop to electronic cut',drill:true,pair:[2,4],steps:[
+ name:'Pop to electronic cut',stage:'4 · Open format',drill:true,pair:[2,4],steps:[
   ['pair','Press Load drill pair for Soft Focus → Voltage. Start with the crossfader on A.','Pause both decks. Keep their original tempos of 104 and 128 BPM.'],
   ['playA','Start Soft Focus and listen for the fill in bar eight.','This gap is too wide for a small tempo adjustment. Leave Sync off.'],
   ['cut','Start B on the next eight-bar boundary and cut fully right within one beat.','Keep the fader left until you press Play on B. Cut across in one movement.'],
   ['check','Did the new downbeat replace the old one without a gap? Press Checked to finish.','Record another attempt and listen back to the beat immediately before the cut.']
  ]
 },{
- name:'Half-time bass swap',drill:true,pair:[5,3],steps:[
+ name:'Half-time bass swap',stage:'4 · Open format',drill:true,pair:[5,3],steps:[
   ['pair','Load the drill pair for Slipstream → Night Bus. Keep Sync off.','Pause both decks. The drill uses the original 170 and 85 BPM.'],
   ['playA','Start A. Count every other kick to hear the slower pulse.','Count one and two and three and four and. The numbers are the slower beat.'],
   ['lowB','Turn B’s LOW fully down to leave room for A’s bass.','Keep the crossfader left.'],
