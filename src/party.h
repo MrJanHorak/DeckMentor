@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <QString>
 
@@ -18,15 +19,33 @@ inline Countdown remaining(double duration, double position, double rate, bool l
 }
 
 // Mixxx keys.proto uses 1..12 for C through B and 13..24 for their minor keys.
-inline QString harmony(int a, int b) {
+enum class Relation {Unknown, Same, Neighbour, Relative, Different};
+inline Relation relation(int a,int b) {
     if (a<1 || a>24 || b<1 || b>24) return {};
-    if (a==b) return "Same key. Try layering melodies.";
+    if (a==b) return Relation::Same;
     const int distance=(b-a+24)%12;
     if ((a<=12)==(b<=12)) {
-        if (distance==5 || distance==7) return "Neighbouring keys. Try a longer blend.";
+        if (distance==5 || distance==7) return Relation::Neighbour;
     } else if (distance==(a<=12?9:3)) {
-        return "Relative keys. Listen for shared notes.";
+        return Relation::Relative;
     }
+    return Relation::Different;
+}
+
+inline double transitionCost(double live,double bpm,int fromKey,int toKey,int target,int energy) {
+    const auto keys=relation(fromKey,toKey);
+    const double shift=std::abs(100*(live/bpm-1));
+    const bool shared=std::abs(std::abs(std::log2(bpm/live))-1)<=std::log2(1.025);
+    const double tempo=shift<=6?shift:shared?8:18+std::min(shift/10,5.);
+    return tempo+4*std::abs(target-energy)+(keys==Relation::Unknown?0:keys==Relation::Different?4:-2);
+}
+
+inline QString harmony(int a,int b) {
+    const auto keys=relation(a,b);
+    if(keys==Relation::Unknown)return {};
+    if(keys==Relation::Same)return "Same key. Try layering melodies.";
+    if(keys==Relation::Neighbour)return "Neighbouring keys. Try a longer blend.";
+    if(keys==Relation::Relative)return "Relative keys. Listen for shared notes.";
     return "Different keys. Overlap drums before the next melody.";
 }
 

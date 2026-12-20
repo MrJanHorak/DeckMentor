@@ -75,6 +75,7 @@ struct Mentor::Studio {
     QSlider *fade = new QSlider(Qt::Horizontal);
     QLabel *device, *instruction, *hint, *meter, *readout, *status, *position;
     QPushButton *confirm, *tip;
+    QComboBox* energyGoal=new QComboBox;
     QLabel *clocks[2], *partyNote, *plannerNote;
     QPushButton *stage[2], *nextTrack;
     QHash<QString,QPair<double,int>> metadata;
@@ -492,6 +493,47 @@ struct Mentor::Studio {
                 queue->scrollTo(queue->currentIndex());
             }
         });
+        auto* choices=row(layout);
+        energyGoal->addItem("Hold energy",0);
+        energyGoal->addItem("Build energy",1);
+        energyGoal->addItem("Ease off",-1);
+        choices->addWidget(energyGoal);
+        button(choices,"Suggest track",[this,queue]{
+            const auto f=snapshot();
+            const auto& live=f.a.play?f.a:f.b;
+            if(f.a.play==f.b.play || !(live.bpm>0)){
+                status->setText("Play one track with a known BPM to compare the queue.");
+                return;
+            }
+            int energy=live.practice>=0?tracks.at(live.practice)["energy"].toInt():3;
+            for(int i=0;i<set->count();++i){
+                auto* item=set->item(i);
+                if(item->data(Qt::UserRole).toString()==live.path){
+                    energy=item->data(Qt::UserRole+1).toInt();
+                    break;
+                }
+            }
+            const int target=std::clamp(energy+energyGoal->currentData().toInt(),1,5);
+            double best=1000;
+            int pick=-1;
+            for(int i=0;i<set->count();++i){
+                auto* item=set->item(i);
+                const auto path=item->data(Qt::UserRole).toString();
+                if(path.isEmpty() || path==live.path)continue;
+                const auto [bpm,key]=trackInfo(path);
+                if(!(bpm>0))continue;
+                const auto cost=dm::transitionCost(live.bpm,bpm,live.key,key,target,item->data(Qt::UserRole+1).toInt());
+                if(cost<best && QFileInfo::exists(path)){best=cost;pick=i;}
+            }
+            if(pick<0){
+                status->setText("Add a different song. Load local tracks once to analyse BPM.");
+                return;
+            }
+            set->setCurrentRow(pick);
+            queue->scrollTo(queue->currentIndex());
+            status->setText(QString("Target energy %1/5 · Selected %2. Check in headphones.")
+                    .arg(target).arg(set->currentItem()->text().mid(5)));
+        });
         partyNote=label(layout);
         label(layout,"Next changes the selection only. Start playback on the controller or in Mix.");
     }
@@ -514,16 +556,19 @@ struct Mentor::Studio {
         partyNote->setText(item?adviceFor(item,f):"Add music in Set planner to build your queue.");
     }
 
+    QPair<double,int> trackInfo(const QString& path) const {
+        const int id=paths.indexOf(path);
+        if(id<0)return metadata.value(path);
+        return {tracks.at(id)["bpm"].toDouble(),int(KeyUtils::guessKeyFromText(tracks.at(id)["key"].toString()))};
+    }
+
     QString adviceFor(QListWidgetItem* item,const dm::Frame& f) {
         const auto path=item->data(Qt::UserRole).toString();
         if(path.isEmpty())return "Missing practice file. Check the Practice folder.";
         const bool fromB=f.b.play && (!f.a.play || (path==f.a.path && path!=f.b.path));
         const auto& source=fromB?f.b:f.a;
         const auto& target=fromB?f.a:f.b;
-        const int id=paths.indexOf(path);
-        const auto candidate=metadata.value(path);
-        const double bpm=id>=0?tracks.at(id)["bpm"].toDouble():candidate.first;
-        const int key=id>=0?int(KeyUtils::guessKeyFromText(tracks.at(id)["key"].toString())):candidate.second;
+        const auto [bpm,key]=trackInfo(path);
         const auto prefix=QString("From %1   ·   Energy %2/5\n").arg(fromB?"B":"A")
                 .arg(item->data(Qt::UserRole+1).toInt());
         if(source.bpm<=0)return "Start the outgoing deck to compare tracks.";

@@ -26,6 +26,9 @@ int main(){
     assert(dm::transition(170,85).startsWith("Half"));
     assert(dm::transition(85,120).startsWith("Wide"));
     assert(dm::transition(0,120).startsWith("Load"));
+    assert(dm::transitionCost(120,119,1,6,3,3)<dm::transitionCost(120,120,1,2,3,3));
+    assert(dm::transitionCost(120,119,1,6,4,3)>dm::transitionCost(120,118,1,6,4,4));
+    assert(dm::transitionCost(120,60,0,0,3,3)<dm::transitionCost(120,90,0,0,3,3));
     dm::Frame blend;
     blend.a.practice=0;
     blend.b.practice=1;
