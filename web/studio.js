@@ -155,7 +155,10 @@ class Deck{
   if(!this.buffer)return say('Let the track finish loading.');
   if(this.source)return this.pause();
   if(this.lock && this.other.source)this.offset=this.aligned();
-  if(this.i===1)this.onPhrase=launchOnPhrase(this.other,this);
+  if(this.i===1){
+   this.onPhrase=launchOnPhrase(this.other,this);
+   this.personalStart=personalLaunch(this.other,this);
+  }
   this.startAudio();log(names[this.i]+' playing · '+this.track.name);
  }
  draw(){
@@ -223,12 +226,12 @@ function library(){
 }
 $('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
-const targets={halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
+const targets={localCue:'#cross',localLaunch:'.deck:last-child .play',localHold:'#cross',localFinish:'#cross',halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
  $('#drillPair').hidden=!courses[menu.value]?.pair;
- $('#example').hidden=!!courses[menu.value]?.pair;
+ $('#example').hidden=!!(courses[menu.value]?.pair||courses[menu.value]?.personal);
  $('#stageName').textContent=courses[menu.value]?.stage||'';
  $('#step').textContent=done?'Complete':(step+1)+' / '+steps().length;
  $('#progress').value=step/steps().length;
@@ -346,6 +349,11 @@ function judge(now){
   if(courses[menu.value].pair){
    const [result,tip]=checkHandoff(courses[menu.value].pair,dt);
    if(result!==null)tests[rule()]=result;
+   feedback=tip;
+  }
+  if(courses[menu.value].personal){
+   const [result,tip]=checkPersonal(dt);
+   tests[rule()]=result;
    feedback=tip;
   }
   $('#feedback').textContent=feedback;

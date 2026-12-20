@@ -107,9 +107,9 @@ with sync_playwright() as p:
     page.locator('#focus').screenshot(path='/tmp/focus.png')
     page.click('#focus summary')
     page.click('#practiceSummary')
-    assert page.locator('#practiceList h3').count()==4
+    assert page.locator('#practiceList h3').count()==5
     assert 'Foundations' in page.locator('#practiceList h3').first.inner_text()
-    assert '1 of 14' in page.locator('#practiceSummary').inner_text()
+    assert '1 of 15' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')
     page.click('#blends .drill')
@@ -302,6 +302,31 @@ with sync_playwright() as p:
     page.click('#next')
     assert page.locator('#step').inner_text()=='Complete'
     page.evaluate('a.pause();b.pause()')
+    page.click('#next')
+    assert page.locator('#title').inner_text()=='Mix your own pair'
+    page.wait_for_function("document.querySelector('#feedback').innerText.includes('different local')")
+    page.evaluate("""async()=>{
+        setPlanner.attach(new File([tracks[6].file],'second.wav',{type:'audio/wav'}));
+        tracks[7].bpm=85;
+        await Promise.all([a.load(6),b.load(7)]);
+    }""")
+    page.wait_for_function("document.querySelector('#feedback').innerText.includes('Set beat 1')")
+    page.evaluate('editGrid(a,1);editGrid(b,2)')
+    page.wait_for_function('step===1')
+    page.locator('.sectionStrip').first.locator('button').first.click()
+    page.locator('.sectionStrip').last.locator('button').first.click()
+    do(1,'setRange(cross,-100)')
+    do(2,'a.play()')
+    page.evaluate('b.play()')
+    page.wait_for_function("document.querySelector('#feedback').innerText.includes('Missed')")
+    do(3,'b.pause();b.seek(2);a.seek(1+32*60/85);b.play()')
+    do(4,'setRange(cross,0)')
+    do(5,'setRange(cross,100)')
+    page.click('#next')
+    assert page.locator('#step').inner_text()=='Complete'
+    page.evaluate('a.pause();b.pause()')
+    page.click('#next')
+    assert page.locator('#practice').get_attribute('open') is not None
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')
