@@ -6,6 +6,8 @@
 #include "../src/session.h"
 #include "../src/relink.h"
 #include <QTemporaryFile>
+#include <QTemporaryDir>
+#include <QFile>
 #include <cassert>
 #include <iostream>
 int main(){
@@ -21,6 +23,24 @@ int main(){
         assert(path=="original.wav" && saved==1 && energy==4);
         assert(dm::relinkFile(path,target.fileName(),set,[&]{++saved;return true;}));
         assert(path==target.fileName() && saved==2 && energy==4);
+    }
+    {
+        QTemporaryDir root;
+        assert(root.isValid());
+        QDir dir(root.path());
+        assert(dir.mkdir("moved"));
+        QFile target(dir.filePath("moved/song.wav"));
+        assert(target.open(QIODevice::WriteOnly));target.write("audio");target.close();
+        const QString live=target.fileName();
+        QStringList paths{dir.filePath("old/song.wav"),live,dir.filePath("old/other.wav")};
+        auto matches=dm::matchMissing(paths,QDir(dir.filePath("moved")));
+        assert(matches.size()==1 && matches.first().row==0 && matches.first().path==live);
+        paths.append(dir.filePath("another/song.wav"));
+        assert(dm::matchMissing(paths,QDir(dir.filePath("moved"))).isEmpty());
+        paths.removeLast();
+        paths.append(paths.first());
+        matches=dm::matchMissing(paths,QDir(dir.filePath("moved")));
+        assert(matches.size()==2 && matches[1].row==3);
     }
     QVector<bool> progress(15,false);
     assert(dm::sessionPlan(progress,3,0).exercise==0);

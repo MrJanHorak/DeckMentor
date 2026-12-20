@@ -820,7 +820,8 @@ struct Mentor::Studio {
         for(int d=0;d<2;d++) button(actions,d?"Load B":"Load A",[this,d]{
             if(set->currentItem()) load(set->currentItem()->data(Qt::UserRole).toString(),d);
         });
-        auto* replace=button(layout,"Relink selected file",[this]{
+        auto* repairs=row(layout);
+        auto* replace=button(repairs,"Relink selected file",[this]{
             auto* item=set->currentItem();
             if(!item){status->setText("Select a track in the set first.");return;}
             const auto file=QFileDialog::getOpenFileName(ui,"Relink music",{},
@@ -839,6 +840,36 @@ struct Mentor::Studio {
             status->setText("Set entry updated. Load the file and check its analysed grid and beat-one marker.");
         });
         replace->setObjectName("relinkTrack");
+        button(repairs,"Find missing in folder",[this]{
+            const auto folder=QFileDialog::getExistingDirectory(ui,"Find missing tracks in folder");
+            if(folder.isEmpty())return;
+            QStringList paths;
+            for(int i=0;i<set->count();++i)paths.append(set->item(i)->data(Qt::UserRole).toString());
+            const auto matches=dm::matchMissing(paths,QDir(folder));
+            if(matches.isEmpty()){status->setText("No unambiguous filename matches in that folder.");return;}
+            QStringList preview;
+            for(const auto& match:matches)
+                preview.append(QFileInfo(paths.at(match.row)).fileName()+" → "+match.path);
+            const auto result=QMessageBox::question(ui,"Relink missing tracks",
+                    QString("Match by filename only. Check that these are the correct files:\n\n%1\n\nRelink %2 entries?")
+                    .arg(preview.join("\n")).arg(matches.size()),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel);
+            if(result!=QMessageBox::Yes)return;
+            for(const auto& match:matches){
+                auto* item=set->item(match.row);
+                item->setData(Qt::UserRole,match.path);
+                rate(item,item->data(Qt::UserRole+1).toInt());
+            }
+            if(!saveSet()){
+                for(const auto& match:matches){
+                    auto* item=set->item(match.row);
+                    item->setData(Qt::UserRole,paths.at(match.row));
+                    rate(item,item->data(Qt::UserRole+1).toInt());
+                }
+                status->setText("Could not save the set. Original entries restored.");
+                return;
+            }
+            status->setText(QString("Relinked %1 entries. Load each track and check its grid.").arg(matches.size()));
+        });
         button(actions,"Remove",[this]{delete set->takeItem(set->currentRow());saveSet();});
         plannerNote=label(layout);
         QObject::connect(set,&QListWidget::itemDoubleClicked,ui,[this](QListWidgetItem* item){
@@ -852,7 +883,8 @@ struct Mentor::Studio {
     }
     void rate(QListWidgetItem* item,int e) {
         item->setData(Qt::UserRole+1,e);
-        item->setText(QString::number(e)+"    "+QFileInfo(item->data(Qt::UserRole).toString()).completeBaseName());
+        const QFileInfo file(item->data(Qt::UserRole).toString());
+        item->setText(QString::number(e)+"    "+file.completeBaseName()+(file.isFile()?"":"  ·  Missing"));
     }
     void add(QString path,int e,bool save=true) {
         auto* item=new QListWidgetItem(set);
@@ -1052,7 +1084,13 @@ struct Mentor::Studio {
             checkPrompt->setText(enabled?"Waiting for input…":"Enable isolation to start.");
         });
         QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int){isolate->setChecked(false);});
-        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){if(i==2)review();});
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){
+            if(i==2)review();
+            if(i==1 || i==3)for(int row=0;row<set->count();++row){
+                auto* item=set->item(row);
+                rate(item,item->data(Qt::UserRole+1).toInt());
+            }
+        });
         QObject::connect(course,&QComboBox::currentIndexChanged,ui,[this]{reset();});
         QObject::connect(help,&QComboBox::currentIndexChanged,ui,[this](int i){
             if(i==3) {ui->hide();help->setCurrentIndex(0);}
