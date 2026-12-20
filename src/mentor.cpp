@@ -804,6 +804,22 @@ struct Mentor::Studio {
                 ["check","Try a short echo at low wet level, then turn it off.","Effects routing and controls depend on your Mixxx setup. Leave the output below clipping."],
                 ["check","Exit the loop on beat one and listen to the release.","Replay a recording and decide whether the effect helped the transition."]
             ]})").object());
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Double-time handoff","stage":"6 · Open format","drill":true,"pair":[3,5],"steps":[
+                ["openHalfPair","Pause both decks, press Load pair and move the crossfader left.","Night Bus plays at 85 BPM and Slipstream at 170 BPM. Leave Sync and loops off."],
+                ["openHalfStart","Play Night Bus on A. Count two fast beats per kick.","Keep both tempos at their original speeds."],
+                ["openHalfLaunch","Start Slipstream on B as A reaches the next eight-bar boundary.","Wait for the end of bar eight, then press Play on B. If you miss, pause B and press Cue."],
+                ["openHalfBlend","Move the crossfader to centre and listen for the shared pulse.","Two fast beats should fit one slow beat. Adjust by ear if the drums drift."],
+                ["openHalfFinish","Fade fully to B.","Listen for the change in energy."],
+                ["check","Did the shared pulse sound steady? Confirm after listening.","The coach checks the launch, not the sound quality."]
+            ]})").object());
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Pop to electronic cut","stage":"6 · Open format","drill":true,"pair":[2,4],"steps":[
+                ["openCutPair","Pause both decks, press Load pair and move the crossfader left.","Soft Focus is 104 BPM. Voltage is 128 BPM. Keep Sync and loops off."],
+                ["openCutStart","Play Soft Focus on A and listen for the phrase ending.","Cue Voltage to its beginning on B."],
+                ["openCutCut","Start B at the next eight-bar boundary and move the crossfader fully right within one incoming beat.","Keep the fader left until B starts. If you miss, pause B and press Cue before retrying."],
+                ["check","Did B replace A cleanly on the downbeat? Confirm after listening.","Record another attempt and compare it. A cut can work without overlapping the two tempos."]
+            ]})").object());
         clock.start();
         ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
         ui->resize(480,660);
@@ -872,7 +888,12 @@ struct Mentor::Studio {
         auto* line=row(learn);
         button(line,"Load pair",[this]{
             if (value(group(0),"play")||value(group(1),"play")) {status->setText("Pause both decks first.");return;}
-            load(paths.at(0),0);load(paths.at(1),1);
+            const auto pair=courses.at(index())["pair"].toArray();
+            const int a=pair.size()==2?pair.at(0).toInt():0;
+            const int b=pair.size()==2?pair.at(1).toInt():1;
+            if(a<0 || b<0 || a>=paths.size() || b>=paths.size() || paths.at(a).isEmpty() ||
+                    paths.at(b).isEmpty()){status->setText("Practice files unavailable.");return;}
+            load(paths.at(a),0);load(paths.at(b),1);
         });
         button(line,"Retry",[this]{reset();});
         button(line,"Record / stop",[this]{

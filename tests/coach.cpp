@@ -174,6 +174,38 @@ int main(){
         result=personal.sample(f,2100);
         assert(result && result->personal);
     }
+    {
+        dm::Judge j;
+        dm::Frame f;
+        f.a.practice=3; f.b.practice=5;
+        f.a.rate=f.b.rate=1; f.fade=-1;
+        assert(j.pass("openHalfPair",f,{},.06));
+        f.a.play=true;
+        assert(j.pass("openHalfStart",f,{},.06));
+        f.b.play=true;
+        f.a.position=30./128;
+        assert(!j.pass("openHalfLaunch",f,{},.06) && j.missed);
+        f.a.position=32./128;
+        assert(j.pass("openHalfLaunch",f,{},.06));
+        f.fade=0;
+        assert(j.pass("openHalfBlend",f,{},.06));
+        f.fade=1;
+        assert(j.pass("openHalfFinish",f,{},.06));
+        f.a.sync=true;
+        assert(!j.pass("openHalfFinish",f,{},.06));
+        f.a.sync=false; f.a.practice=2; f.b.practice=4;
+        f.fade=-1; f.a.position=32./128;
+        j={};
+        assert(!j.pass("openCutCut",f,{},.06));
+        auto previous=f;
+        f.fade=1;
+        assert(j.pass("openCutCut",f,previous,.06));
+        j={}; f.fade=-1;
+        assert(!j.pass("openCutCut",f,{},.06));
+        for(int i=0;i<8;++i)j.pass("openCutCut",f,f,.06);
+        f.fade=1;
+        assert(!j.pass("openCutCut",f,f,.06) && j.missed);
+    }
     dm::Judge judge;
     dm::Frame f, prev;
     auto pass=[&](QString rule){return judge.pass(rule,f,prev,.1);};

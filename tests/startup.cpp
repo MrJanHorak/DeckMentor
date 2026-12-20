@@ -184,7 +184,7 @@ static void startupCheck() {
                                     for(auto* label:tabs->currentWidget()->findChildren<QLabel*>())
                                         met |= label->text().contains("1 day · Goal met");
                                     if(!met) qFatal("Weekly goal failed");
-                                    if(!exercises || exercises->count()!=15 ||
+                                    if(!exercises || exercises->count()!=17 ||
                                             !exercises->item(12)->text().contains("Mix your own pair") ||
                                             !exercises->item(3)->text().contains("1 completed"))
                                         qFatal("Completion was not recorded");
