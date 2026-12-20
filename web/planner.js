@@ -103,7 +103,9 @@ const setPlanner = (() => {
   const id=fileKey(file);
   if(tracks.some(t=>identity(t)===id))return;
   const saved=items.find(item=>item.id===id);
-  tracks.push({file,name:file.name,genre:'Local',bpm:saved?.bpm||0,key:keyNames.includes(saved?.key)?saved.key:'',manualKey:saved?.manualKey===true});
+  const track={file,name:file.name,genre:'Local',bpm:saved?.bpm||0,key:keyNames.includes(saved?.key)?saved.key:'',manualKey:saved?.manualKey===true};
+  restoreGrid(track);
+  tracks.push(track);
  }
  toggle.onclick=()=>{panel.hidden=!panel.hidden;render()};
  return {add,update,attach,render,identity,resolve,entries:()=>items.slice()};

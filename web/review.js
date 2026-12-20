@@ -20,7 +20,8 @@ function blendTracker(report){
   active.last=at;
   active.duration+=dt;
   active.assisted ||= !!(a.lock || b.lock);
-  if(a.track.file || b.track.file || !a.bpm || !b.bpm){
+  active.manualGrid ||= !!(a.track.file || b.track.file);
+  if((a.track.file && a.track.anchor==null) || (b.track.file && b.track.anchor==null) || !a.bpm || !b.bpm){
    active.unverified+=dt;
   }else if(Math.abs(Math.abs(Math.log2(a.bpm/b.bpm))-1)<=Math.log2(1.025)){
    active.shared+=dt;
@@ -38,7 +39,7 @@ function blendTracker(report){
 }
 
 function blendTip(result){
- if(result.unverified)return ['Listen by ear','Listen for a double kick. The local tracks have no verified beat grid.'];
+ if(result.unverified)return ['Listen by ear','Listen for a double kick. Mark beat one on each local track for timing scores.'];
  if(result.shared>=result.duration/2)return ['Shared pulse','Listen for two fast beats against each slow beat.'];
  if(result.wide>=result.duration/2)return ['Tempo change','Listen for a clean change on the first beat of a phrase.'];
  if(result.drift>=result.duration/4)return ['Check tempo','Do the kicks move apart? Match speed with the tempo slider before nudging.'];
@@ -144,13 +145,13 @@ function showBlend(result){
  const t=Math.floor(result.start);
  replay.textContent='▶ Replay '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
  replay.onclick=()=>replayMoment(result.start);
+ const score=timingScore(result);
  const length=document.createElement('small');
- length.textContent=result.duration.toFixed(1)+' s'+(result.assisted?' · Sync used':'');
+ length.textContent=result.duration.toFixed(1)+' s'+(result.assisted?' · Sync used':'')+(score&&result.manualGrid?' · Manual grid':'');
  const row=document.createElement('div');
  row.className='spread';
  row.append(replay,length);
  card.append(heading,tracks);
- const score=timingScore(result);
  if(score){
   timingHistory.add(score);
   const value=document.createElement('div');

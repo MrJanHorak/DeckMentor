@@ -73,6 +73,13 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 #focus div{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0}
 #focus span{font-size:11px;min-width:27px;text-align:center;padding:4px 1px;line-height:38px;background:linear-gradient(to top,#236158 var(--amount),#101927 var(--amount))}
 #focus button{font-size:12px;padding:7px;margin-bottom:5px}
+ .gridPanel{margin-top:12px;font-size:13px;color:var(--muted)}
+.gridPanel summary{cursor:pointer;color:var(--c)}
+.gridPanel canvas{height:55px;margin:8px 0}
+.gridPanel .row{gap:4px;flex-wrap:wrap;margin-top:6px}
+.gridPanel button{padding:6px;font-size:12px}
+.gridPanel button:disabled{opacity:.45;cursor:default}
+.ear .gridPanel{display:none}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button><button>Party</button></nav>
@@ -124,6 +131,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @planner@
 @tempo@
 @pads@
+@grid@
 @timing@
 @review@
 @openformat@

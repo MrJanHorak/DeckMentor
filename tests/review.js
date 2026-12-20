@@ -45,3 +45,7 @@ assert.equal(scope.recommendation([scope.timingScore(blend)])[0],'Beatmatch by e
 assert.equal(scope.recommendation([{aligned:70,drift:0,offset:30}])[0],'Recover a mix');
 assert.equal(scope.recommendation([{aligned:95,assisted:false}])[0],'Phrase launch');
 assert.equal(scope.recommendation([{aligned:95,assisted:true}])[0],'Beatmatch by ear');
+b.track.anchor=0;
+b.bpm=a.bpm;
+b.beats=a.beats;
+check('Beats together');

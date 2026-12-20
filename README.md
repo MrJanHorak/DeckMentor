@@ -60,7 +60,7 @@ On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and th
 
 ![Transition review with track names, blend duration, Sync status and a replay button](docs/review.png)
 
-Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Only included tracks have verified beat timing. Use the session timeline to revisit other moments, including quick cuts.
+Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Included tracks have verified beat timing. Imported tracks use your manual grid when present. Use the session timeline to revisit other moments, including quick cuts.
 
 ### Read your timing score
 
@@ -86,7 +86,18 @@ The tip compares playback positions against the included beat grids. It cannot h
 
 **Music** accepts formats your browser can decode. **Add music** automatically estimates the tempo of each imported song on your device. Check the estimate before using Sync. Select **½** or **2×** if you count the pulse at half or double speed. Edit the BPM field for a manual correction. Saved set entries retain the corrected tempo.
 
-The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
+The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start until you set a manual grid. It changes playback speed and pitch. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
+
+### Correct a local beat grid
+
+1. Load your track, check the BPM and pause it on both decks. Seek near a clear first beat of a bar.
+2. Open **Beat grid · 2 s zoom** under the pads. Click the start of the kick in the waveform to move it to the white centre line. Press **Set beat 1**.
+3. Use **−10 ms** or **+10 ms** to shift the grid. Gold lines mark the start of each bar and green lines show the other beats. Jump forward several bars. If the grid drifts, correct the BPM in the library.
+4. Check the mix by ear. The grid assumes a steady 4/4 beat. It can drift on live drums or songs that change speed. **Clear grid** removes the anchor and stops timing scores for this track.
+
+![Zoomed local waveform with an editable downbeat marker](docs/grid.png)
+
+The studio saves the marker and tempo in browser storage using the file name, size and modification time. Reselect the same file after reopening. Both decks share the marker. Editing it releases Sync and turns off active loops on that track. Hot cues and saved loops keep their original positions. Practice-track grading still uses the included practice audio.
 
 ### Check the key before blending
 
