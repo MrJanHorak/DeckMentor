@@ -951,6 +951,17 @@ struct Mentor::Studio {
                 ["openCutCut","Start B at the next eight-bar boundary and move the crossfader fully right within one incoming beat.","Keep the fader left until B starts. If you miss, pause B and press Cue before retrying."],
                 ["check","Did B replace A cleanly on the downbeat? Confirm after listening.","Record another attempt and compare it. A cut can work without overlapping the two tempos."]
             ]})").object());
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Recover a late phrase","stage":"7 · Playing a set","drill":true,"steps":[
+                ["left","Pause both decks, load the practice pair and move the crossfader left.","Keep A audible and B ready in headphones."],
+                ["playA","Start A. Count an eight-bar phrase.","Listen for the fill before the next phrase."],
+                ["pflB","Enable headphone cue on B and find its first beat.","Preview B without bringing it into the audience mix."],
+                ["check","Imagine you missed the phrase. Keep A playing and cue B again.","Wait for the next phrase rather than rushing. Confirm when B is ready."],
+                ["phrase","Start B on A’s next eight-bar boundary.","If you miss the boundary, pause B and cue it again."],
+                ["middle","Blend to centre and listen for the kicks.","Nudge gently or fade back to A if the beats separate."],
+                ["right","Finish on B when the transition feels steady.","Listen back to the recovery if you recorded it."],
+                ["check","Did the recovery preserve the flow? Confirm after listening.","Try again without looking at the phrase display."]
+            ]})").object());
         clock.start();
         ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
         ui->resize(480,660);
