@@ -302,12 +302,15 @@ struct Mentor::Studio {
         hint->setText(current().at(2).toString());
         hint->hide();
         tip->setVisible(!done);
-        const bool mixing=rule()=="left" || rule()=="middle" || rule()=="right";
+        const auto target=rule()=="ownLaunch" ? QString("playB") :
+                rule()=="ownTempo" ? QString("playA") : rule();
+        const bool mixing=rule()=="ownCue" || rule()=="ownHold" || rule()=="ownFinish" ||
+                rule()=="left" || rule()=="middle" || rule()=="right";
         fade->setStyleSheet(mixing && help->currentIndex()==0?"border:1px solid #68ebce;":"");
         confirm->setVisible(done || rule()=="check");
         confirm->setText(done?(index()+1<courses.size()?"Next lesson":"View progress"):"Checked");
         for (auto it=diagram.begin();it!=diagram.end();++it) {
-            const bool active = it.key().split(' ').contains(rule()) && help->currentIndex()==0;
+            const bool active = it.key().split(' ').contains(target) && help->currentIndex()==0;
             it.value()->setStyleSheet(active?"background:#6af5cc;color:#101722;":"");
         }
     }
@@ -395,6 +398,8 @@ struct Mentor::Studio {
             QString msg;
             if (f.peak) msg="Peak detected · lower gain";
             else if (judge.missed) msg="Missed the phrase · pause B and cue it again";
+            else if (rule().startsWith("own") && rule()!="ownGrid" &&
+                    (f.a.sync || f.b.sync || f.a.loop || f.b.loop)) msg="Disable Sync and loops on both decks";
             else if ((rule()=="align" && (f.a.practice<0 || f.b.practice<0)) ||
                     (rule()=="phrase" && f.a.practice<0)) msg="Load the practice tracks to check timing";
             else if (help->currentIndex()!=2 && f.a.play && f.a.practice>=0)
@@ -625,6 +630,16 @@ struct Mentor::Studio {
     }
 
     Studio(Mentor* window,std::shared_ptr<mixxx::CoreServices> services):ui(window),core(services) {
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Mix your own pair","stage":"4 · Your library","drill":true,"steps":[
+                ["ownGrid","Load two different local tracks in Set planner. Pause both and mark beat one on each.","Choose steady tempos within 8%. Seek to the start of a phrase in Mix. Mark 1 uses the nearest analyzed beat."],
+                ["ownCue","Turn off Sync and loops. Press Go to 1 on each deck, then move the crossfader left.","Keep both decks paused. The phrase bars show the selected starting beats."],
+                ["ownTempo","Play A. Match the two speeds with B’s tempo slider.","Use the DDJ-SB or Mix. Bring B within 0.25 BPM of A, then return with F9."],
+                ["ownLaunch","Start B on the next eight-bar boundary on A.","Press Play on B as A returns to bar one. If you miss, pause B and use Go to 1."],
+                ["ownHold","Centre the fader. Keep the kicks aligned for four seconds.","Use the jog rim for small corrections. If the gap keeps changing, match the tempos again."],
+                ["ownFinish","Fade fully right to finish on B.","Listen for competing basslines. Reduce A’s LOW as you bring B in."],
+                ["check","Did the handover sound clean? Confirm after listening.","Check the grids and your downbeat markers if the timing feedback disagrees with your ears."]
+            ]})").object());
         clock.start();
         ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
         ui->resize(480,660);
