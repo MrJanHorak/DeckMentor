@@ -151,6 +151,10 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div class="row"><button id="checkDevice">Check USB MIDI</button><small id="deviceName">No input selected</small></div>
 <label><input id="testMidi" type="checkbox"> Test controls without changing the mix</label>
 <output id="midiEvent"></output>
+<div id="rangeCheck" hidden>
+<progress id="rangeProgress" aria-label="Controller checks completed"></progress>
+<div class="spread"><small id="rangePrompt"></small><button id="repeatCheck">Restart check</button></div>
+</div>
 </section></dialog>
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
 @harmony@

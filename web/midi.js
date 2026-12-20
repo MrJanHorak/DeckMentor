@@ -27,11 +27,63 @@ function decodeSB(status,key,v){
  }
 }
 
-function midi({data:[status,key,v]}){
+// Test raw input before dispatch. Never write a hardware calibration or move a deck.
+const inputCheck=(()=>{
+ const steps=[['Fade',null,'Crossfader']];
+ for(const i of [0,1]){
+  for(const topic of ['Tempo','Filter','Low','Level','Play','PFL']){
+   steps.push([topic,i,'Deck '+names[i]+' · '+(topic==='Level'?'Channel fader':topic)]);
+  }
+ }
+ const box=$('#rangeCheck'),progress=$('#rangeProgress'),prompt=$('#rangePrompt');
+ let index,low,high,port;
+ function next(){
+  low=128;high=-1;
+  progress.max=steps.length;
+  progress.value=index;
+  render();
+ }
+ function reset(){
+  index=0;port=null;
+  next();
+ }
+ function render(){
+  const step=steps[index];
+  if(!step){
+   prompt.textContent='13/13 received · Restore the physical controls to match the screen before leaving test mode.';
+   return;
+  }
+  const [topic,,label]=step;
+  const action=['Play','PFL'].includes(topic)?'Press once.':
+   low>4||high<123?'Sweep fully in both directions.':
+    topic==='Level'?'Return to the bottom.':'Return to centre.';
+  prompt.textContent=(index+1)+' / '+steps.length+' · '+label+' · '+action+
+   (high>=0?' Range '+low+'–'+high+' of 127.':'');
+ }
+ function receive(control,value,source){
+  if(!control||!steps[index]||value<0||value>127)return;
+  const [topic,deck]=steps[index];
+  if(topic!==control.topic||(deck!==null&&deck!==control.deck?.i))return;
+  if(port && source!==port)return;
+  port=source;
+  low=Math.min(value,low);high=Math.max(value,high);
+  if(['Play','PFL'].includes(topic) ||
+   (low<=4 && high>=123 && (topic==='Level'?value<=4:Math.abs(value-64)<=3))){
+   index++;
+   next();
+  }else render();
+ }
+ $('#repeatCheck').onclick=reset;
+ return {receive,show(active){box.hidden=!active;reset()},
+  reconnect(inputs){if(port&&!inputs.includes(port))reset()}};
+})();
+
+function midi({data:[status,key,v],target}){
  const type=status&240;
  if(type!==176 && !(type===144 && v>0))return;
  const control=decodeSB(status,key,v);
  if(!panel.open || !$('#testMidi').checked)return control?.run();
+ inputCheck.receive(control,v,target);
  const bytes=[status,key,v].map(n=>n.toString(16).toUpperCase().padStart(2,'0')).join(' ');
  let label='Unmapped input';
  if(control){
@@ -49,9 +101,11 @@ function midiStatus(message){
  say(message);
 }
 $('#testMidi').onchange=()=>{
+ inputCheck.show($('#testMidi').checked);
  $('#midiEvent').textContent=$('#testMidi').checked?'Move a control. MIDI input is isolated until you close the guide.':'';
 };
 panel.onclose=()=>{
+ inputCheck.show(false);
  $('#testMidi').checked=false;
  $('#midiEvent').textContent='';
 };
@@ -66,11 +120,12 @@ async function connectSB(){
     if(!/\bDDJ[- ]?SB\b/i.test(port.name))continue;
     if(port.state==='connected'){
      if(port.onmidimessage!==midi)port.onmidimessage=midi;
-     devices.push(port.name);
+     devices.push(port);
     }else if(port.onmidimessage===midi)port.onmidimessage=null;
    }
+   inputCheck.reconnect(devices);
    $('#midi').textContent=devices.length?'● DDJ-SB':'Connect DDJ-SB';
-   midiStatus(devices.length?'Connected · '+devices.join(', '):'No original DDJ-SB found. Check USB and close other DJ apps.');
+   midiStatus(devices.length?'Connected · '+devices.map(p=>p.name).join(', '):'No original DDJ-SB found. Check USB and close other DJ apps.');
   };
   midiAccess.onstatechange=bind;bind();
  }catch{

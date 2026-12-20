@@ -66,11 +66,27 @@ with sync_playwright() as p:
     page.evaluate('sb.onmidimessage({data:[182,23,0]})')
     assert 'Filter' in page.inner_text('#midiEvent')
     assert page.input_value('#filter0')=='0'
+    page.evaluate("""()=>{
+        const send=(s,k,v)=>sb.onmidimessage({data:[s,k,v],target:sb});
+        send(182,31,64);
+        if(document.querySelector('#rangeProgress').value!==0)throw Error('Partial range passed');
+        send(182,31,0);send(182,31,64);
+        for(let i=0;i<2;i++){
+            for(const [status,key] of [[176+i,0],[182,23+i],[176+i,15],[176+i,19]]){
+                for(const v of [0,127,key===19?0:64])send(status,key,v);
+            }
+            send(144+i,11,127);send(144+i,84,127);
+        }
+    }""")
+    assert '13/13' in page.inner_text('#rangePrompt')
+    assert page.evaluate('!a.source&&!b.source&&!a.pfl&&!b.pfl')
+    assert page.evaluate('cross.value')==before
     page.locator('#explorer').screenshot(path='/tmp/controller.png')
     page.evaluate('sb.onmidimessage({data:[177,88,45]})')
     assert 'Unmapped' in page.locator('#midiEvent').inner_text()
     page.evaluate("sb.state='disconnected';access.onstatechange()")
     assert page.evaluate('sb.onmidimessage===null')
+    assert page.evaluate("document.querySelector('#rangeProgress').value===0")
     page.evaluate("sb.state='connected';access.onstatechange()")
     page.click('#close')
     page.wait_for_function("!document.querySelector('#testMidi').checked")
