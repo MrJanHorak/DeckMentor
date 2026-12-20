@@ -281,9 +281,11 @@ With one deck playing, choose Hold, Build or Ease off and press **Suggest track*
 
 The countdown accounts for tempo changes. Yellow text and an exclamation mark warn at 20 seconds remaining. An active loop replaces the time with **Loop**. The coach compares the selected track with deck A, or uses B when only B is playing. With both decks playing, selecting A compares it against B. Once the target is loaded the coach uses the live tempo gap.
 
+If a set file has moved, select its entry in **Set planner** and choose **Relink selected file**. Choose the file at its new location. Its position and energy rating stay in the set. The music file is not changed. Load it and check its analysis and beat-one marker, which is stored by file path.
+
 Local songs need to be loaded onto a deck in the current session for the coach to see Mixxx's available BPM and key. Let analysis finish first. Key advice uses original track keys. Check by ear when using pitch adjustments.
 
-In **Progress**, choose a lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
+In **Progress**, the suggested exercise starts with your first unfinished foundation. Once those are complete, three similar timing problems in recent scored blends suggest the matching correction drill. Otherwise it suggests the first unfinished exercise. Select **Start** to open it, or choose any lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
 
 ![Native Progress panel after one completed transition](docs/native-progress.png)
 
