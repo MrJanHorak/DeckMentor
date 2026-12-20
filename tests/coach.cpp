@@ -139,6 +139,32 @@ int main(){
         f.b.sync=true;
         assert(!j.pass("ownFinish",f,f,.1));
     }
+    {
+        dm::Frame f;
+        f.a.path="first"; f.b.path="second";
+        f.a.grid=f.b.grid=f.a.marked=f.b.marked=true;
+        f.a.inMix=f.b.inMix=f.a.play=f.b.play=true;
+        f.a.bpm=f.b.bpm=120;
+        dm::TimingTracker personal;
+        for(int t=0;t<=2000;t+=100)assert(!personal.sample(f,t));
+        auto result=personal.finish();
+        assert(result && result->personal && result->score()==100);
+        f.b.beats=.25;
+        for(int t=0;t<=2000;t+=100)personal.sample(f,t);
+        result=personal.finish();
+        assert(result && result->score()==0 && result->issue==7);
+        f.b.marked=false;
+        for(int t=0;t<=2000;t+=100)personal.sample(f,t);
+        assert(!personal.finish());
+        f.b.marked=true; f.a.loop=true;
+        for(int t=0;t<=2000;t+=100)personal.sample(f,t);
+        assert(!personal.finish());
+        f.a.loop=false;
+        for(int t=0;t<=2000;t+=100)personal.sample(f,t);
+        f.b.path="third";
+        result=personal.sample(f,2100);
+        assert(result && result->personal);
+    }
     dm::Judge judge;
     dm::Frame f, prev;
     auto pass=[&](QString rule){return judge.pass(rule,f,prev,.1);};

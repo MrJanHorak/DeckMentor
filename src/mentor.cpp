@@ -228,9 +228,10 @@ struct Mentor::Studio {
     void saveTiming(const std::optional<dm::TimingResult>& score) {
         if(!score)return;
         const auto& r=*score;
-        const QString note=QString("%1% in time · %2% drift · %3% offset · %4 s · %5")
+        const QString note=QString("%1% in time · %2% drift · %3% offset · %4 s · %5%6")
                 .arg(r.score()).arg(r.percent(r.drift)).arg(r.percent(r.offset))
-                .arg(r.elapsed/1000.,0,'f',1).arg(r.sync?"Sync":"Manual");
+                .arg(r.elapsed/1000.,0,'f',1).arg(r.sync?"Sync":"Manual")
+                .arg(r.personal?" · Marked personal grid":"");
         const qint64 at=recording.isEmpty()?-1:qMax(qint64(0),r.start-started);
         query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",{note,at,recording});
         query("INSERT OR REPLACE INTO timing(rowid,note,drill) VALUES(1,?,?)",{note,r.drill()});
@@ -248,7 +249,7 @@ struct Mentor::Studio {
         auto latest=query("SELECT note, drill FROM timing ORDER BY rowid DESC LIMIT 1");
         suggestedId=-1;
         if(latest.next()){
-            lastTiming->setText("Latest practice blend\n"+latest.value(0).toString());
+            lastTiming->setText("Latest scored blend\n"+latest.value(0).toString());
             suggestedId=latest.value(1).toInt();
             auto pattern=query("SELECT drill,count(*),(SELECT count(*) FROM recent) FROM recent "
                                "WHERE drill IN (4,7) GROUP BY drill HAVING count(*)>=3");
@@ -258,7 +259,7 @@ struct Mentor::Studio {
                         .arg(pattern.value(1).toInt()).arg(pattern.value(2).toInt())
                         .arg(suggestedId==4?"Tempo drift. Match speeds first.":"Beat offset. Try a short jog nudge."));
             }
-        }else lastTiming->setText("Blend two practice tracks for at least two seconds to see a timing score.");
+        }else lastTiming->setText("Blend practice tracks or marked local tracks for at least two seconds to see a timing score.");
         suggested->setVisible(suggestedId>=0 && suggestedId<courses.size());
         if(suggestedId>=0 && suggestedId<courses.size())
             suggested->setText("Practise · "+courses.at(suggestedId)["name"].toString());
