@@ -1,7 +1,29 @@
 #include "../src/coach.h"
+#include "../src/party.h"
 #include <cassert>
 #include <iostream>
 int main(){
+    assert(dm::remaining(120,.5,1,false,true).text=="1:00");
+    assert(dm::remaining(120,.75,1.5,false,true).ending);
+    assert(!dm::remaining(120,.75,1.5,false,false).ending);
+    assert(!dm::remaining(120,.75,1.49,false,true).ending);
+    assert(dm::remaining(120,.99,1,true,true).text=="Loop");
+    assert(!dm::remaining(120,.99,1,true,true).ending);
+    assert(dm::remaining(0,0,1,false,true).text=="--:--");
+    assert(dm::remaining(120,1.01,1,false,true).text=="0:00");
+    assert(dm::remaining(120,.5,0,false,true).text=="--:--");
+    assert(dm::harmony(1,22).startsWith("Relative"));
+    assert(dm::harmony(22,1).startsWith("Relative"));
+    assert(dm::harmony(22,15).startsWith("Neighbouring"));
+    assert(dm::harmony(17,17).startsWith("Same"));
+    assert(dm::harmony(1,7).startsWith("Different"));
+    assert(dm::harmony(0,0).isEmpty());
+    assert(dm::transition(120,118).contains("+1.7%"));
+    assert(dm::transition(118,120).contains("-1.7%"));
+    assert(dm::transition(85,170).startsWith("Half"));
+    assert(dm::transition(170,85).startsWith("Half"));
+    assert(dm::transition(85,120).startsWith("Wide"));
+    assert(dm::transition(0,120).startsWith("Load"));
     dm::Judge judge;
     dm::Frame f, prev;
     auto pass=[&](QString rule){return judge.pass(rule,f,prev,.1);};

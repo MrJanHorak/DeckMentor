@@ -1,9 +1,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import shutil
+import os
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path=None if os.getenv('DM_BUNDLED_BROWSER') else shutil.which('chromium'),headless=True,args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1440,'height':960})
     errors=[]
     page.on('pageerror',lambda e: (print(e),errors.append(e)))
@@ -39,12 +40,13 @@ with sync_playwright() as p:
     page.click('#explore')
     page.locator('[data-key="Low"]').first.click()
     assert page.locator('#topic').inner_text()=='Low EQ'
-    page.evaluate("""() => {
+    fake_midi=("""() => {
         window.sb={name:'Pioneer DDJ-SB',state:'connected'};
         window.otherSB={name:'DDJ-SB2',state:'connected'};
         window.access={inputs:new Map([[1,sb],[2,otherSB]])};
         Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>access});
     }""")
+    page.evaluate(fake_midi)
     page.click('#checkDevice')
     page.wait_for_function('sb.onmidimessage===midi && !otherSB.onmidimessage')
     page.check('#testMidi')
@@ -95,7 +97,7 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('audio').pause()")
     page.screenshot(path='/tmp/review.png')
     page.click('#practiceSummary')
-    assert '1 of 11' in page.locator('#practiceSummary').inner_text()
+    assert '1 of 13' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')
     page.click('#blends .drill')
@@ -121,6 +123,9 @@ with sync_playwright() as p:
     page.wait_for_function('a.id===6')
     page.wait_for_function("tracks[6].analysis==='Estimated BPM'")
     assert abs(page.evaluate("tracks[6].bpm")-85)<.4
+    key=page.get_by_label('Key for 3.wav')
+    assert key.input_value() in ('Em','')
+    key.select_option('C')
     page.locator('.song').last.get_by_title('Double BPM').click()
     assert abs(page.evaluate('tracks[6].bpm')-170)<.8
     page.locator('.song').last.get_by_title('Halve BPM').click()
@@ -145,8 +150,28 @@ with sync_playwright() as p:
     assert page.locator('#setlist select').first.input_value()=='5'
     load=page.get_by_role('button',name='Load 3.wav on B')
     assert load.is_disabled()
+    page.evaluate(fake_midi)
+    page.click('#midi')
+    page.wait_for_function('sb.onmidimessage===midi')
+    page.get_by_role('button',name='Party',exact=True).click()
+    assert page.locator('#stage0').is_disabled()
+    assert 'Reselect' in page.locator('#partyDetail').inner_text()
+    page.click('#checkTitle')
+    assert '1 missing file' in page.locator('#checkWarnings').inner_text()
+    page.check('#heardMaster')
+    page.check('#testedControls')
+    page.check('#split')
+    page.wait_for_selector('#heardCue:visible')
+    assert not page.is_checked('#heardMaster')
+    assert 'Headphones only' in page.locator('#checkWarnings').inner_text()
+    page.uncheck('#split')
+    page.evaluate("sb.state='disconnected';access.onstatechange()")
+    page.wait_for_function("!document.querySelector('#testedControls').checked")
+    page.click('#checkTitle')
     page.locator('#files').set_input_files(str(root/'content/3.wav'))
     assert page.locator('.song').last.locator('input').input_value()=='85'
+    assert page.get_by_label('Key for 3.wav').input_value()=='C'
+    assert 'Relative keys' in page.locator('.transition').first.inner_text()
     load.click()
     page.wait_for_function('b.id===6')
     page.evaluate('midi({data:[0x98,3,127]})')
@@ -162,11 +187,61 @@ with sync_playwright() as p:
     page.locator('#planner').screenshot(path='/tmp/set-preview.png')
     page.get_by_role('button',name='Move Slipstream up').click()
     assert 'outgoing' in page.locator('.transition').last.inner_text()
+    page.get_by_role('button',name='Party',exact=True).click()
+    assert page.locator('#pair').is_hidden()
+    page.click('#partyQueue button:first-child')
+    assert page.locator('#partyName').inner_text()=='Glass Arcade'
+    page.evaluate('a.play()')
+    page.wait_for_function("document.querySelector('#stage0').disabled")
+    page.click('#skipTrack')
+    assert page.locator('#partyName').inner_text()=='Velvet Line'
+    page.click('#stage1')
+    page.wait_for_function('b.id===1 && !b.source && !!a.source')
+    page.evaluate('a.seek(a.buffer.duration-18)')
+    page.wait_for_selector('#remaining0.ending')
+    page.screenshot(path='/tmp/party.png')
+    page.click('#checkTitle')
+    assert 'missing file' not in page.locator('#checkWarnings').inner_text()
+    page.check('#heardMaster')
+    page.check('#testedControls')
+    page.check('#checkedSet')
+    assert '3/3' in page.locator('#checkTitle').inner_text()
+    page.locator('#soundCheck').screenshot(path='/tmp/sound-check.png')
+    page.click('#checkAgain')
+    assert '0/3' in page.locator('#checkTitle').inner_text()
+    page.evaluate('a.pause()')
+    page.wait_for_function("!document.querySelector('#stage0').disabled")
     page.click('nav button:nth-child(4)')
     page.click('#practiceSummary')
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.locator('#practiceList button').filter(has_text='Phrase launch').click()
     assert page.locator('#title').inner_text()=='Phrase launch'
+    for drill,bpm in [('Double-time handoff',85),('Pop to electronic cut',104)]:
+        page.select_option('#course',label=drill)
+        page.click('#drillPair')
+        page.wait_for_function('step===1')
+        do(1,'a.play()')
+        page.wait_for_timeout(420)
+        page.evaluate('a.seek(15);b.play()')
+        page.wait_for_function("document.querySelector('#feedback').innerText.includes('Cue B')")
+        assert page.evaluate('step===2')
+        page.evaluate("b.find('.cue').click()")
+        page.wait_for_function('!wasB')
+        if bpm==104:
+            page.evaluate('setRange(cross,100);a.seek(32*60/104);b.play()')
+            page.wait_for_function("document.querySelector('#feedback').innerText.includes('Cue B')")
+            assert page.evaluate('step===2')
+            page.evaluate("b.find('.cue').click();setRange(cross,-100)")
+        page.evaluate(f'a.seek(32*60/{bpm});b.play()')
+        if bpm==104:
+            page.evaluate('setRange(cross,100)')
+        page.wait_for_function('step===3')
+        if bpm==85:
+            do(3,'setRange(cross,0)')
+            do(4,'setRange(cross,100)')
+        page.click('#next')
+        assert page.locator('#step').inner_text()=='Complete'
+        page.evaluate('a.pause();b.pause()')
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')

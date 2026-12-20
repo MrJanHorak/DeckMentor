@@ -49,8 +49,50 @@ static void startupCheck() {
                         auto text=note->text();
                         if(text=="SESSION COMPLETE") {
                             qInfo()<<"DeckMentor transition complete";
+                            auto* tabs=w->findChild<QTabWidget*>();
+                            if(!tabs || tabs->count()<4)qFatal("Party tab missing");
+                            tabs->setCurrentIndex(1);
+                            auto* library=tabs->currentWidget()->findChild<QComboBox*>();
+                            for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>()){
+                                if(b->text()=="Add track"){
+                                    library->setCurrentIndex(0);
+                                    b->click();
+                                    library->setCurrentIndex(1);
+                                    b->click();
+                                }
+                            }
+                            tabs->setCurrentIndex(3);
                             timer->stop();
-                            QCoreApplication::exit(0);
+                            QTimer::singleShot(500,w,[tabs,w]{
+                                auto* party=tabs->currentWidget();
+                                auto* queue=party->findChild<QListView*>();
+                                if(!queue || queue->model()->rowCount()!=2)qFatal("Party queue missing");
+                                int guarded=0;
+                                for(auto* b:party->findChildren<QPushButton*>()){
+                                    if(b->text().endsWith(" playing") && !b->isEnabled())++guarded;
+                                    if(b->text().startsWith("Next"))b->click();
+                                }
+                                if(guarded!=2 || queue->currentIndex().row()!=1)qFatal("Party controls failed");
+                                QTimer::singleShot(300,w,[tabs,w]{
+                                    bool advice=false;
+                                    for(auto* l:tabs->currentWidget()->findChildren<QLabel*>())
+                                        if(l->text().contains("Neighbouring keys") && l->text().contains("Live tempos match"))advice=true;
+                                    if(!advice)qFatal("Party transition advice missing");
+                                    w->grab().save("native-party.png");
+                                    qInfo()<<"DeckMentor party checks passed";
+                                    tabs->setCurrentIndex(4);
+                                    auto* exercises=w->findChild<QListWidget*>("exerciseHistory");
+                                    if(!exercises || exercises->count()<5 ||
+                                            !exercises->item(3)->text().contains("1 completed"))
+                                        qFatal("Completion was not recorded");
+                                    w->grab().save("native-progress.png");
+                                    exercises->setCurrentRow(4);
+                                    w->findChild<QPushButton*>("resumeExercise")->click();
+                                    if(tabs->currentIndex()!=0 || tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=4)
+                                        qFatal("Could not reopen drill");
+                                    QCoreApplication::exit(0);
+                                });
+                            });
                             return;
                         }
                         if(!text.startsWith("STEP  "))continue;

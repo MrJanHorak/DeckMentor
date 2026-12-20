@@ -1,0 +1,67 @@
+name: Windows x64 build
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/deckmentor-studio, main]
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'tools/build.py'
+      - 'tools/prepare.py'
+      - 'src/**'
+      - 'content/**'
+      - 'tests/coach.cpp'
+      - 'tests/windows_bundle.py'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 3
+      CMAKE_GENERATOR: Ninja
+      VCPKG_TARGET_TRIPLET: x64-windows-release
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify Mixxx sources and extract the Windows release SDK
+        shell: pwsh
+        run: |
+          python -m pip install cmake==3.31.6 ninja==1.11.1.4
+          python tools/prepare.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $sdk = 'mixxx-deps-2.5-x64-windows-release-40c29ff'
+          $archive = Join-Path $env:RUNNER_TEMP 'sdk.zip'
+          curl.exe -fsSL --retry 3 "https://downloads.mixxx.org/dependencies/2.5-rel/Windows/$sdk.zip" -o $archive
+          if ((Get-FileHash $archive).Hash -ne 'a9d809ae9c52d8a553af1bb8a58565649ced7b1f938d1d37c1c7d83ad53aacf3') { throw 'Unexpected SDK checksum' }
+          7z x $archive -oC:\deps -bso0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "MIXXX_VCPKG_ROOT=C:\deps\$sdk" >> $env:GITHUB_ENV
+      - name: Compile with MSVC, run coaching tests and install
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          python tools/build.py -DVCPKG_TARGET_TRIPLET=x64-windows-release -DBULK=ON -DLOCALECOMPARE=ON -DMODPLUG=ON -DWAVPACK=ON || exit /b 1
+          cmake --build build || exit /b 1
+          set "PATH=%MIXXX_VCPKG_ROOT%\installed\x64-windows-release\bin;%PATH%"
+          build\mentor-test.exe || exit /b 1
+          cmake --install build --prefix "%CD%\dist\DeckMentor"
+      - name: Verify portable bundle and version command
+        shell: pwsh
+        run: |
+          python tests/windows_bundle.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item LICENSE,LICENSE-Mixxx,README.md dist/DeckMentor/
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DeckMentor-Windows-x64-development
+          path: dist/DeckMentor/
+          if-no-files-found: error
+          retention-days: 7

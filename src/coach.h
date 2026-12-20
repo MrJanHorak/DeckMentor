@@ -6,8 +6,9 @@ namespace dm {
 struct Deck {
     bool play = false, sync = false, pfl = false, loop = false;
     double bass = 1, bpm = 0, phase = 0, position = 0;
-    int practice = -1;
-    QString name;
+    double duration = 0, rate = 1;
+    int practice = -1, key = 0;
+    QString name, path;
 };
 
 struct Frame {

@@ -54,9 +54,23 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 #practice{margin:15px 0}#practiceSummary{cursor:pointer;color:var(--a)}
 #practiceList button{display:block;width:100%;text-align:left;margin-top:6px}
 #practiceList small{display:block;font-weight:400}
+.song select{width:66px;padding:5px}.song select.estimated{color:var(--a)}@media(max-width:680px){.song span:nth-child(4){display:block}}
+#clocks{font-size:21px;font-variant-numeric:tabular-nums;margin:10px 0 22px;color:var(--a)}
+#remaining1{color:var(--b)}#clocks .ending{color:#ffdb97;text-decoration:underline}
+#partyName{overflow-wrap:anywhere;margin:7px 0}#party .row{margin:14px 0 22px}#party .row button{flex:1}
+#partyQueue{max-height:205px;overflow:auto;margin-top:9px}
+#partyQueue button{display:block;width:100%;text-align:left;margin:4px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#partyQueue [aria-pressed=true]{color:var(--a);border-color:var(--a)}
+#party button:disabled{opacity:.55;cursor:default}
+@media(max-width:1160px){header{flex-wrap:wrap;height:auto;padding:12px 0}nav{order:3;width:100%;flex-wrap:wrap}}
+#soundCheck{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:14px}
+#soundCheck summary{color:var(--a);cursor:pointer;margin-bottom:9px}
+#soundCheck label{display:block;margin:11px 0}
+#soundCheck input{accent-color:var(--a)}
+#checkWarnings{color:#ffdb97;margin-top:7px}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
-<nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button></nav>
+<nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button><button>Party</button></nav>
 <div class="row"><button id="explore">Control guide</button><button id="midi">Connect DDJ-SB</button><button id="rec" class="rec">● Record</button></div></header>
 <div class="spread"><div><div class="tag">Offline studio &nbsp; / &nbsp; Two decks</div><h1 id="title">First smooth blend</h1></div>
 <div class="row"><button id="pair">Reset pair</button><select id="mode" aria-label="Assistance"><option>Full guide</option><option>Hints only</option><option>Ear training</option><option>Off</option></select></div></div>
@@ -64,10 +78,26 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div id="timing" hidden><b></b><span></span></div>
 <div id="msg" role="status">Press Play on A to start. Space toggles A, Enter toggles B. Use wired headphones.</div></section>
 <aside><div id="guide"><div class="spread"><span class="tag dot">● &nbsp; Coach</span><small id="step"></small></div>
-<select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
+<select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="drillPair" hidden>Load drill pair</button><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
 <div id="review" hidden><h2>Transition review</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="blends"></div><details id="practice"><summary id="practiceSummary">Practice log</summary>
 <small id="storageNotice" hidden>Browser storage unavailable. Progress may be temporary.</small>
-<div id="practiceList"></div></details><details open><summary>Session timeline</summary><div id="history"></div></details></div></aside></main>
+<div id="practiceList"></div></details><details open><summary>Session timeline</summary><div id="history"></div></details></div><div id="party" hidden>
+<span class="tag">Time remaining</span>
+<div class="spread" id="clocks"><b id="remaining0">A</b><b id="remaining1">B</b></div>
+<span class="tag">Up next</span><h2 id="partyName"></h2><small id="partyDetail"></small>
+<div class="row"><button id="stage0">Load A</button><button id="stage1">Load B</button></div>
+<div class="spread"><span class="tag">My set</span><button id="skipTrack">Next ↓</button></div>
+<div id="partyQueue"></div>
+<details id="soundCheck">
+<summary id="checkTitle">Sound check</summary>
+<small id="signalRoute"></small>
+<div id="checkWarnings" role="status"></div>
+<label><input type="checkbox" id="heardMaster"> I heard the master at low volume on the intended output.</label>
+<label><input type="checkbox" id="heardCue"> With the fader on A and PFL B on, I heard A left and B right.</label>
+<label><input type="checkbox" id="testedControls"> <span id="checkControlsLabel"></span></label>
+<label><input type="checkbox" id="checkedSet"> I tried the first transition and have a backup track.</label>
+<button id="checkAgain">Reset checklist</button>
+</details></div></aside></main>
 <section id="library" class="box inset"><div class="spread"><div class="row"><h2>Music library</h2><button id="toggleSet" aria-controls="planner">My set</button></div><div class="row"><small id="pick"></small><label class="file">＋ Add music<input id="files" multiple type="file" accept="audio/*" hidden></label></div></div>
 <section id="planner" hidden>
 <div class="spread"><h3>Set order</h3><div id="energyCurve" aria-label="Energy by track"></div></div>
@@ -83,14 +113,18 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <output id="midiEvent"></output>
 </section></dialog>
 <script>const courses=@lessons@.courses, tracks=@tracks@, audioData=@audio@;
+@harmony@
 @transitions@
 @planner@
 @tempo@
 @pads@
 @timing@
 @review@
+@openformat@
 @progress@
+@party@
 @script@
 @explorer@
 @midi@
-@listen@</script></html>
+@listen@
+@preflight@</script></html>

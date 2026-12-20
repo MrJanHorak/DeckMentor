@@ -51,32 +51,36 @@ if(typeof module!=='undefined')module.exports=estimateTempo;
 // Never transfer a live deck's audio buffer or replace a user's tempo correction.
 let analysisQueue=Promise.resolve();
 function queueTempo(track){
- if(track.bpm || track.analysis)return;
- track.analysis='Estimating…';
+ if(track.queued || (track.bpm && (track.key || track.manualKey)))return;
+ track.queued=true;
+ if(!track.bpm)track.analysis="Estimating…";
  analysisQueue=analysisQueue.then(async()=>{
-  if(track.bpm)return;
   try{
    const buffer=await ctx.decodeAudioData(await track.file.arrayBuffer());
    const rate=buffer.sampleRate;
    const start=Math.max(0,Math.floor((buffer.length-rate*60)/2));
    const excerpt=buffer.getChannelData(0).slice(start,start+rate*60);
-   const script=estimateTempo.toString()+'\nonmessage=e=>postMessage(estimateTempo(e.data.data,e.data.rate));';
+   const script=estimateTempo.toString()+'\n'+estimateKey.toString()+
+    '\nonmessage=({data:{data,rate}})=>postMessage([estimateTempo(data,rate),estimateKey(data,rate)]);';
    const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
    let worker;
    try{
     worker=new Worker(url);
-    const bpm=await new Promise((resolve,reject)=>{
+    const [bpm,key]=await new Promise((resolve,reject)=>{
      worker.onmessage=e=>resolve(e.data);
      worker.onerror=reject;
      worker.postMessage({data:excerpt,rate},[excerpt.buffer]);
     });
-    if(track.bpm)return;
-    if(bpm){
+    if(!track.manualKey && !track.key){
+     track.key=keyNames[key]||'';
+     track.refreshKey?.();
+    }
+    if(!track.bpm && bpm){
      track.bpm=bpm;
      track.analysis='Estimated BPM';
-     setPlanner.update(track);
      suggest();
-    }else track.analysis='Enter BPM';
+    }else if(!track.bpm)track.analysis='Enter BPM';
+    setPlanner.update(track);
    }finally{
     worker?.terminate();
     URL.revokeObjectURL(url);
@@ -89,6 +93,7 @@ function queueTempo(track){
 }
 
 function tempoControls(row,track){
+ keyControl(row,track);
  const input=document.createElement('input');
  input.type='number';
  input.placeholder='BPM';

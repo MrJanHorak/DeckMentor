@@ -32,7 +32,8 @@ DECKMENTOR    /    YOUR FIRST MIX
 
 6   Mix your own music
     Use Add music and check the BPM estimate. Edit it or use the half
-    and double buttons to correct the pulse. Use + Set
+    and double buttons to correct the pulse. Check the estimated key
+    by ear and choose a correction if necessary. Use + Set
     to plan the order. The browser needs you to reselect personal audio
     files after you reopen it. Music stays on your device.
 
@@ -40,6 +41,17 @@ DECKMENTOR    /    YOUR FIRST MIX
     Press an empty pad to mark a kick. Press it again to jump back.
     Turn on 4 loop before saving to keep a four-beat loop instead.
     Shift-click a pad to clear it. The DDJ-SB uses Hot Cue mode.
+
+8   Rehearse your set
+    Open Party and expand Sound check. Confirm the speaker output
+    at low volume. Load a track on a paused deck. Next
+    moves the selection only. Start each track yourself. Watch for
+    the underlined countdown in the final 20 seconds.
+
+9   Try a genre change
+    Pause both decks. Open Practice, choose Double-time handoff and
+    press Load drill pair. Listen for two fast beats per slow beat.
+    Next try Pop to electronic cut for a much quicker switch.
 
 The browser uses a subset of the original DDJ-SB controls. A native
 Mixxx-based build is in development for separate stereo headphone and
