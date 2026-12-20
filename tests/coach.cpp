@@ -2,9 +2,35 @@
 #include "../src/party.h"
 #include "../src/timing.h"
 #include "../src/phrases.h"
+#include "../src/sbcheck.h"
 #include <cassert>
 #include <iostream>
 int main(){
+    dm::SbCheck usb;
+    const QString sb="Pioneer DDJ-SB";
+    assert(!usb.intercept(sb,182,31,127));
+    usb.enable(true);
+    assert(!usb.intercept("DDJ-SB2",182,31,127));
+    assert(usb.intercept(sb,182,31,127));
+    usb.intercept(sb,182,31,64);
+    assert(usb.read().step==0);
+    usb.intercept(sb,182,31,0);
+    usb.intercept(sb,182,31,64);
+    assert(usb.read().step==1);
+    for(int d=0;d<2;++d){
+        for(int key:{0,23+d,15,19}){
+            for(int v:{0,127,key==19?0:64})usb.intercept(sb,key==23+d?182:176+d,key,v);
+        }
+        usb.intercept(sb,144+d,11,0);
+        assert(usb.read().step==5+6*d);
+        usb.intercept(sb,144+d,11,127);
+        usb.intercept(sb,144+d,84,127);
+    }
+    assert(usb.read().step==13);
+    usb.checkConnection({});
+    assert(!usb.read().step);
+    usb.enable(false);
+    assert(!usb.intercept(sb,144,11,127));
     assert(dm::remaining(120,.5,1,false,true).text=="1:00");
     assert(dm::remaining(120,.75,1.5,false,true).ending);
     assert(!dm::remaining(120,.75,1.5,false,false).ending);

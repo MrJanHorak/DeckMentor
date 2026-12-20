@@ -1,6 +1,7 @@
 // Link this test object only into a dedicated smoke-test executable.
 // Run with a temporary HOME, QT_QPA_PLATFORM=offscreen and --safe-mode.
 #include <QtWidgets>
+#include "../src/sbcheck.h"
 
 // Exercise Mixxx analysis on local paths, outside the verified practice library.
 static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) {
@@ -21,6 +22,7 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
             for(auto* b:planner->findChildren<QPushButton*>())
                 if(b->text()==(d?"Load B":"Load A"))b->click();
         }
+        list->setCurrentRow(0);
         tabs->setCurrentIndex(0);
         auto* timer=new QTimer(w);
         QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w]{
@@ -30,6 +32,11 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
             if(ready==1){
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(!l->text().startsWith("STEP  4 / 7"))continue;
+                    tabs->setCurrentIndex(3);
+                    auto* queue=tabs->currentWidget()->findChild<QListView*>();
+                    for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                        if(b->text()=="Suggest track")b->click();
+                    if(queue->currentIndex().row()!=1)qFatal("Wrong recommendation");
                     qInfo()<<"DeckMentor local grid checks passed";
                     timer->stop();
                     QCoreApplication::exit(0);
@@ -82,6 +89,22 @@ static void startupCheck() {
         }
         for(QWidget* w:QApplication::topLevelWidgets()){
             if(!w->isVisible()||!w->windowTitle().startsWith("DeckMentor   /")) continue;
+            static bool tested=false;
+            if(!tested){
+                tested=true;
+                auto* tabs=w->findChild<QTabWidget*>();
+                tabs->setCurrentIndex(5);
+                auto* check=tabs->currentWidget()->findChild<QCheckBox*>();
+                if(!check)qFatal("USB test mode missing");
+                check->click();
+                if(!dm::sbCheck.intercept("Pioneer DDJ-SB",182,31,53))qFatal("Input not isolated");
+                QTimer::singleShot(130,w,[tabs,w]{
+                    w->grab().save("native-usb.png");
+                    tabs->setCurrentIndex(0);
+                    if(dm::sbCheck.intercept("Pioneer DDJ-SB",182,31,53))qFatal("Input still isolated");
+                });
+                return;
+            }
             if(!loaded){
                 for(auto* b:w->findChildren<QPushButton*>()){
                     if(b->text()=="Load pair"){
@@ -200,7 +223,7 @@ static void startupCheck() {
                             for(auto* b:buttons)
                                 if(b->text().contains("▶") && b->property("engaged").toBool())++playing;
                             if(playing!=2)qFatal("Deck lights missing");
-                            auto bars=w->findChildren<QProgressBar*>();
+                            auto bars=w->findChild<QTabWidget*>()->currentWidget()->findChildren<QProgressBar*>();
                             if(bars.size()!=2 || !bars.first()->format().contains("Bar"))qFatal("Phrase display missing");
                             w->grab().save("native-live.png");
                             }

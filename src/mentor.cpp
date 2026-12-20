@@ -1,5 +1,6 @@
 #include "mentor.h"
 #include "coach.h"
+#include "sbcheck.h"
 #include "phrases.h"
 #include "track/beats.h"
 #include "party.h"
@@ -75,6 +76,9 @@ struct Mentor::Studio {
     QSlider *fade = new QSlider(Qt::Horizontal);
     QLabel *device, *instruction, *hint, *meter, *readout, *status, *position;
     QPushButton *confirm, *tip;
+    QCheckBox* isolate=new QCheckBox("Isolate DDJ-SB input");
+    QLabel *checkPrompt,*checkRange;
+    QProgressBar* checked=new QProgressBar;
     QComboBox* energyGoal=new QComboBox;
     QLabel *clocks[2], *partyNote, *plannerNote;
     QPushButton *stage[2], *nextTrack;
@@ -425,6 +429,12 @@ struct Mentor::Studio {
             meter->setText(msg);
             if (pages->currentIndex()==0 && now-since>400 &&
                     judge.pass(rule(),f,prev,(now-last)/1000.)) advance();
+            if(isolate->isChecked()){
+                const auto r=dm::sbCheck.read();
+                checked->setValue(r.step);
+                checkPrompt->setText(r.prompt());
+                checkRange->setText(r.last<0?"":QString("Input %1   ·   Range %2–%3 of 127").arg(r.last).arg(r.low).arg(r.high));
+            }
             if (now/1500!=last/1500) {
                 ControllerManager* manager=core->getControllerManager().get();
                 QPointer<QLabel> display(device);
@@ -433,6 +443,7 @@ struct Mentor::Studio {
                     for(auto* c:manager->getControllers())
                         if(c->isOpen()) names<<c->getName();
                     QMetaObject::invokeMethod(qApp,[display,names]{
+                        dm::sbCheck.checkConnection(names);
                         if(display) display->setText(names.isEmpty()?"On-screen controls   /   No open controller":names.join(" · "));
                     },Qt::QueuedConnection);
                 },Qt::QueuedConnection);
@@ -827,6 +838,32 @@ struct Mentor::Studio {
         button(history,"Cue replay on A",[this]{replay();});
         party(tab("Party"));
         progressTab(tab("Progress"));
+        auto* test=tab("USB");
+        label(test,"Original DDJ-SB   /   Input check")->setObjectName("accent");
+        label(test,"Enable the mapping in Setup first. Release buttons, stop playback and lower the volume. Use one controller.");
+        test->addWidget(isolate);
+        checked->setRange(0,13);
+        test->addWidget(checked);
+        checkPrompt=label(test,"Enable isolation to start.");
+        checkPrompt->setObjectName("copy");
+        checkRange=label(test);
+        auto* restartCheck=button(test,"Restart check",[]{dm::sbCheck.enable(true);});
+        restartCheck->setEnabled(false);
+        label(test,"Only original DDJ-SB MIDI messages are blocked during the check. Hardware volume controls can still affect audio. Restore positions before leaving this tab or hiding the Guide.");
+        test->addStretch();
+        QObject::connect(isolate,&QCheckBox::toggled,ui,[this,restartCheck](bool enabled){
+            if(enabled && (value(group(0),"play") || value(group(1),"play") || prev.recording)){
+                isolate->setChecked(false);
+                checkPrompt->setText("Stop recording and pause both decks first.");
+                return;
+            }
+            dm::sbCheck.enable(enabled);
+            restartCheck->setEnabled(enabled);
+            checked->setValue(0);
+            checkRange->clear();
+            checkPrompt->setText(enabled?"Waiting for input…":"Enable isolation to start.");
+        });
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int){isolate->setChecked(false);});
         QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){if(i==2)review();});
         QObject::connect(course,&QComboBox::currentIndexChanged,ui,[this]{reset();});
         QObject::connect(help,&QComboBox::currentIndexChanged,ui,[this](int i){
@@ -847,4 +884,8 @@ Mentor::Mentor(QWidget* parent, std::shared_ptr<mixxx::CoreServices> core)
     connect(toggle,&QShortcut::activated,this,[this]{if(isVisible())hide();else openStudio();});
 }
 void Mentor::openStudio(){show();raise();}
-Mentor::~Mentor() = default;
+void Mentor::hideEvent(QHideEvent* event){
+    if(studio)studio->isolate->setChecked(false);
+    QDialog::hideEvent(event);
+}
+Mentor::~Mentor(){dm::sbCheck.enable(false);}
