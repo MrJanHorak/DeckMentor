@@ -57,6 +57,8 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 .song select{width:66px;padding:5px}.song select.estimated{color:var(--a)}@media(max-width:680px){.song span:nth-child(4){display:block}}
 #clocks{font-size:21px;font-variant-numeric:tabular-nums;margin:10px 0 22px;color:var(--a)}
 #remaining1{color:var(--b)}#clocks .ending{color:#ffdb97;text-decoration:underline}
+#suggestion{margin:10px 0;font-size:14px}#suggestion summary{cursor:pointer;color:var(--a);margin-bottom:8px}
+#suggestionNote{line-height:1.45}#pickSuggestion{max-width:100%;overflow-wrap:anywhere}
 #partyName{overflow-wrap:anywhere;margin:7px 0}#party .row{margin:14px 0 22px}#party .row button{flex:1}
 #partyQueue{max-height:205px;overflow:auto;margin-top:9px}
 #partyQueue button{display:block;width:100%;text-align:left;margin:4px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -127,6 +129,9 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <span class="tag">Up next</span><h2 id="partyName"></h2><small id="partyDetail"></small>
 <div class="row"><button id="stage0">Load A</button><button id="stage1">Load B</button></div>
 <div class="spread"><span class="tag">My set</span><button id="skipTrack">Next ↓</button></div>
+<details id="suggestion"><summary>Suggest a transition</summary>
+<label>Energy <select id="energyGoal"><option value="0">Hold</option><option value="1">Build</option><option value="-1">Ease off</option></select></label>
+<p id="suggestionNote"></p><button id="pickSuggestion" hidden></button></details>
 <div id="partyQueue"></div>
 <details id="soundCheck">
 <summary id="checkTitle">Sound check</summary>

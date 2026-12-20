@@ -25,3 +25,23 @@ function transitionAdvice(from,to){
  if(from.energy-to.energy>=2)hint+=' Energy drops here. Try it as a breather.';
  return hint;
 }
+
+// Stable ties preserve the planned order. Missing keys are neutral.
+function nextInSet(from,items,resolve,target){
+ if(!(from.bpm>0))return null;
+ let best=null;
+ for(const item of items){
+  if(item.id===from.id)continue;
+  const track=resolve(item);
+  if(!track || !(track.bpm>0))continue;
+  const change=Math.abs(from.bpm/track.bpm-1)*100;
+  const shared=Math.abs(Math.abs(Math.log2(track.bpm/from.bpm))-1)<=Math.log2(1.025);
+  const tempo=change<=6?change:shared?8:18+Math.min(change/10,5);
+  const harmony=keyRelation(from.key,track.key);
+  const cost=tempo+Math.abs(item.energy-target)*4+
+   (harmony==='different'?4:harmony? -2:0);
+  if(!best||cost<best.cost)best={item,cost,advice:transitionAdvice(from,
+   {bpm:track.bpm,key:track.key,energy:item.energy})};
+ }
+ return best;
+}

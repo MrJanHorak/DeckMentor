@@ -40,6 +40,7 @@ jobs:
           node tests/harmony.js
           node tests/tempo.js
           node tests/downbeat.js
+          node tests/transitions.js
           node tests/timing.js
           node tests/phrases.js
           node tests/review.js
