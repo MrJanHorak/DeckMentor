@@ -1,6 +1,7 @@
 #include "mentor.h"
 #include "coach.h"
 #include "party.h"
+#include "timing.h"
 #include "track/keyutils.h"
 #include <QtWidgets>
 #include <QtSql>
@@ -58,6 +59,10 @@ struct Mentor::Studio {
     qint64 last = 0, since = 0, started = 0;
     dm::Frame prev;
     dm::Judge judge;
+    dm::TimingTracker timing;
+    QLabel* lastTiming;
+    QPushButton* suggested;
+    int suggestedId=-1;
     QStringList paths;
     QString recording;
     int step = 0;
@@ -98,6 +103,7 @@ struct Mentor::Studio {
             if(out.practice<0)metadata.insert(track->getLocation(),qMakePair(track->getBpm(),out.key));
             else out.key=int(KeyUtils::guessKeyFromText(tracks.at(out.practice)["key"].toString()));
         }
+        out.inMix = value(g,"volume")>.1 && !value(g,"mute");
         out.play = value(g,"play")>0;
         out.pfl = value(g,"pfl")>0;
         out.sync = value(g,"sync_enabled")>0;
@@ -129,7 +135,27 @@ struct Mentor::Studio {
         query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",
               {msg,ms,recording.isEmpty()?QStringLiteral(""):recording});
     }
+    void saveTiming(const std::optional<dm::TimingResult>& score) {
+        if(!score)return;
+        const auto& r=*score;
+        const QString note=QString("%1% in time · %2% drift · %3% offset · %4 s · %5")
+                .arg(r.score()).arg(r.percent(r.drift)).arg(r.percent(r.offset))
+                .arg(r.elapsed/1000.,0,'f',1).arg(r.sync?"Sync":"Manual");
+        const qint64 at=recording.isEmpty()?-1:qMax(qint64(0),r.start-started);
+        query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",{note,at,recording});
+        query("INSERT OR REPLACE INTO timing(rowid,note,drill) VALUES(1,?,?)",{note,r.drill()});
+        if(pages->currentIndex()==2)review();
+    }
     void review() {
+        auto latest=query("SELECT note, drill FROM timing ORDER BY rowid DESC LIMIT 1");
+        suggestedId=-1;
+        if(latest.next()){
+            lastTiming->setText("Latest practice blend\n"+latest.value(0).toString());
+            suggestedId=latest.value(1).toInt();
+        }else lastTiming->setText("Blend two practice tracks for at least two seconds to see a timing score.");
+        suggested->setVisible(suggestedId>=0 && suggestedId<courses.size());
+        if(suggestedId>=0 && suggestedId<courses.size())
+            suggested->setText("Practise · "+courses.at(suggestedId)["name"].toString());
         timeline->clear();
         auto q=query("SELECT * FROM events ORDER BY rowid DESC LIMIT 300");
         while (q.next()) {
@@ -230,6 +256,8 @@ struct Mentor::Studio {
     void tick() {
         const qint64 now=clock.elapsed();
         const auto f=snapshot();
+        if(f.recording!=prev.recording || (f.recording && recording!=core->getRecordingManager()->getRecordingLocation()))
+            saveTiming(timing.finish());
         if (f.recording && (!prev.recording || recording!=core->getRecordingManager()->getRecordingLocation())) {
             started=now;
             recording=core->getRecordingManager()->getRecordingLocation();
@@ -239,6 +267,7 @@ struct Mentor::Studio {
             mark("Recording ended");
             recording.clear();
         }
+        saveTiming(timing.sample(f,now));
         if (f.peak && !prev.peak) mark("Peak · reduce gain, try Headroom");
         if (f.a.play && !prev.a.play) mark("A started · "+f.a.name);
         if (f.b.play && !prev.b.play) {
@@ -531,6 +560,7 @@ struct Mentor::Studio {
         status=label(main,"F9 opens the coach from Mix. Pause decks before loading.");
         db.setDatabaseName(dir.filePath("mentor.sqlite"));
         if (!db.open()) status->setText(db.lastError().text());
+        query("CREATE TABLE IF NOT EXISTS timing(note TEXT, drill INTEGER)");
         query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
         query("CREATE TABLE IF NOT EXISTS events(stamp TEXT, note TEXT, ms INTEGER, recording TEXT)");
         query("CREATE TABLE IF NOT EXISTS playlist(path TEXT, energy INTEGER)");
@@ -578,8 +608,16 @@ struct Mentor::Studio {
         learn->addStretch();
         planner(tab("Set planner"));
         auto* history=tab("Timeline");
+        lastTiming=label(history);
+        lastTiming->setObjectName("accent");
+        suggested=button(history,"Practise",[this]{
+            choose(true);
+            course->setCurrentIndex(course->findData(suggestedId));
+            pages->setCurrentIndex(0);
+        });
         label(history,"Latest events • Choose a recording marker to revisit it.");
         timeline->setAlternatingRowColors(true);
+        timeline->setWordWrap(true);
         history->addWidget(timeline);
         button(history,"Cue replay on A",[this]{replay();});
         party(tab("Party"));

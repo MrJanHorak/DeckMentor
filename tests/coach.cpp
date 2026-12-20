@@ -1,5 +1,6 @@
 #include "../src/coach.h"
 #include "../src/party.h"
+#include "../src/timing.h"
 #include <cassert>
 #include <iostream>
 int main(){
@@ -24,6 +25,50 @@ int main(){
     assert(dm::transition(170,85).startsWith("Half"));
     assert(dm::transition(85,120).startsWith("Wide"));
     assert(dm::transition(0,120).startsWith("Load"));
+    dm::Frame blend;
+    blend.a.practice=0;
+    blend.b.practice=1;
+    blend.a.inMix=blend.b.inMix=true;
+    blend.a.play=blend.b.play=true;
+    blend.a.bpm=blend.b.bpm=120;
+    dm::TimingTracker timing;
+    auto run=[&](int start,int end){
+        for(int t=start;t<=end;t+=100)assert(!timing.sample(blend,t));
+    };
+    run(0,1900);
+    assert(!timing.finish());
+    run(0,1000);
+    blend.b.bpm=118;
+    run(1100,2000);
+    auto score=timing.finish();
+    assert(score && score->score()==50 && score->drill()==4);
+    blend.b.bpm=120;
+    blend.b.phase=.25;
+    run(0,2200);
+    blend.fade=1;
+    score=timing.sample(blend,2300);
+    assert(score && score->drill()==7 && score->score()==0);
+    blend.fade=0;
+    blend.b.phase=0;
+    run(0,2000);
+    score=timing.finish();
+    assert(score && score->score()==100 && score->drill()==6);
+    blend.a.sync=true;
+    run(0,2000);
+    score=timing.sample(blend,3000);
+    assert(score && score->sync && score->drill()==4);
+    timing.finish();
+    blend.b.bpm=60;
+    run(0,3000);
+    assert(!timing.finish());
+    blend.b.bpm=120;
+    blend.b.inMix=false;
+    run(0,3000);
+    assert(!timing.finish());
+    blend.b.inMix=true;
+    blend.b.practice=-1;
+    run(0,3000);
+    assert(!timing.finish());
     dm::Judge judge;
     dm::Frame f, prev;
     auto pass=[&](QString rule){return judge.pass(rule,f,prev,.1);};
