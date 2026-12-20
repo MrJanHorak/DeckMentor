@@ -253,19 +253,27 @@ The bars follow the analysed grid. They count groups of 32 beats from your marke
 
 ![Native Guide showing live controls and the two phrase counters](docs/native-live.png)
 
+### Check the DDJ-SB on desktop
+
+Open **USB** in the Guide. Pause both decks and stop recording, then enable **Isolate DDJ-SB input**. Follow the 13 prompts to check the crossfader, tempo, filter, LOW and channel faders, Play and headphone cue on both decks. The check resets if the controller disconnects. Restore the controls to their screen positions before leaving the tab. Test audio routing and LEDs separately.
+
+![Native DDJ-SB USB input check](docs/native-usb.png)
+
 ### Review a desktop practice blend
 
 Load the included pair with the standard A/B fader assignments. Play both with channel faders up, crossfader near centre and both channels unmuted for at least two seconds. Finish the overlap by fading fully to one side or pausing a deck. Choose **Review** to see the latest score and launch its suggested drill.
 
 ![Native timing review with a Sync-assisted blend and a suggested manual beatmatching drill](docs/native-score.png)
 
-Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts and personal music. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, select the score event after stopping and use **Cue replay on A** to revisit the start of the blend.
+Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts and personal music. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
 
 ### Use the native Party and Progress tabs
 
 In **Set planner**, add Glass Arcade and Velvet Line. Switch to **Party** and load the first track on A. Press **Next** and load the second on B. The two tabs share the same selection and playlist. Next moves the selection without starting playback. The coach disables loading on playing decks. Use **Mix** or your controller to start each track.
 
 ![Native Party panel with two active playback clocks, a shared set and live tempo comparison](docs/native-party.png)
+
+With one deck playing, choose Hold, Build or Ease off and press **Suggest track**. The coach selects an available song using live tempo, original key and energy. Local songs need to have been loaded once during the session for their analysed tempo and key to be available.
 
 The countdown accounts for tempo changes. Yellow text and an exclamation mark warn at 20 seconds remaining. An active loop replaces the time with **Loop**. The coach compares the selected track with deck A, or uses B when only B is playing. With both decks playing, selecting A compares it against B. Once the target is loaded the coach uses the live tempo gap.
 
