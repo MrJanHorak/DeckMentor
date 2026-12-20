@@ -106,6 +106,12 @@ with sync_playwright() as p:
     assert 'Beatmatch by ear' in page.locator('#focus button').first.inner_text()
     page.locator('#focus').screenshot(path='/tmp/focus.png')
     page.click('#focus summary')
+    assert page.locator('#mixMap .markers button').count()==1
+    page.click('#mixMap .markers button')
+    page.wait_for_function("!document.querySelector('audio').paused")
+    page.locator('#mixMap canvas').click(position={'x':40,'y':20})
+    page.wait_for_function("document.querySelector('#msg').innerText.includes('selected time')")
+    page.evaluate("document.querySelector('audio').pause()")
     page.click('#practiceSummary')
     assert page.locator('#practiceList h3').count()==5
     assert 'Foundations' in page.locator('#practiceList h3').first.inner_text()

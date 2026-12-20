@@ -48,17 +48,18 @@ function blendTip(result){
  return ['Listen again','Listen for a clear downbeat as the second track comes in.'];
 }
 
-function replayMoment(at){
+function replayMoment(at,lead=4){
  const player=document.querySelector('#review audio');
  if(player.hidden)return;
  if(decks.some(d=>d.source)||demo.length){
   say('Pause both decks and stop the example before replaying.');
   return;
  }
- player.currentTime=Math.max(0,at-4);
- player.play().then(()=>say('Replaying from the lead-in. Listen for the handover.')).catch(error=>{
+ player.currentTime=Math.max(0,at-lead);
+ player.play().then(()=>say(lead?'Replaying from the lead-in. Listen for the handover.':'Replaying from the selected time.')).catch(error=>{
   if(error.name!=='AbortError')say('Use the audio player to start playback.');
  });
+ return true;
 }
 
 // Measure time on the grid, without assigning a quality grade to creative cuts.
@@ -174,6 +175,7 @@ function showBlend(result){
   card.append(practice);
  }
  document.querySelector('#blends').append(card);
+ mixMap.add(result,card);
 }
 
 const recordedBlends=blendTracker(showBlend);

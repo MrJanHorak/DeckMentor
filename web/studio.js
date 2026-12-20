@@ -6,6 +6,7 @@ master.gain.value=.58;
 master.connect(ctx.destination); master.connect(stream);
 const names=['A','B'], cross=$('#cross'), menu=$('#course'), mode=$('#mode');
 let tab=0, step=0, held=0, last=0, since=0, wasB=false, missed=false, recorder, starting=0;
+const mixMap=setupTimeline($('audio'));
 function log(text){
  const el=document.createElement(recorder?.state==='recording'?'button':'div'), t=Math.floor(ctx.currentTime-starting);
  el.textContent=(recorder?.state==='recording'?Math.floor(t/60)+'m '+t%60+'s   ':'')+text;
@@ -281,6 +282,7 @@ function switchTo(n){
  all('nav button').forEach((el,i)=>el.classList.toggle('on',n===i));
  $('aside').hidden=n===2;$('main').classList.toggle('wide',n===2);
  partyView.toggle(n===4);
+ mixMap.show(n===3);
  $('#pair').hidden=mode.hidden=n===4;
  document.body.classList.toggle('ear',n!==4 && mode.selectedIndex===2);
  $('#guide').hidden=n>=3;$('#review').hidden=n!==3;
@@ -310,7 +312,11 @@ mode.onchange=()=>{
 $('#tip').onclick=()=>{$('#hint').hidden=!$('#hint').hidden;$('#tip').textContent=$('#hint').hidden?'Show hint':'Hide hint'};
 $('#retry').onclick=restart;$('#next').onclick=advance;
 function judge(now){
- if(recorder?.state==='recording')recordedBlends.sample(ctx.currentTime-starting,a,b);
+ if(recorder?.state==='recording'){
+  const elapsed=ctx.currentTime-starting;
+  recordedBlends.sample(elapsed,a,b);
+  mixMap.sample(elapsed,outputLevel());
+ }
  updateTiming(now,tab<2 && mode.selectedIndex<2,a,b);
  const dt=Math.min(.12,(now-last)/1000);last=now;
  const both=a.source&&b.source,mid=Math.abs(cross.value)<12;
@@ -368,10 +374,12 @@ $('#rec').onclick=()=>{
  if(recorder?.state==='recording'){
   $('#rec').disabled=true;
   recordedBlends.finish();
+  mixMap.finish(ctx.currentTime-starting);
   recorder.stop();
   return;
  }
  if(!$('#download').hidden&&!confirm('Replace the recording in this tab? Save it first if needed.'))return;
+ mixMap.reset();
  const chunks=[];
  recorder=new MediaRecorder(stream.stream);
  recorder.ondataavailable=e=>chunks.push(e.data);

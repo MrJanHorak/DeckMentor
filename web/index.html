@@ -89,6 +89,15 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 .sectionStrip button:focus-visible{outline:2px solid white;outline-offset:-2px}
 .sectionInfo{font-size:11px}
 .ear .phrases{visibility:hidden}
+#mixMap{margin-top:12px;--cursor:0%}
+#mixMap output{color:var(--a);font-variant-numeric:tabular-nums}
+.envelope{position:relative;overflow:hidden}
+.envelope:after{content:'';position:absolute;top:12px;bottom:12px;left:var(--cursor);width:2px;background:white;pointer-events:none}
+#mixMap canvas{height:56px;margin-bottom:4px}
+#mixMap input{margin:0 0 7px}
+.markers{display:flex;gap:6px;flex-wrap:wrap;max-height:110px;overflow:auto;margin-top:9px}
+.markers button{font-size:12px;padding:6px 9px}
+.markers .activeBlend{color:var(--a);border-color:var(--a)}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#49e2c4" stroke-width="4" stroke-linecap="round"><path d="M3 13v6m7-12v18m7-22v26m7-19v12m7-9v6"/></svg>Deck<i>Mentor</i></strong>
 <nav><button class="on">Learn</button><button>Practice</button><button>Mix</button><button>Review</button><button>Party</button></nav>
@@ -97,7 +106,14 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div class="row"><button id="pair">Reset pair</button><select id="mode" aria-label="Assistance"><option>Full guide</option><option>Hints only</option><option>Ear training</option><option>Off</option></select></div></div>
 <main><section><div class="box"><div class="rig"><div class="deck"></div><div class="mix"><span class="tag">Mixer</span><div id="knobs"></div><div class="row"><button id="pfl0" style="--c:var(--a)">PFL A</button><button id="pfl1" style="--c:var(--b)">PFL B</button></div><label><input type="checkbox" id="split"> Split cue</label><hr><label class="tag" for="cross">Crossfader</label><div class="row">A<input type="range" id="cross" min="-100" max="100" value="0">B</div><output id="bars">Ready</output></div><div class="deck"></div></div></div>
 <div id="timing" hidden><b></b><span></span></div>
-<div id="msg" role="status">Press Play on A to start. Space toggles A, Enter toggles B. Use wired headphones.</div></section>
+<div id="msg" role="status">Press Play on A to start. Space toggles A, Enter toggles B. Use wired headphones.</div>
+<section id="mixMap" hidden class="box inset">
+<div class="spread"><h3>Recording timeline</h3><output></output></div>
+<div class="envelope"><canvas width="1200" height="92" title="Click to replay here"></canvas></div>
+<input type="range" min="0" step=".1" value="0" aria-label="Replay recording from time">
+<small>Master peaks · Mint bands show overlaps. Select a blend for a four-second lead-in.</small>
+<div class="markers"></div>
+</section></section>
 <aside><div id="guide"><div class="spread"><span class="tag dot">● &nbsp; Coach</span><small id="step"></small></div>
 <div id="stageName" class="tag"></div><select id="course" aria-label="Select exercise"></select><progress id="progress"></progress><h2 id="action"></h2><p id="copy"></p><div class="row"><button id="next" class="primary">Checked</button><button id="tip">Show hint</button><button id="retry">Retry</button></div><div id="hint" hidden></div><button style="margin-top:12px" id="drillPair" hidden>Load drill pair</button><button style="margin-top:12px" id="example">Hear a blend</button><div id="feedback" role="status"></div></div>
 <div id="review" hidden><h2>Transition review</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="blends"></div><details id="focus" hidden><summary></summary><small></small><div></div><p></p><button></button> <button class="clearScores">Clear trend</button></details>
@@ -143,6 +159,7 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @phrases@
 @grid@
 @timing@
+@timeline@
 @review@
 @openformat@
 @challenge@
