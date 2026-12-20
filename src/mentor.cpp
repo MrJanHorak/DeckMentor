@@ -717,6 +717,29 @@ struct Mentor::Studio {
         for(int d=0;d<2;d++) button(actions,d?"Load B":"Load A",[this,d]{
             if(set->currentItem()) load(set->currentItem()->data(Qt::UserRole).toString(),d);
         });
+        auto* replace=button(layout,"Relink selected file",[this]{
+            auto* item=set->currentItem();
+            if(!item){status->setText("Select a track in the set first.");return;}
+            const auto file=QFileDialog::getOpenFileName(ui,"Relink music",{},
+                    "Music (*.mp3 *.flac *.wav *.ogg *.aif *.aiff *.m4a)");
+            if(file.isEmpty())return;
+            if(!QFileInfo(file).isFile()){
+                status->setText("Choose an available music file.");
+                return;
+            }
+            const auto old=item->data(Qt::UserRole);
+            const int energy=item->data(Qt::UserRole+1).toInt();
+            item->setData(Qt::UserRole,file);
+            rate(item,energy);
+            if(!saveSet()){
+                item->setData(Qt::UserRole,old);
+                rate(item,energy);
+                status->setText("Could not save the set. The original entry is unchanged.");
+                return;
+            }
+            status->setText("Set entry updated. Load the file and check its analysed grid and beat-one marker.");
+        });
+        replace->setObjectName("relinkTrack");
         button(actions,"Remove",[this]{delete set->takeItem(set->currentRow());saveSet();});
         plannerNote=label(layout);
         QObject::connect(set,&QListWidget::itemDoubleClicked,ui,[this](QListWidgetItem* item){
@@ -738,14 +761,15 @@ struct Mentor::Studio {
         rate(item,e);
         if (save) saveSet();
     }
-    void saveSet() {
-        if(!db.transaction()) return;
+    bool saveSet() {
+        if(!db.transaction()) return false;
         bool ok=query("DELETE FROM playlist").isActive();
         for(int i=0;i<set->count() && ok;++i) {
             auto item=set->item(i);
             ok=query("INSERT INTO playlist VALUES(?,?)",{item->data(Qt::UserRole),item->data(Qt::UserRole+1)}).isActive();
         }
-        if (!ok || !db.commit()) db.rollback();
+        if (!ok || !db.commit()) {db.rollback();return false;}
+        return true;
     }
 
     Studio(Mentor* window,std::shared_ptr<mixxx::CoreServices> services):ui(window),core(services) {
