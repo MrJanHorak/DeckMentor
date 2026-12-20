@@ -260,7 +260,7 @@ function switchTo(n){
   !$('#download').hidden?(count?count+' blend'+(count===1?'':'s')+' detected. Pause both decks to replay.':
   'No sustained blend detected. Try playing both tracks with the crossfader near centre.') :
   'Record a mix to revisit your transitions.';
- if(n===3)practiceLog.render();
+ if(n===3){practiceLog.render();timingHistory.render()}
  if(n<2){
   if(mode.selectedIndex===3)mode.selectedIndex=0;
   menu.replaceChildren();

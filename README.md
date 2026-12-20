@@ -62,6 +62,14 @@ On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and th
 
 Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Only included tracks have verified beat timing. Use the session timeline to revisit other moments, including quick cuts.
 
+### Read your timing score
+
+For a steady blend of at least two seconds, **in time** shows the share of the overlap with tempos within 0.25 BPM and beats less than 0.09 beat apart. At 120 BPM that is about 45 ms. The other two percentages show time spent drifting in tempo or offset in phase. Percentages round independently. Half-time transitions, wide tempo changes and unmarked local tracks are unscored. The measurement uses deck clocks and faders. Listen back to judge phrasing, bass and sound quality.
+
+Open **Review → Timing trend** for the last eight scored blends and a suggested drill. Each blend counts equally. The trend includes Sync-assisted blends and shows how many used Sync. Only percentages and Sync status are stored for the trend in this browser. **Clear trend** removes these numbers and keeps your practice history.
+
+![Timing trend with a recommendation based on a Sync-assisted blend](docs/timing-trend.png)
+
 ## Practise beatmatching
 
 Choose **Practice → Beatmatch by ear** with **Full guide** or **Hints only**. Reset the pair and play both decks with Sync off. Read the timing tip under the decks.
