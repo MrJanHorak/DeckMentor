@@ -1,6 +1,7 @@
 #include "mentor.h"
 #include "coach.h"
 #include "session.h"
+#include "relink.h"
 #include "sbcheck.h"
 #include "phrases.h"
 #include "track/beats.h"
@@ -723,18 +724,14 @@ struct Mentor::Studio {
             const auto file=QFileDialog::getOpenFileName(ui,"Relink music",{},
                     "Music (*.mp3 *.flac *.wav *.ogg *.aif *.aiff *.m4a)");
             if(file.isEmpty())return;
-            if(!QFileInfo(file).isFile()){
-                status->setText("Choose an available music file.");
-                return;
-            }
-            const auto old=item->data(Qt::UserRole);
+            const auto old=item->data(Qt::UserRole).toString();
             const int energy=item->data(Qt::UserRole+1).toInt();
-            item->setData(Qt::UserRole,file);
-            rate(item,energy);
-            if(!saveSet()){
-                item->setData(Qt::UserRole,old);
+            const auto setPath=[this,item,energy](const QString& path){
+                item->setData(Qt::UserRole,path);
                 rate(item,energy);
-                status->setText("Could not save the set. The original entry is unchanged.");
+            };
+            if(!dm::relinkFile(old,file,setPath,[this]{return saveSet();})){
+                status->setText("Could not relink the file. The original entry is unchanged.");
                 return;
             }
             status->setText("Set entry updated. Load the file and check its analysed grid and beat-one marker.");

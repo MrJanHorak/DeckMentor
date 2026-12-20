@@ -4,9 +4,24 @@
 #include "../src/phrases.h"
 #include "../src/sbcheck.h"
 #include "../src/session.h"
+#include "../src/relink.h"
+#include <QTemporaryFile>
 #include <cassert>
 #include <iostream>
 int main(){
+    {
+        QTemporaryFile target;
+        assert(target.open());
+        QString path="original.wav";
+        int saved=0, energy=4;
+        const auto set=[&](const QString& p){path=p;};
+        assert(!dm::relinkFile(path,"",set,[&]{++saved;return true;}));
+        assert(path=="original.wav" && saved==0);
+        assert(!dm::relinkFile(path,target.fileName(),set,[&]{++saved;return false;}));
+        assert(path=="original.wav" && saved==1 && energy==4);
+        assert(dm::relinkFile(path,target.fileName(),set,[&]{++saved;return true;}));
+        assert(path==target.fileName() && saved==2 && energy==4);
+    }
     QVector<bool> progress(15,false);
     assert(dm::sessionPlan(progress,3,0).exercise==0);
     for(int i=0;i<4;++i)progress[i]=true;
