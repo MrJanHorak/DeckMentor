@@ -419,6 +419,20 @@ with sync_playwright() as p:
     assert levels[0][0]>.99 and .29<levels[0][1]<.31,levels
     assert levels[1][0]<.01 and levels[2][0]<.01,levels
     assert levels[3][0]>.7 and levels[4][0]>.7,levels
+    page.evaluate('reset()')
+    page.wait_for_function('a.id===0 && b.id===1 && !a.lock && !b.lock && a.bpm===120 && b.bpm===118')
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#rec')
+    page.evaluate('a.play();b.play()')
+    page.wait_for_timeout(3100)
+    page.click('#rec')
+    page.wait_for_selector('#review .replayIssue')
+    assert 'tempo drift' in page.inner_text('.replayIssue')
+    page.evaluate('a.pause();b.pause()')
+    page.click('.replayIssue')
+    page.wait_for_function("!document.querySelector('audio').paused")
+    page.locator('#blends').screenshot(path='/tmp/issues.png')
+    page.evaluate("document.querySelector('audio').pause()")
     assert not errors,errors
     browser.close()
     print('Browser tests passed')

@@ -21,6 +21,7 @@ function blendTracker(report){
   active.duration+=dt;
   active.assisted ||= !!(a.lock || b.lock);
   active.manualGrid ||= !!(a.track.file || b.track.file);
+  let issue=null;
   if((a.track.file && a.track.anchor==null) || (b.track.file && b.track.anchor==null) || !a.bpm || !b.bpm){
    active.unverified+=dt;
   }else if(Math.abs(Math.abs(Math.log2(a.bpm/b.bpm))-1)<=Math.log2(1.025)){
@@ -29,10 +30,17 @@ function blendTracker(report){
    active.wide+=dt;
   }else if(Math.abs(a.bpm-b.bpm)>.25){
    active.drift+=dt;
+   issue='tempo drift';
   }else{
    const beats=b.beats-a.beats;
    if(Math.abs(beats-Math.round(beats))<.09)active.aligned+=dt;
-   else active.offset+=dt;
+   else {active.offset+=dt;issue='beat offset'}
+  }
+  if(!issue)active.run=null;
+  else{
+   if(active.run?.issue!==issue)active.run={issue,start:at-dt,duration:0};
+   active.run.duration+=dt;
+   if(active.run.duration>(active.longest?.duration||0))active.longest={...active.run};
   }
  }
  return {sample,finish};
@@ -74,6 +82,17 @@ function timingScore(result){
 }
 
 function recommendation(scores){
+ // Prioritise a recurring recent issue over an older average.
+ const recent=scores.slice(-4);
+ for(const field of ['drift','offset']){
+  const other=field==='drift'?'offset':'drift';
+  const count=recent.filter(s=>s[field]>=25 && s[field]>s[other]).length;
+  if(count<3)continue;
+  const pattern=count+' of your last '+recent.length+' blends';
+  return field==='drift'?
+   ['Beatmatch by ear',pattern+' had sustained tempo differences. Match speeds first. Aim for less than 25% drift on your next two blends.']:
+   ['Recover a mix',pattern+' had beats apart at similar speeds. Try a short jog nudge. Aim for less than 25% offset on your next two blends.'];
+ }
  const mean=field=>Math.round(scores.reduce((sum,x)=>sum+x[field],0)/scores.length);
  if(mean('aligned')<80){
   return mean('drift')>=mean('offset')?
@@ -161,12 +180,23 @@ function showBlend(result){
   const breakdown=document.createElement('small');
   breakdown.textContent=score.drift+'% tempo drift · '+score.offset+'% beat offset';
   card.append(value,breakdown);
+  const problem=result.longest;
+  if(problem?.duration>=1){
+   const moment=document.createElement('button');
+   const seconds=Math.floor(problem.start);
+   moment.className='replayIssue';
+   moment.textContent='▶ '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+
+    ' · '+problem.duration.toFixed(1)+' s '+problem.issue;
+   moment.title='Replay the longest timing issue with a two-second lead-in';
+   moment.onclick=()=>replayMoment(problem.start,2);
+   card.append(moment);
+  }
  }
  card.append(detail,row);
  const drill=title==='Shared pulse'?'Half-time bass swap':
   title==='Tempo change'?'Pop to electronic cut':
   title==='Beats together'?'Bass swap':
-  (title==='Check timing'||title==='Check tempo')?'Beatmatch by ear':null;
+  title==='Check timing'?'Recover a mix':title==='Check tempo'?'Beatmatch by ear':null;
  if(drill){
   const practice=document.createElement('button');
   practice.textContent='Practise · '+drill;
