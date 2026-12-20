@@ -79,6 +79,18 @@ int main(){
     assert(dm::transitionCost(120,119,1,6,3,3)<dm::transitionCost(120,120,1,2,3,3));
     assert(dm::transitionCost(120,119,1,6,4,3)>dm::transitionCost(120,118,1,6,4,4));
     assert(dm::transitionCost(120,60,0,0,3,3)<dm::transitionCost(120,90,0,0,3,3));
+    {
+        dm::PhraseMap map;
+        for(int i=0;i<40;++i)map.beats.push_back(i*.5);
+        assert(!map.checkPoint());
+        map.marked=true;
+        assert(map.checkPoint().value()==16.);
+        map.origin=8;
+        assert(!map.checkPoint());
+        map.origin=7;
+        assert(map.checkPoint().value()==19.5);
+        assert(!map.checkPoint(0));
+    }
     dm::Frame blend;
     blend.a.practice=0;
     blend.b.practice=1;

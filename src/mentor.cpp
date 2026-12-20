@@ -103,7 +103,7 @@ struct Mentor::Studio {
         dm::PhraseMap map;
     } grids[2];
     QProgressBar* sections[2];
-    QPushButton *anchor[2], *jump[2];
+    QPushButton *anchor[2], *jump[2], *gridCheck[2];
     void mapTrack(int d,dm::Deck& result,const mixxx::BeatsPointer& beats) {
         auto& grid=grids[d];
         if(grid.path!=result.path || grid.source!=beats || grid.duration!=result.duration){
@@ -153,6 +153,14 @@ struct Mentor::Studio {
             put(group(d),"playposition",grid.map.beats[grid.map.origin]/current.duration);
         }
     }
+    void checkGrid(int d) {
+        const auto current=deck(d);
+        if(current.play || current.practice>=0 || !current.marked || current.duration<=0)return;
+        const auto target=grids[d].map.checkPoint();
+        if(!target || *target>=current.duration)return;
+        put(group(d),"playposition",*target/current.duration);
+        status->setText("Eight bars from beat one. Listen for the kick on the grid. If it drifts, correct the beat grid in Mix.");
+    }
     void reflectControls(const dm::Frame& frame) {
         for(int d=0;d<2;++d){
             const auto& state=d?frame.b:frame.a;
@@ -162,6 +170,8 @@ struct Mentor::Studio {
             sections[d]->setFormat(!state.grid?"No beat grid":!state.marked?"Estimated · mark beat 1":dm::phraseText(state.beats));
             anchor[d]->setEnabled(state.grid && !state.play && state.practice<0);
             jump[d]->setEnabled(state.marked && !state.play);
+            gridCheck[d]->setEnabled(state.practice<0 && state.marked && !state.play &&
+                    grids[d].map.checkPoint().has_value());
             auto light=[this](const QString& key,bool active){
                 auto* control=diagram.value(key);
                 if(control->property("engaged").toBool()==active)return;
@@ -475,8 +485,10 @@ struct Mentor::Studio {
             auto* beat=row(column);
             anchor[d]=button(beat,"Mark 1",[this,d]{cueGrid(d,true);});
             jump[d]=button(beat,"Go to 1",[this,d]{cueGrid(d,false);});
+            gridCheck[d]=button(beat,"Check +8",[this,d]{checkGrid(d);});
             anchor[d]->setToolTip("Pause at a phrase start. Save the nearest analyzed beat as beat one.");
             jump[d]->setToolTip("Cue the marked beat while paused.");
+            gridCheck[d]->setToolTip("Jump eight bars ahead to check whether kicks still align. Pause first.");
             auto* knobs=row(column);
             diagram["low"+side]=button(knobs,"LOW −",[this,g]{put(eqGroup(g),"parameter1",0);});
             diagram["bass"+side]=button(knobs,"12:00",[this,g]{put(eqGroup(g),"parameter1",1);});

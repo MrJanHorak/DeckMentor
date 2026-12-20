@@ -1,5 +1,5 @@
 // Link this test object only into a dedicated smoke-test executable.
-// Run with a temporary HOME, QT_QPA_PLATFORM=offscreen and --safe-mode.
+// Set DM_SMOKE_DIR to a fresh writable folder, use QT_QPA_PLATFORM=offscreen and --safe-mode.
 #include <QtWidgets>
 #include "../src/sbcheck.h"
 
@@ -15,7 +15,7 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
         auto* list=planner->findChild<QListWidget*>();
         for(int d=0;d<2;++d) {
             auto* item=list->item(d);
-            const QString file=QDir::home().filePath(QString("Local%1.wav").arg(d));
+            const QString file=QDir(qEnvironmentVariable("DM_SMOKE_DIR",QDir::tempPath())).filePath(QString("Local%1.wav").arg(d));
             if(!QFile::copy(list->item(0)->data(Qt::UserRole).toString(),file))qFatal("Could not copy test audio");
             item->setData(Qt::UserRole,file);
             list->setCurrentRow(d);
@@ -69,6 +69,16 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
             }else if(ready==2){
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(!l->text().startsWith("STEP  2 / 7"))continue;
+                    bool checked=false;
+                    for(auto* b:buttons){
+                        if(b->text()=="Check +8" && b->isEnabled()){
+                            b->click();
+                            for(auto* note:w->findChildren<QLabel*>())
+                                checked |= note->text().startsWith("Eight bars from beat one");
+                            break;
+                        }
+                    }
+                    if(!checked)qFatal("Eight-bar grid check failed");
                     for(auto* b:buttons)if(b->text()=="Go to 1")b->click();
                     for(auto* b:buttons)
                         if(b->text()=="Sync" && b->property("engaged").toBool())b->click();

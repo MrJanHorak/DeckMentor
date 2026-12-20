@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <optional>
 #include <QString>
 
 namespace dm {
@@ -17,6 +18,11 @@ struct PhraseMap {
         if(next==beats.end())return int(beats.size())-1;
         if(next!=beats.begin() && seconds-*(next-1)<=*next-seconds)--next;
         return int(next-beats.begin());
+    }
+    std::optional<double> checkPoint(int beatsAhead=32) const {
+        if(!marked || beatsAhead<=0 || origin<0 ||
+                origin+beatsAhead>=int(beats.size()))return {};
+        return beats[origin+beatsAhead];
     }
     double count(double seconds) const {
         if(beats.size()<2)return 0;
