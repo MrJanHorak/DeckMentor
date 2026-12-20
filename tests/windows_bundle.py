@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 root = Path(__file__).resolve().parents[1] / 'dist/DeckMentor'
+root = Path(os.environ.get("DM_INSTALL_TEST", root))
 for name in ('mixxx.exe', 'Qt6Core.dll', 'Qt6Widgets.dll', 'Qt6Sql.dll',
              'controllers/Pioneer-DDJ-SB.midi.xml', 'platforms/qwindows.dll',
              'sqldrivers/qsqlite.dll'):
