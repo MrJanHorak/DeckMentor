@@ -203,9 +203,16 @@ struct Mentor::Studio {
     QJsonArray steps() const {return courses.at(index())["steps"].toArray();}
     QJsonArray current() const {return steps().at(step).toArray();}
     QString rule() const {return current().at(0).toString();}
+    void openExercise(int id) {
+        if(id<0 || id>=courses.size())return;
+        choose(courses.at(id)["drill"].toBool());
+        course->setCurrentIndex(course->findData(id));
+        pages->setCurrentIndex(0);
+    }
     void paintStep() {
         const bool done=step>=steps().size();
-        position->setText(done?"SESSION COMPLETE":QString("STEP  %1 / %2").arg(step+1).arg(steps().size()));
+        position->setText(done?"SESSION COMPLETE":QString("STEP  %1 / %2    ·    %3")
+                .arg(step+1).arg(steps().size()).arg(courses.at(index())["stage"].toString()));
         instruction->setText(done?"Nice work. Repeat without hints or pick the next lesson.":current().at(1).toString());
         hint->setText(current().at(2).toString());
         hint->hide();
@@ -213,7 +220,7 @@ struct Mentor::Studio {
         const bool mixing=rule()=="left" || rule()=="middle" || rule()=="right";
         fade->setStyleSheet(mixing && help->currentIndex()==0?"border:1px solid #68ebce;":"");
         confirm->setVisible(done || rule()=="check");
-        confirm->setText(done?"Next lesson":"Checked");
+        confirm->setText(done?(index()+1<courses.size()?"Next lesson":"View progress"):"Checked");
         for (auto it=diagram.begin();it!=diagram.end();++it) {
             const bool active = it.key().split(' ').contains(rule()) && help->currentIndex()==0;
             it.value()->setStyleSheet(active?"background:#6af5cc;color:#101722;":"");
@@ -227,8 +234,8 @@ struct Mentor::Studio {
     }
     void advance() {
         if (step>=steps().size()) {
-            course->setCurrentIndex((course->currentIndex()+1)%course->count());
-            reset();
+            if(index()+1<courses.size())openExercise(index()+1);
+            else pages->setCurrentIndex(4);
             return;
         }
         ++step;
@@ -438,11 +445,7 @@ struct Mentor::Studio {
         exercises->setAlternatingRowColors(true);
         layout->addWidget(exercises);
         auto* open=button(layout,"Practise selected",[this,exercises]{
-            const int id=exercises->currentRow();
-            if (id<0 || id>=courses.size())return;
-            choose(courses.at(id)["drill"].toBool());
-            course->setCurrentIndex(course->findData(id));
-            pages->setCurrentIndex(0);
+            openExercise(exercises->currentRow());
         });
         open->setObjectName("resumeExercise");
         QObject::connect(exercises,&QListWidget::itemActivated,open,[open]{open->click();});
@@ -463,7 +466,7 @@ struct Mentor::Studio {
                 const auto c=courses.at(id);
                 const QString detail=count?QString("%1 completed   ·   Last %2").arg(count).arg(q.value(1).toString()):
                         next==id?"Try next":"Not started";
-                exercises->addItem(QString("%1   /   %2\n%3").arg(c["drill"].toBool()?"Practice":"Learn",
+                exercises->addItem(QString("%1   /   %2\n%3").arg(c["stage"].toString(),
                         c["name"].toString(),detail));
             }
             summary->setText(QString("%1 of %2 exercises completed").arg(finished).arg(courses.size()));
@@ -611,9 +614,7 @@ struct Mentor::Studio {
         lastTiming=label(history);
         lastTiming->setObjectName("accent");
         suggested=button(history,"Practise",[this]{
-            choose(true);
-            course->setCurrentIndex(course->findData(suggestedId));
-            pages->setCurrentIndex(0);
+            openExercise(suggestedId);
         });
         label(history,"Latest events • Choose a recording marker to revisit it.");
         timeline->setAlternatingRowColors(true);
