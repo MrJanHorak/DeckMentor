@@ -296,6 +296,8 @@ struct Mentor::Studio {
         const qint64 at=recording.isEmpty()?-1:qMax(qint64(0),r.start-started);
         query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",{note,at,recording});
         query("INSERT OR REPLACE INTO timing(rowid,note,drill) VALUES(1,?,?)",{note,r.drill()});
+        query("INSERT INTO attempts VALUES(datetime('now','localtime'),?,?,?,?,?,?,?)",
+              {r.score(),r.percent(r.drift),r.percent(r.offset),r.sync?1:0,r.personal?1:0,recording,at});
         query("INSERT INTO recent VALUES(?)",{r.pattern()});
         query("DELETE FROM recent WHERE rowid NOT IN (SELECT rowid FROM recent ORDER BY rowid DESC LIMIT 4)");
         if(at>=0 && r.longest>=1000){
@@ -335,6 +337,42 @@ struct Mentor::Studio {
             item->setData(Qt::UserRole+1,t);
         }
     }
+    void compareAttempts() {
+        QDialog dialog(ui);
+        dialog.setWindowTitle("Compare recent transitions");
+        dialog.resize(520,420);
+        auto* layout=new QVBoxLayout(&dialog);
+        label(layout,"Recent scored blends · Newest first. Each score is the share of the overlap with the beats aligned. Listen back for phrasing and sound.");
+        auto* list=new QListWidget;
+        list->setObjectName("attemptList");
+        layout->addWidget(list);
+        auto q=query("SELECT stamp,score,drift,offset,sync,personal,recording,ms FROM attempts ORDER BY rowid DESC LIMIT 12");
+        while(q.next()){
+            const auto text=QString("%1   ·   %2% in time\n%3% drift  ·  %4% offset  ·  %5%6")
+                    .arg(q.value(0).toString()).arg(q.value(1).toInt()).arg(q.value(2).toInt())
+                    .arg(q.value(3).toInt()).arg(q.value(4).toBool()?"Sync":"Manual")
+                    .arg(q.value(5).toBool()?"  ·  Personal grid":"  ·  Practice");
+            auto* item=new QListWidgetItem(text,list);
+            item->setData(Qt::UserRole,q.value(6));
+            item->setData(Qt::UserRole+1,q.value(7).toLongLong()/1000);
+        }
+        if(!list->count())label(layout,"No new scored blends yet. Earlier summary scores remain in Timeline.");
+        else list->setCurrentRow(0);
+        button(layout,"Cue selected recording on A",[this,list,&dialog]{
+            auto* item=list->currentItem();
+            if(!item)return;
+            const auto path=item->data(Qt::UserRole).toString();
+            if(path.isEmpty() || !QFileInfo(path).isFile() || prev.recording || value(group(0),"play")>0){
+                status->setText("A recording is unavailable. Stop recording and pause A before replay.");
+                return;
+            }
+            const int seconds=item->data(Qt::UserRole+1).toInt();
+            dialog.accept();
+            cueReplay(path,seconds);
+        });
+        button(layout,"Close",[&dialog]{dialog.accept();});
+        dialog.exec();
+    }
     void load(QString path, int d) {
         if (path.isEmpty()) return;
         if (value(group(d),"play")>0 || !QFileInfo::exists(path) || path==recording) {
@@ -346,14 +384,15 @@ struct Mentor::Studio {
     }
     void replay() {
         auto* item=timeline->currentItem();
-        if (!item) return;
-        auto path=item->data(Qt::UserRole).toString();
-        if (path.isEmpty() || prev.recording || value(group(0),"play")>0) {
-            status->setText("Choose a recorded marker, stop recording and pause A first.");
+        if(item)cueReplay(item->data(Qt::UserRole).toString(),item->data(Qt::UserRole+1).toInt());
+    }
+    void cueReplay(const QString& path,int eventSeconds) {
+        if (path.isEmpty() || !QFileInfo(path).isFile() || prev.recording || value(group(0),"play")>0) {
+            status->setText("Choose an available recorded marker, stop recording and pause A first.");
             return;
         }
         load(path,0);
-        const int seconds=qMax(0,item->data(Qt::UserRole+1).toInt()-5);
+        const int seconds=qMax(0,eventSeconds-5);
         auto* waiter=new QTimer(ui);
         QObject::connect(waiter,&QTimer::timeout,ui,[this,path,seconds,waiter,tries=0]() mutable {
             auto p=core->getPlayerManager()->getPlayer(group(0));
@@ -920,6 +959,7 @@ struct Mentor::Studio {
         query("CREATE TABLE IF NOT EXISTS downbeats(path TEXT PRIMARY KEY, seconds REAL)");
         query("CREATE TABLE IF NOT EXISTS recent(drill INTEGER)");
         query("CREATE TABLE IF NOT EXISTS timing(note TEXT, drill INTEGER)");
+        query("CREATE TABLE IF NOT EXISTS attempts(stamp TEXT, score INTEGER, drift INTEGER, offset INTEGER, sync INTEGER, personal INTEGER, recording TEXT, ms INTEGER)");
         query("CREATE TABLE IF NOT EXISTS goal(id INTEGER PRIMARY KEY, days INTEGER)");
         query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
         query("CREATE TABLE IF NOT EXISTS events(stamp TEXT, note TEXT, ms INTEGER, recording TEXT)");
@@ -978,6 +1018,7 @@ struct Mentor::Studio {
         suggested=button(history,"Practise",[this]{
             openExercise(suggestedId);
         });
+        button(history,"Compare recent transitions",[this]{compareAttempts();});
         label(history,"Latest events • Choose a recording marker to revisit it.");
         timeline->setAlternatingRowColors(true);
         timeline->setWordWrap(true);
