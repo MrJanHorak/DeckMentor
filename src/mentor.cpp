@@ -230,6 +230,14 @@ struct Mentor::Studio {
         const qint64 at=recording.isEmpty()?-1:qMax(qint64(0),r.start-started);
         query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",{note,at,recording});
         query("INSERT OR REPLACE INTO timing(rowid,note,drill) VALUES(1,?,?)",{note,r.drill()});
+        query("INSERT INTO recent VALUES(?)",{r.pattern()});
+        query("DELETE FROM recent WHERE rowid NOT IN (SELECT rowid FROM recent ORDER BY rowid DESC LIMIT 4)");
+        if(at>=0 && r.longest>=1000){
+            const auto issue=QString("Replay %1 · %2 s").arg(r.issue==4?"tempo drift":"beat offset")
+                    .arg(r.longest/1000.,0,'f',1);
+            query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",
+                    {issue,qMax(qint64(0),r.issueAt-started),recording});
+        }
         if(pages->currentIndex()==2)review();
     }
     void review() {
@@ -238,6 +246,14 @@ struct Mentor::Studio {
         if(latest.next()){
             lastTiming->setText("Latest practice blend\n"+latest.value(0).toString());
             suggestedId=latest.value(1).toInt();
+            auto pattern=query("SELECT drill,count(*),(SELECT count(*) FROM recent) FROM recent "
+                               "WHERE drill IN (4,7) GROUP BY drill HAVING count(*)>=3");
+            if(pattern.next()){
+                suggestedId=pattern.value(0).toInt();
+                lastTiming->setText(lastTiming->text()+QString("\n%1 of last %2 · %3")
+                        .arg(pattern.value(1).toInt()).arg(pattern.value(2).toInt())
+                        .arg(suggestedId==4?"Tempo drift. Match speeds first.":"Beat offset. Try a short jog nudge."));
+            }
         }else lastTiming->setText("Blend two practice tracks for at least two seconds to see a timing score.");
         suggested->setVisible(suggestedId>=0 && suggestedId<courses.size());
         if(suggestedId>=0 && suggestedId<courses.size())
@@ -749,6 +765,7 @@ struct Mentor::Studio {
         db.setDatabaseName(dir.filePath("mentor.sqlite"));
         if (!db.open()) status->setText(db.lastError().text());
         query("CREATE TABLE IF NOT EXISTS downbeats(path TEXT PRIMARY KEY, seconds REAL)");
+        query("CREATE TABLE IF NOT EXISTS recent(drill INTEGER)");
         query("CREATE TABLE IF NOT EXISTS timing(note TEXT, drill INTEGER)");
         query("CREATE TABLE IF NOT EXISTS goal(id INTEGER PRIMARY KEY, days INTEGER)");
         query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
