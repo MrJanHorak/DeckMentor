@@ -128,7 +128,16 @@ static void startupCheck() {
                         case 6:fader->setValue(0);break;
                         case 7:click("LOW",0);break;
                         case 8:click("12:00",1);break;
-                        case 9:QTimer::singleShot(2300,fader,[fader]{fader->setValue(100);});break;
+                        case 9:{
+                            int playing=0;
+                            for(auto* b:buttons)
+                                if(b->text().contains("▶") && b->property("engaged").toBool())++playing;
+                            if(playing!=2)qFatal("Deck lights missing");
+                            auto bars=w->findChildren<QProgressBar*>();
+                            if(bars.size()!=2 || !bars.first()->format().contains("Bar"))qFatal("Phrase display missing");
+                            w->grab().save("native-live.png");
+                            }
+                            QTimer::singleShot(2300,fader,[fader]{fader->setValue(100);});break;
                         }
                         return;
                     }

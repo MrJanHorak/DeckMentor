@@ -1,6 +1,7 @@
 #include "../src/coach.h"
 #include "../src/party.h"
 #include "../src/timing.h"
+#include "../src/phrases.h"
 #include <cassert>
 #include <iostream>
 int main(){
@@ -69,6 +70,12 @@ int main(){
     blend.b.practice=-1;
     run(0,3000);
     assert(!timing.finish());
+    dm::PhraseMap map{{0,.5,1,1.4,1.8},2,true};
+    assert(map.nearest(.82)==2 && map.nearest(2)==4);
+    assert(map.count(.5)==-1 && map.count(1)==0);
+    assert(std::abs(map.count(1.6)-1.5)<.001);
+    assert(dm::phraseText(32).startsWith("P2"));
+    assert(dm::phraseText(31.8).endsWith("Beat 4"));
     dm::Judge judge;
     dm::Frame f, prev;
     auto pass=[&](QString rule){return judge.pass(rule,f,prev,.1);};
