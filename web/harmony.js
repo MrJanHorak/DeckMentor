@@ -64,14 +64,20 @@ function estimateKey(samples,rate){
 
 const pitches='C C# D D# E F F# G G# A A# B'.split(' ');
 const keyNames=pitches.concat(pitches.map(p=>p+'m'));
-function harmonicAdvice(a,b){
+function keyRelation(a,b){
  const x=keyNames.indexOf(a),y=keyNames.indexOf(b);
  if(x<0||y<0)return '';
- if(x===y)return 'Both start in '+a+'. Try layering the melodies.';
+ if(x===y)return 'same';
  const distance=(y-x+24)%12;
- if((x<12)===(y<12)){
-  if(distance===5||distance===7)return 'Neighbouring keys ('+a+' → '+b+'). Try a longer blend.';
- }else if(distance===(x<12?9:3))return 'Relative keys ('+a+' → '+b+'). Listen for shared notes.';
+ if((x<12)===(y<12))return distance===5||distance===7?'neighbour':'different';
+ return distance===(x<12?9:3)?'relative':'different';
+}
+function harmonicAdvice(a,b){
+ const relation=keyRelation(a,b);
+ if(!relation)return '';
+ if(relation==='same')return 'Both start in '+a+'. Try layering the melodies.';
+ if(relation==='neighbour')return 'Neighbouring keys ('+a+' → '+b+'). Try a longer blend.';
+ if(relation==='relative')return 'Relative keys ('+a+' → '+b+'). Listen for shared notes.';
  return 'Different keys ('+a+' → '+b+'). Try overlapping drums before the next melody.';
 }
 if(typeof module!=='undefined')module.exports={estimateKey,keyNames,harmonicAdvice};

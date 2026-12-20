@@ -3,8 +3,37 @@ const partyView=(()=>{
  const panel=document.querySelector('#party');
  const queue=document.querySelector('#partyQueue');
  let selected=null,previousState='',lastUpdate=-Infinity;
+ const goal=document.querySelector('#energyGoal'),pick=document.querySelector('#pickSuggestion');
+ const note=document.querySelector('#suggestionNote');
+ function suggest(items){
+  pick.hidden=true;
+  const playing=decks.filter(d=>d.source);
+  if(playing.length!==1){
+   note.textContent='Play one deck to compare its live tempo with your set.';
+   return;
+  }
+  const deck=playing[0],id=setPlanner.identity(deck.track);
+  const energy=items.find(item=>item.id===id)?.energy??deck.track.energy??3;
+  const target=Math.min(5,Math.max(1,energy+Number(goal.value)));
+  const best=nextInSet({id,energy,bpm:deck.bpm,key:deck.track.key},items,setPlanner.resolve,target);
+  if(!best){
+   note.textContent='Check the playing BPM and add another available song with a BPM to My set.';
+   return;
+  }
+  note.textContent=names[deck.i]+' at '+deck.bpm.toFixed(1)+' BPM · Target '+target+
+    '/5 · Pick '+best.item.energy+'/5. '+best.advice;
+  pick.hidden=false;
+  pick.textContent='Select '+best.item.name;
+  pick.onclick=()=>{
+   selected=best.item;
+   refresh();
+   queue.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  };
+ }
+ goal.onchange=()=>suggest(setPlanner.entries());
  function refresh(){
   const items=setPlanner.entries();
+  suggest(items);
   if(!items.includes(selected))selected=items[0]||null;
   queue.replaceChildren();
   for(const [index,item] of items.entries()){
@@ -40,7 +69,7 @@ const partyView=(()=>{
   if(panel.hidden||now-lastUpdate<180)return;
   soundCheck.tick(now);
   lastUpdate=now;
-  const state=decks.map(d=>Number(!!d.source)).join('');
+  const state=decks.map(d=>d.source?[d.id,d.bpm.toFixed(1),d.track.key].join('/'):'-').join('|');
   if(state!==previousState){previousState=state;refresh()}
   for(const deck of decks){
    const remaining=document.querySelector('#remaining'+deck.i);

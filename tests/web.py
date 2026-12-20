@@ -66,11 +66,27 @@ with sync_playwright() as p:
     page.evaluate('sb.onmidimessage({data:[182,23,0]})')
     assert 'Filter' in page.inner_text('#midiEvent')
     assert page.input_value('#filter0')=='0'
+    page.evaluate("""()=>{
+        const send=(s,k,v)=>sb.onmidimessage({data:[s,k,v],target:sb});
+        send(182,31,64);
+        if(document.querySelector('#rangeProgress').value!==0)throw Error('Partial range passed');
+        send(182,31,0);send(182,31,64);
+        for(let i=0;i<2;i++){
+            for(const [status,key] of [[176+i,0],[182,23+i],[176+i,15],[176+i,19]]){
+                for(const v of [0,127,key===19?0:64])send(status,key,v);
+            }
+            send(144+i,11,127);send(144+i,84,127);
+        }
+    }""")
+    assert '13/13' in page.inner_text('#rangePrompt')
+    assert page.evaluate('!a.source&&!b.source&&!a.pfl&&!b.pfl')
+    assert page.evaluate('cross.value')==before
     page.locator('#explorer').screenshot(path='/tmp/controller.png')
     page.evaluate('sb.onmidimessage({data:[177,88,45]})')
     assert 'Unmapped' in page.locator('#midiEvent').inner_text()
     page.evaluate("sb.state='disconnected';access.onstatechange()")
     assert page.evaluate('sb.onmidimessage===null')
+    assert page.evaluate("document.querySelector('#rangeProgress').value===0")
     page.evaluate("sb.state='connected';access.onstatechange()")
     page.click('#close')
     page.wait_for_function("!document.querySelector('#testMidi').checked")
@@ -248,6 +264,21 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#stage0').disabled")
     page.click('#skipTrack')
     assert page.locator('#partyName').inner_text()=='Velvet Line'
+    page.evaluate('a.pause()')
+    page.wait_for_function("!document.querySelector('#stage0').disabled")
+    page.click('#partyQueue button:first-child')
+    page.click('#stage0')
+    page.wait_for_function('a.id===0')
+    page.evaluate('a.play()')
+    page.click('#suggestion summary')
+    page.wait_for_function("document.querySelector('#pickSuggestion').textContent==='Select Velvet Line'")
+    page.select_option('#energyGoal','-1')
+    assert 'EQ blend' in page.inner_text('#suggestionNote')
+    page.click('#pickSuggestion')
+    assert page.inner_text('#partyName')=='Velvet Line'
+    assert page.evaluate('!!a.source && !b.source && setPlanner.entries()[0].name==="Glass Arcade"')
+    page.locator('#party').screenshot(path='/tmp/suggestion.png')
+    page.click('#suggestion summary')
     page.click('#stage1')
     page.wait_for_function('b.id===1 && !b.source && !!a.source')
     page.evaluate('a.seek(a.buffer.duration-18)')
@@ -388,6 +419,20 @@ with sync_playwright() as p:
     assert levels[0][0]>.99 and .29<levels[0][1]<.31,levels
     assert levels[1][0]<.01 and levels[2][0]<.01,levels
     assert levels[3][0]>.7 and levels[4][0]>.7,levels
+    page.evaluate('reset()')
+    page.wait_for_function('a.id===0 && b.id===1 && !a.lock && !b.lock && a.bpm===120 && b.bpm===118')
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#rec')
+    page.evaluate('a.play();b.play()')
+    page.wait_for_timeout(3100)
+    page.click('#rec')
+    page.wait_for_selector('#review .replayIssue')
+    assert 'tempo drift' in page.inner_text('.replayIssue')
+    page.evaluate('a.pause();b.pause()')
+    page.click('.replayIssue')
+    page.wait_for_function("!document.querySelector('audio').paused")
+    page.locator('#blends').screenshot(path='/tmp/issues.png')
+    page.evaluate("document.querySelector('audio').pause()")
     assert not errors,errors
     browser.close()
     print('Browser tests passed')

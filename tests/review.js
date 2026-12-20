@@ -36,7 +36,6 @@ tracker.sample(41,a,b);
 tracker.finish();
 assert.equal(results.length,8);
 assert.ok(results.at(-1).duration<1.2);
-console.log('Review checks passed');
 const blend={duration:10,aligned:7,drift:2,offset:1,assisted:false};
 assert.equal(scope.timingScore(blend).aligned,70);
 assert.equal(scope.timingScore({...blend,duration:1.9}),null);
@@ -58,3 +57,22 @@ peaks.sample(.21,.9);
 const bars=peaks.columns(.4,4);
 assert.ok(Math.abs(bars[0]-.8)<.001 && Math.abs(bars[2]-.9)<.001);
 assert.equal(bars[3],0);
+const good={aligned:100,drift:0,offset:0};
+const late={aligned:72,drift:0,offset:28};
+const recent=scope.recommendation([good,good,good,good,late,late,good,late]);
+assert.equal(recent[0],'Recover a mix');
+assert.match(recent[1],/3 of your last 4/);
+assert.equal(scope.recommendation([late,late,late,good,good,good,good])[0],'Phrase launch');
+const moments=scope.blendTracker(r=>{
+ assert.equal(r.longest.issue,'beat offset');
+ assert.ok(Math.abs(r.longest.duration-1.5)<.001);
+ assert.equal(r.longest.start,11);
+});
+const first=deck(),second=deck();
+for(let tick=0;tick<=30;tick++){
+ second.bpm=tick<8?121:120;
+ second.beats=tick>10&&tick<=25?1.25:1;
+ moments.sample(10+tick/10,first,second);
+}
+moments.finish();
+console.log('Review checks passed');
