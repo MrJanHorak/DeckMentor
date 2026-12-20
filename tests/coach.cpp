@@ -3,9 +3,18 @@
 #include "../src/timing.h"
 #include "../src/phrases.h"
 #include "../src/sbcheck.h"
+#include "../src/session.h"
 #include <cassert>
 #include <iostream>
 int main(){
+    QVector<bool> progress(15,false);
+    assert(dm::sessionPlan(progress,3,0).exercise==0);
+    for(int i=0;i<4;++i)progress[i]=true;
+    assert(dm::sessionPlan(progress,3,0).exercise==4);
+    assert(dm::sessionPlan(progress,0,3).exercise==7);
+    assert(dm::sessionPlan(progress,2,1).exercise==4);
+    progress.fill(true);
+    assert(dm::sessionPlan(progress,0,0).exercise==6);
     dm::SbCheck usb;
     const QString sb="Pioneer DDJ-SB";
     assert(!usb.intercept(sb,182,31,127));

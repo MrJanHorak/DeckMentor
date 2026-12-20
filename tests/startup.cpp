@@ -188,6 +188,13 @@ static void startupCheck() {
                                             !exercises->item(12)->text().contains("Mix your own pair") ||
                                             !exercises->item(3)->text().contains("1 completed"))
                                         qFatal("Completion was not recorded");
+                                    auto* suggestion=w->findChild<QPushButton*>("sessionStart");
+                                    if(!suggestion || !suggestion->text().contains("Sound check"))
+                                        qFatal("Missing first unfinished recommendation");
+                                    suggestion->click();
+                                    if(tabs->currentIndex()!=0 || tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=0)
+                                        qFatal("Suggested lesson did not open");
+                                    tabs->setCurrentIndex(4);
                                     w->grab().save("native-progress.png");
                                     exercises->setCurrentRow(4);
                                     w->findChild<QPushButton*>("resumeExercise")->click();

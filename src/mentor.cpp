@@ -1,5 +1,6 @@
 #include "mentor.h"
 #include "coach.h"
+#include "session.h"
 #include "sbcheck.h"
 #include "phrases.h"
 #include "track/beats.h"
@@ -638,6 +639,10 @@ struct Mentor::Studio {
             query("INSERT OR REPLACE INTO goal VALUES(1,?)",{value});
             refresh();
         });
+        auto* plan=label(layout);
+        plan->setObjectName("sessionReason");
+        auto* start=button(layout,"Start suggested exercise",[]{});
+        start->setObjectName("sessionStart");
         auto* exercises=new QListWidget;
         exercises->setObjectName("exerciseHistory");
         exercises->setAlternatingRowColors(true);
@@ -647,20 +652,22 @@ struct Mentor::Studio {
         });
         open->setObjectName("resumeExercise");
         QObject::connect(exercises,&QListWidget::itemActivated,open,[open]{open->click();});
-        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout,refresh](int page){
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout,refresh,plan,start](int page){
             if (pages->widget(page)!=layout->parentWidget())return;
             refresh();
             exercises->clear();
             int finished=0, next=-1;
+            QVector<bool> completed;
             for(int id=0;id<courses.size();++id) {
                 auto q=query("SELECT count(*),date(max(completed),'localtime') FROM progress WHERE id=?",{id});
                 if(!q.next()){
                     summary->setText("Practice history unavailable");
-                    refresh();
-            exercises->clear();
+                    exercises->clear();
+                    start->setEnabled(false);
                     return;
                 }
                 const int count=q.value(0).toInt();
+                completed.append(count>0);
                 if(count>0)++finished;
                 else if(next<0)next=id;
                 const auto c=courses.at(id);
@@ -670,6 +677,19 @@ struct Mentor::Studio {
                         c["name"].toString(),detail));
             }
             summary->setText(QString("%1 of %2 exercises completed").arg(finished).arg(courses.size()));
+            auto recent=query("SELECT drill,count(*) FROM recent WHERE drill IN (4,7) GROUP BY drill");
+            int drift=0,offset=0;
+            while(recent.next()){
+                if(recent.value(0).toInt()==4)drift=recent.value(1).toInt();
+                if(recent.value(0).toInt()==7)offset=recent.value(1).toInt();
+            }
+            const auto suggestion=dm::sessionPlan(completed,drift,offset);
+            const int selected=suggestion.exercise;
+            start->setEnabled(selected>=0 && selected<courses.size());
+            start->setText(start->isEnabled()?QString("Start · %1").arg(courses.at(selected)["name"].toString()):QString("No exercise available"));
+            plan->setText(suggestion.reason);
+            QObject::disconnect(start,nullptr,ui,nullptr);
+            QObject::connect(start,&QPushButton::clicked,ui,[this,selected]{openExercise(selected);});
             exercises->setCurrentRow(next<0?0:next);
         });
     }
