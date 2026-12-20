@@ -53,6 +53,7 @@ Use **Progress** in the native app or **Review → Practice log** in the browser
 | Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Native stage 6, browser stage 4 |
 | Your library | Mark two songs, launch on a phrase and hold a manual blend. | Native stage 4, browser stage 5 |
 | EQ and effects | Create space for a lead with filtering, echo and a midrange cut. | Native stage 5, browser stage 6 |
+| 7 · Playing a set | Recover a missed phrase and listen to the handover. | Native |
 
 Set a weekly goal of one to seven days in **Progress** or **Review → Practice log**. Finish any exercise to count the day. Three completions on Tuesday still count as one day. The week starts on Monday in local time. The two editions store progress separately.
 
@@ -252,9 +253,12 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 
 1. Choose **Practice → Mix your own pair**. Use **Set planner** to load two different local songs with steady tempos within about 8% of each other. Wait for Mixxx to analyse the beats.
 2. In **Mix**, pause on the first kick of an eight-bar phrase. Return with **F9** and press **Mark 1** on that deck. Repeat on the other deck. The coach saves the nearest grid beat by file path in the local profile. Mark again to replace it. This leaves the music file unchanged.
-3. While paused, press **Check +8** to jump eight bars ahead. Listen for the kick against the grid in Mix. If the beat drifts, correct the grid in Mixxx and check again. **Go to 1** returns to the saved marker. Check +8 is unavailable when fewer than eight bars of grid remain.
-4. Turn off Sync and loops. Click **Go to 1** on each paused deck and move the fader left. Play A and adjust B’s pitch to within 0.25 BPM. Keep the Guide open for the launch.
-5. Start B when A rolls from bar 8 to bar 1. If you miss, pause B and press **Go to 1** on B before the next boundary. Centre the fader and hold the beats together for four seconds. Fade right and check the result by ear.
+3. While paused, press **Check +8** to jump eight bars ahead. Listen for the kick against the grid in Mix. **Go to 1** returns to the saved marker. Check +8 is unavailable when fewer than eight bars of grid remain.
+4. If the grid is off, pause the track and choose **Edit A grid** or **Edit B grid** in the Guide. Align the closest beat to the playhead, move the grid earlier or later, or make small BPM adjustments. **Undo last grid adjustment** uses Mixxx’s undo history. Re-mark beat one and check later beats again. These controls edit Mixxx’s actual beat grid. Mixxx stores changes in its library and may write metadata to the music file if tag export is enabled. Back up your music and check your Mixxx metadata settings first.
+5. Turn off Sync and loops. Click **Go to 1** on each paused deck and move the fader left. Play A and adjust B’s pitch to within 0.25 BPM. Keep the Guide open for the launch.
+6. Start B when A rolls from bar 8 to bar 1. If you miss, pause B and press **Go to 1** on B before the next boundary. Centre the fader and hold the beats together for four seconds. Fade right and check the result by ear.
+
+![Native beat-grid editor](docs/native-grid-editor.png)
 
 The bars follow the analysed grid. They count groups of 32 beats from your marker and cannot identify a verse or chorus. Active Play, PFL, Sync and LOW buttons reflect Mixxx control values from the screen or controller.
 
@@ -278,7 +282,11 @@ Load the included pair with the standard A/B fader assignments. Play both with c
 
 ![Native timing review with a Sync-assisted blend and a suggested manual beatmatching drill](docs/native-score.png)
 
-Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks and personal tracks whose analysed grids have a saved beat-one marker. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts, loops and unmarked personal music. Personal scores are labelled “Marked personal grid”. Your marker confirms a starting beat, so check later beats by ear and correct the Mixxx grid if it drifts. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
+Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks and personal tracks whose analysed grids have a saved beat-one marker. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts, loops and unmarked personal music. Personal scores are labelled “Marked personal grid”. Your marker confirms a starting beat, so check later beats by ear and correct the Mixxx grid if it drifts. It records Sync use and stores the latest result and timeline events in the native profile. Open **Compare recent transitions** to see up to 12 newly scored blends with drift, offset, Sync use and grid source. Select an entry and choose **Cue selected recording on A** if the recording is available. Scores recorded before this comparison feature remain in the original Timeline summary.
+
+![Comparison of recent native transitions](docs/native-attempts.png)
+
+Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
 
 ### Use the native Party and Progress tabs
 
@@ -290,13 +298,19 @@ With one deck playing, choose Hold, Build or Ease off and press **Suggest track*
 
 The countdown accounts for tempo changes. Yellow text and an exclamation mark warn at 20 seconds remaining. An active loop replaces the time with **Loop**. The coach compares the selected track with deck A, or uses B when only B is playing. With both decks playing, selecting A compares it against B. Once the target is loaded the coach uses the live tempo gap.
 
+Missing files are labelled **Missing** when you open Set planner or Party. To reconnect several missing files in one folder, choose **Find missing in folder**. Review the preview before confirming. Matching uses filenames only, searches the selected folder without subfolders and skips ambiguous names. It does not check audio contents.
+
 If a set file has moved, select its entry in **Set planner** and choose **Relink selected file**. Choose the file at its new location. Its position and energy rating stay in the set. The music file is not changed. Load it and check its analysis and beat-one marker, which is stored by file path.
 
 Local songs need to be loaded onto a deck in the current session for the coach to see Mixxx's available BPM and key. Let analysis finish first. Key advice uses original track keys. Check by ear when using pitch adjustments.
 
-In **Progress**, the suggested exercise starts with your first unfinished foundation. Once those are complete, three similar timing problems in recent scored blends suggest the matching correction drill. Otherwise it suggests the first unfinished exercise. Select **Start** to open it, or choose any lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
+In **Progress**, the suggested exercise starts with your first unfinished foundation. Once those are complete, three similar timing problems in recent scored blends suggest the matching correction drill. Otherwise it suggests the first unfinished exercise. Select **Start** to open it, or choose any lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson and a phrase-recovery exercise.
 
 ![Native Progress panel after one completed transition](docs/native-progress.png)
+
+## Preparing a release
+
+[Release preparation](docs/RELEASING.md) explains how to stage versioned build artifacts, checksums and the matching source archive. Signing, notarization and publication are separate steps.
 
 ## Development and checks
 
