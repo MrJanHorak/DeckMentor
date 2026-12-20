@@ -2,6 +2,7 @@
 // Set DM_SMOKE_DIR to a fresh writable folder, use QT_QPA_PLATFORM=offscreen and --safe-mode.
 #include <QtWidgets>
 #include "../src/sbcheck.h"
+#include "control/controlproxy.h"
 
 // Exercise Mixxx analysis on local paths, outside the verified practice library.
 static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) {
@@ -87,6 +88,8 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
                 }
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(l->text().startsWith("STEP  3 / 7")){
+                        ControlProxy tempo("[Channel2]","rate");
+                        tempo.set(0);
                         w->grab().save("native-local.png");
                         for(auto* b:buttons)if(b->text().contains("▶")){b->click();break;}
                         return;
