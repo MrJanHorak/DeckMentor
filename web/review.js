@@ -162,7 +162,9 @@ function showBlend(result){
   card.append(value,breakdown);
  }
  card.append(detail,row);
- const drill=title==='Beats together'?'Bass swap':
+ const drill=title==='Shared pulse'?'Half-time bass swap':
+  title==='Tempo change'?'Pop to electronic cut':
+  title==='Beats together'?'Bass swap':
   (title==='Check timing'||title==='Check tempo')?'Beatmatch by ear':null;
  if(drill){
   const practice=document.createElement('button');

@@ -126,7 +126,10 @@ In the browser choose **Practice**, select one of these drills and press **Load 
 | Drill | Transition | What to listen for |
 | --- | --- | --- |
 | Double-time handoff | Night Bus (85 BPM) → Slipstream (170 BPM) | Start B on the next beat one. Centre the fader. Listen for two fast beats per slow beat before fading right. |
+| Half-time bass swap | Slipstream (170 BPM) → Night Bus (85 BPM) | Cut B’s bass before launching. Hold a shared pulse for four slow beats with the fader centred, then swap the basslines and finish on B. |
 | Pop to electronic cut | Soft Focus (104 BPM) → Voltage (128 BPM) | Start B on the next beat one. Move fully right within one incoming beat so the different tempos barely overlap. |
+
+For **Half-time bass swap**, listen for each slow kick landing with a fast beat. The counter resets if you lose alignment, raise B’s LOW too soon or leave the centre. Nudge B and listen again. The drill uses the included tracks and checks timing against the faster beat. A shared pulse in a recording links back to this drill.
 
 The coach checks that B starts from the beginning with the fader left, within a quarter beat of an eight-bar boundary on A. If you miss, press **Cue** on B, return the fader left and wait for the next phrase. Use **Load drill pair** to start over. Finish with the listening check to log the exercise.
 
@@ -160,7 +163,7 @@ Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Conn
 
 ![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
 
-Under **Review → Practice log**, open any of the 13 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
+Under **Review → Practice log**, open any of the 14 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
 ## Native desktop build
 

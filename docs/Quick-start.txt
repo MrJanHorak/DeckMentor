@@ -54,7 +54,8 @@ DECKMENTOR    /    YOUR FIRST MIX
 9   Try a genre change
     Pause both decks. Open Practice, choose Double-time handoff and
     press Load drill pair. Listen for two fast beats per slow beat.
-    Next try Pop to electronic cut for a much quicker switch.
+    Reverse the transition with Half-time bass swap. Use Pop to
+    electronic cut for a much quicker switch.
 
 The browser uses a subset of the original DDJ-SB controls. A native
 Mixxx-based build is in development for separate stereo headphone and

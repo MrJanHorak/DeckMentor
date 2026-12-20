@@ -15,6 +15,18 @@ courses.push({
   ['cut','Start B on the next eight-bar boundary and cut fully right within one beat.','Keep the fader left until you press Play on B. Cut across in one movement.'],
   ['check','Did the new downbeat replace the old one without a gap? Press Checked to finish.','Record another attempt and listen back to the beat immediately before the cut.']
  ]
+},{
+ name:'Half-time bass swap',drill:true,pair:[5,3],steps:[
+  ['pair','Load the drill pair for Slipstream → Night Bus. Keep Sync off.','Pause both decks. The drill uses the original 170 and 85 BPM.'],
+  ['playA','Start A. Count every other kick to hear the slower pulse.','Count one and two and three and four and. The numbers are the slower beat.'],
+  ['lowB','Turn B’s LOW fully down to leave room for A’s bass.','Keep the crossfader left.'],
+  ['launch','Start B on beat one after bar eight.','Cue B first. One slow beat should cover two fast beats.'],
+  ['halfPulse','Centre the fader. Keep the two-to-one pulse aligned for four slow beats.','Use a nudge on B if the kicks are apart. Keep B’s LOW down.'],
+  ['lowA','Cut A’s LOW on the next strong beat.','Let the slower bassline take over.'],
+  ['bassB','Restore B’s LOW to centre.','Double-click the slider to reset it.'],
+  ['right','Move fully to B to finish the handover.','Listen for the slower groove.'],
+  ['check','Did the groove slow down without a doubled bassline? Press Checked to log the drill.','Record a second attempt and compare the handovers by ear.']
+ ]
 });
 
 // Sample the launch at Play, before a fast fader cut can change the mix.
@@ -24,10 +36,11 @@ function launchOnPhrase(outgoing,incoming){
   at>=31.7 && Math.abs(at-32*Math.round(at/32))<=.25;
 }
 
-function checkHandoff(pair){
+function checkHandoff(pair,dt){
  const ready=a.id===pair[0] && b.id===pair[1] && !a.lock && !b.lock &&
   !a.loop && !b.loop && Math.abs(a.rate-1)<.001 && Math.abs(b.rate-1)<.001;
  if(!ready){
+  held=0;
   return [false,'Use Load drill pair. Keep original speeds, loops and Sync off.'];
  }
  if(rule()==='pair')return [!a.source&&!b.source&&a.time()===0&&b.time()===0&&cross.value<-90,''];
@@ -41,6 +54,15 @@ function checkHandoff(pair){
   if(rule()==='launch')return [true,''];
   if(b.beats>1)return [false,'Cut sooner. Cue B and move fully left for another try.'];
   return [cross.value>90,'Cut fully right now.'];
+ }
+ if(rule()==='halfPulse'){
+  const phase=a.beats-2*b.beats;
+  const close=Math.abs(phase-Math.round(phase))<.12;
+  const setup=a.source && b.source && Math.abs(+cross.value)<12 && +$('#low1').value<=-24;
+  held=setup && close?held+dt*b.bpm/60:0;
+  return [held>=4,!setup?'Play both decks with the fader centred and B’s LOW down.':
+   !close?'Nudge B until each slow beat lands on a fast beat.':
+   'Shared pulse · '+Math.min(4,held).toFixed(1)+' / 4 slow beats'];
  }
  return [null,''];
 }

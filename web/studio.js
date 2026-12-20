@@ -220,7 +220,7 @@ function library(){
 }
 $('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
-const targets={pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
+const targets={halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
@@ -329,7 +329,7 @@ function judge(now){
    if(missed)feedback='Missed the boundary. Cue B and retry after bar 8.';
   }
   if(courses[menu.value].pair){
-   const [result,tip]=checkHandoff(courses[menu.value].pair);
+   const [result,tip]=checkHandoff(courses[menu.value].pair,dt);
    if(result!==null)tests[rule()]=result;
    feedback=tip;
   }
