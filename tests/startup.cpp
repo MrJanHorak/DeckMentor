@@ -1,6 +1,8 @@
 // Link this test object only into a dedicated smoke-test executable.
-// Run with a temporary HOME, QT_QPA_PLATFORM=offscreen and --safe-mode.
+// Set DM_SMOKE_DIR to a fresh writable folder, use QT_QPA_PLATFORM=offscreen and --safe-mode.
 #include <QtWidgets>
+#include "../src/sbcheck.h"
+#include "control/controlproxy.h"
 
 // Exercise Mixxx analysis on local paths, outside the verified practice library.
 static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) {
@@ -14,13 +16,14 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
         auto* list=planner->findChild<QListWidget*>();
         for(int d=0;d<2;++d) {
             auto* item=list->item(d);
-            const QString file=QDir::home().filePath(QString("Local%1.wav").arg(d));
+            const QString file=QDir(qEnvironmentVariable("DM_SMOKE_DIR",QDir::tempPath())).filePath(QString("Local%1.wav").arg(d));
             if(!QFile::copy(list->item(0)->data(Qt::UserRole).toString(),file))qFatal("Could not copy test audio");
             item->setData(Qt::UserRole,file);
             list->setCurrentRow(d);
             for(auto* b:planner->findChildren<QPushButton*>())
                 if(b->text()==(d?"Load B":"Load A"))b->click();
         }
+        list->setCurrentRow(0);
         tabs->setCurrentIndex(0);
         auto* timer=new QTimer(w);
         QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w]{
@@ -30,14 +33,53 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
             if(ready==1){
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(!l->text().startsWith("STEP  4 / 7"))continue;
+                    tabs->setCurrentIndex(3);
+                    auto* queue=tabs->currentWidget()->findChild<QListView*>();
+                    for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                        if(b->text()=="Suggest track")b->click();
+                    if(queue->currentIndex().row()!=1)qFatal("Wrong recommendation");
                     qInfo()<<"DeckMentor local grid checks passed";
                     timer->stop();
-                    QCoreApplication::exit(0);
+                    tabs->setCurrentIndex(4);
+                    auto* history=w->findChild<QListWidget*>("exerciseHistory");
+                    history->setCurrentRow(15);
+                    w->findChild<QPushButton*>("resumeExercise")->click();
+                    auto* guide=tabs->currentWidget();
+                    for(auto* b:guide->findChildren<QPushButton*>())
+                        if(b->text().contains("▶") && b->property("engaged").toBool())b->click();
+                    QTimer::singleShot(400,w,[w,tabs]{
+                        for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                            if(b->text()=="Load pair")b->click();
+                        auto* wait=new QTimer(w);
+                        QObject::connect(wait,&QTimer::timeout,w,[wait,w,tabs]{
+                            for(auto* l:w->findChildren<QLabel*>()){
+                                if(!l->text().contains("Night Bus") || !l->text().contains("Slipstream"))continue;
+                                auto* course=tabs->currentWidget()->findChild<QComboBox*>();
+                                if(!course || course->currentText()!="Double-time handoff")continue;
+                                w->grab().save("native-open-format.png");
+                                qInfo()<<"DeckMentor open-format pair loaded";
+                                wait->stop();
+                                QCoreApplication::exit(0);
+                                return;
+                            }
+                        });
+                        wait->start(200);
+                    });
                     return;
                 }
             }else if(ready==2){
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(!l->text().startsWith("STEP  2 / 7"))continue;
+                    bool checked=false;
+                    for(auto* b:buttons){
+                        if(b->text()=="Check +8" && b->isEnabled()){
+                            b->click();
+                            for(auto* note:w->findChildren<QLabel*>())
+                                checked |= note->text().startsWith("Eight bars from beat one");
+                            break;
+                        }
+                    }
+                    if(!checked)qFatal("Eight-bar grid check failed");
                     for(auto* b:buttons)if(b->text()=="Go to 1")b->click();
                     for(auto* b:buttons)
                         if(b->text()=="Sync" && b->property("engaged").toBool())b->click();
@@ -46,6 +88,8 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
                 }
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(l->text().startsWith("STEP  3 / 7")){
+                        ControlProxy tempo("[Channel2]","rate");
+                        tempo.set(0);
                         w->grab().save("native-local.png");
                         for(auto* b:buttons)if(b->text().contains("▶")){b->click();break;}
                         return;
@@ -82,6 +126,22 @@ static void startupCheck() {
         }
         for(QWidget* w:QApplication::topLevelWidgets()){
             if(!w->isVisible()||!w->windowTitle().startsWith("DeckMentor   /")) continue;
+            static bool tested=false;
+            if(!tested){
+                tested=true;
+                auto* tabs=w->findChild<QTabWidget*>();
+                tabs->setCurrentIndex(5);
+                auto* check=tabs->currentWidget()->findChild<QCheckBox*>();
+                if(!check)qFatal("USB test mode missing");
+                check->click();
+                if(!dm::sbCheck.intercept("Pioneer DDJ-SB",182,31,53))qFatal("Input not isolated");
+                QTimer::singleShot(130,w,[tabs,w]{
+                    w->grab().save("native-usb.png");
+                    tabs->setCurrentIndex(0);
+                    if(dm::sbCheck.intercept("Pioneer DDJ-SB",182,31,53))qFatal("Input still isolated");
+                });
+                return;
+            }
             if(!loaded){
                 for(auto* b:w->findChildren<QPushButton*>()){
                     if(b->text()=="Load pair"){
@@ -161,10 +221,17 @@ static void startupCheck() {
                                     for(auto* label:tabs->currentWidget()->findChildren<QLabel*>())
                                         met |= label->text().contains("1 day · Goal met");
                                     if(!met) qFatal("Weekly goal failed");
-                                    if(!exercises || exercises->count()!=13 ||
+                                    if(!exercises || exercises->count()!=17 ||
                                             !exercises->item(12)->text().contains("Mix your own pair") ||
                                             !exercises->item(3)->text().contains("1 completed"))
                                         qFatal("Completion was not recorded");
+                                    auto* suggestion=w->findChild<QPushButton*>("sessionStart");
+                                    if(!suggestion || !suggestion->text().contains("Sound check"))
+                                        qFatal("Missing first unfinished recommendation");
+                                    suggestion->click();
+                                    if(tabs->currentIndex()!=0 || tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=0)
+                                        qFatal("Suggested lesson did not open");
+                                    tabs->setCurrentIndex(4);
                                     w->grab().save("native-progress.png");
                                     exercises->setCurrentRow(4);
                                     w->findChild<QPushButton*>("resumeExercise")->click();
@@ -200,7 +267,7 @@ static void startupCheck() {
                             for(auto* b:buttons)
                                 if(b->text().contains("▶") && b->property("engaged").toBool())++playing;
                             if(playing!=2)qFatal("Deck lights missing");
-                            auto bars=w->findChildren<QProgressBar*>();
+                            auto bars=w->findChild<QTabWidget*>()->currentWidget()->findChildren<QProgressBar*>();
                             if(bars.size()!=2 || !bars.first()->format().contains("Bar"))qFatal("Phrase display missing");
                             w->grab().save("native-live.png");
                             }

@@ -68,4 +68,12 @@ inject(bulk, '    qDebug() << "Deleting USB Bulk devices...";', """
     if (!m_context) {
         return;
     }""")
+# Route original SB short messages before learning or mapped actions.
+midi = 'src/controllers/midi/midicontroller.cpp'
+inject(midi, '#include "controllers/midi/midicontroller.h"',
+       '\n#include "../../../../../src/sbcheck.h"')
+inject(midi, '    MidiKey mappingKey(status, control);', """
+    if (dm::sbCheck.intercept(getName(), status, control, value)) {
+        return;
+    }""")
 print(source)

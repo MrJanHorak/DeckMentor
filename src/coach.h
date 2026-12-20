@@ -30,8 +30,41 @@ struct Frame {
 
 struct Judge {
     double held = 0;
-    bool missed = false;
+    bool missed = false, started = false;
     bool pass(const QString& rule, const Frame& f, const Frame& prev, double dt) {
+        if (rule.startsWith("open")) {
+            const bool half=rule.startsWith("openHalf");
+            const bool pair=f.a.practice==(half?3:2) && f.b.practice==(half?5:4);
+            const bool manual=pair && !f.a.sync && !f.b.sync && !f.a.loop && !f.b.loop;
+            if(!manual){started=false;held=0;return false;}
+            if(rule.endsWith("Pair"))return !f.a.play && !f.b.play && f.fade<-.9 &&
+                    f.a.position<.001 && f.b.position<.001 &&
+                    std::abs(f.a.rate-1)<.001 && std::abs(f.b.rate-1)<.001;
+            if(rule.endsWith("Start"))return f.a.play && !f.b.play && f.fade<-.9;
+            if(rule.endsWith("Launch")){
+                if(!f.b.play)missed=false;
+                if(!f.b.play || prev.b.play)return false;
+                missed=!(f.a.play && f.fade<-.9 && f.a.position*128>=31.58 &&
+                        std::abs(f.boundary())<=.42 && f.b.position*128<=.42);
+                return !missed;
+            }
+            if(rule.endsWith("Blend"))return f.both() && std::abs(f.fade)<.12;
+            if(rule.endsWith("Finish"))return f.both() && f.fade>.9;
+            if(rule.endsWith("Cut")){
+                if(!f.b.play){started=false;held=0;missed=false;return false;}
+                if(!prev.b.play){
+                    started=f.a.play && f.fade<-.9 && f.a.position*128>=31.58 &&
+                            std::abs(f.boundary())<=.42 && f.b.position*128<=.42;
+                    missed=!started;held=0;
+                }
+                if(started){
+                    held+=dt;
+                    if(held>60./128.){started=false;missed=true;return false;}
+                    if(f.fade>.9 && f.both())return true;
+                }
+            }
+            return false;
+        }
         if (rule.startsWith("own")) {
             const auto& a=f.a;
             const auto& b=f.b;

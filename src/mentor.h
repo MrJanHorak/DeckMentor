@@ -9,6 +9,7 @@ class Mentor final : public QDialog {
     ~Mentor() override;
     void openStudio();
   private:
+    void hideEvent(QHideEvent* event) override;
     struct Studio;
     std::unique_ptr<Studio> studio;
 };

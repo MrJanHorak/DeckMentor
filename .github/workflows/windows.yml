@@ -11,6 +11,7 @@ on:
       - 'content/**'
       - 'tests/coach.cpp'
       - 'tests/windows_bundle.py'
+      - 'tools/windows.iss'
 
 permissions:
   contents: read
@@ -63,5 +64,30 @@ jobs:
         with:
           name: DeckMentor-Windows-x64-development
           path: dist/DeckMentor/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Build and test per-user installer
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          & $compiler tools\windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $target = Join-Path $env:RUNNER_TEMP 'DeckMentorTest'
+          $installer = 'dist\DeckMentor-Windows-x64-Setup.exe'
+          $process = Start-Process $installer -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`"" -Wait -PassThru
+          if ($process.ExitCode) { exit $process.ExitCode }
+          $env:DM_INSTALL_TEST = $target
+          python tests/windows_bundle.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $process = Start-Process "$target\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
+          if ($process.ExitCode -or (Test-Path "$target\mixxx.exe")) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DeckMentor-Windows-Setup
+          path: dist/DeckMentor-Windows-x64-Setup.exe
           if-no-files-found: error
           retention-days: 7

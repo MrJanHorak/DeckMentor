@@ -50,9 +50,9 @@ Use **Progress** in the native app or **Review → Practice log** in the browser
 | 1 · Foundations | Count beat one, check your headphone cue and complete a first blend. | Both editions. Native also includes Sound check. |
 | 2 · Beat control | Beatmatch manually, swap bass, launch on a phrase and recover a drifting mix. | Both |
 | 3 · Set building | Keep headroom, practise loops, vary the energy and record a mini-set. | Both |
-| 4 · Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Browser |
+| Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Native stage 6, browser stage 4 |
 | Your library | Mark two songs, launch on a phrase and hold a manual blend. | Native stage 4, browser stage 5 |
-| 6 · EQ and effects | Create space for a lead with echo, filtering and a midrange cut. | Browser |
+| EQ and effects | Create space for a lead with filtering, echo and a midrange cut. | Native stage 5, browser stage 6 |
 
 Set a weekly goal of one to seven days in **Progress** or **Review → Practice log**. Finish any exercise to count the day. Three completions on Tuesday still count as one day. The week starts on Monday in local time. The two editions store progress separately.
 
@@ -164,6 +164,12 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 ## Practise open-format transitions
 
+On desktop, select **Practice → Double-time handoff** or **Pop to electronic cut**. Pause both decks and choose **Load pair** to load the tracks for that drill. Leave Sync and loops off and start at the tracks’ original speeds. The coach checks the selected pair and the launch at an eight-bar boundary. The cut exercise checks that the crossfader reaches B within one incoming beat. Use headphones and confirm the result by listening.
+
+![Native double-time lesson with Night Bus and Slipstream loaded](docs/native-open-format.png)
+
+
+
 In the browser choose **Practice**, select one of these drills and press **Load drill pair** with both decks paused. That button resets the mixer, loads the two practice songs and starts with the crossfader on A. Leave Sync and loops off. Start A and count eight bars.
 
 | Drill | Transition | What to listen for |
@@ -240,18 +246,31 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 2. Choose **Load pair** with both decks stopped. Allow analysis to finish, set both channel faders up, centre EQ and check the crossfader assignments. Follow the coach. PFL means headphone cue. The physical master and headphone volume controls require a listening check.
 3. Choose **Mix** to hide the panel and **F9** to restore it. The native Ear training option masks the panel readout. Use a waveform-free Mixxx layout to avoid seeing the main waveforms. **Set planner** accepts local files, practice tracks or the current A track. Drag to reorder, double-click to rate energy and select a practice target for a tempo comparison. Native Serato library browsing uses Mixxx’s supported reader. Keep automatic tag writing disabled, avoid explicit metadata export and back up your library first. No smart-crate conversion or Serato write-back is provided by DeckMentor.
 4. Select a recording folder under Preferences. Review displays the latest 300 events, including starts, crossfader endpoints, bass cuts and peaks. Stop recording, pause A, choose a recorded event and select **Cue replay on A**. Then press Play. Timing is approximate, especially at recording splits. Start a new recording for each practice attempt.
-5. The native profile defaults to ~/.deckmentor/ with a separate Mixxx library, a Practice folder and mentor.sqlite for local achievements, playlist and timeline. The coach observes control values on the UI thread every 60 ms. It can miss shorter events. Timing scores use the bundled practice files. The personal-track drill checks your chosen markers. Headroom checks are meter-based and do not assess sound quality. Listening and song selection are self-assessed.
+5. The native profile defaults to ~/.deckmentor/ with a separate Mixxx library, a Practice folder and mentor.sqlite for local achievements, playlist and timeline. The coach observes control values on the UI thread every 60 ms. It can miss shorter events. Timing scores use the bundled practice files or personal tracks with analysed grids and saved markers. Headroom checks are meter-based and do not assess sound quality. Listening and song selection are self-assessed.
 
 ### Mix two personal tracks on desktop
 
 1. Choose **Practice → Mix your own pair**. Use **Set planner** to load two different local songs with steady tempos within about 8% of each other. Wait for Mixxx to analyse the beats.
 2. In **Mix**, pause on the first kick of an eight-bar phrase. Return with **F9** and press **Mark 1** on that deck. Repeat on the other deck. The coach saves the nearest grid beat by file path in the local profile. Mark again to replace it. This leaves the music file unchanged.
-3. Turn off Sync and loops. Click **Go to 1** on each paused deck and move the fader left. Play A and adjust B’s pitch to within 0.25 BPM. Keep the Guide open for the launch.
-4. Start B when A rolls from bar 8 to bar 1. If you miss, pause B and press **Go to 1** on B before the next boundary. Centre the fader and hold the beats together for four seconds. Fade right and check the result by ear.
+3. While paused, press **Check +8** to jump eight bars ahead. Listen for the kick against the grid in Mix. If the beat drifts, correct the grid in Mixxx and check again. **Go to 1** returns to the saved marker. Check +8 is unavailable when fewer than eight bars of grid remain.
+4. Turn off Sync and loops. Click **Go to 1** on each paused deck and move the fader left. Play A and adjust B’s pitch to within 0.25 BPM. Keep the Guide open for the launch.
+5. Start B when A rolls from bar 8 to bar 1. If you miss, pause B and press **Go to 1** on B before the next boundary. Centre the fader and hold the beats together for four seconds. Fade right and check the result by ear.
 
 The bars follow the analysed grid. They count groups of 32 beats from your marker and cannot identify a verse or chorus. Active Play, PFL, Sync and LOW buttons reflect Mixxx control values from the screen or controller.
 
 ![Native Guide showing live controls and the two phrase counters](docs/native-live.png)
+
+### Check the DDJ-SB on desktop
+
+Open **USB** in the Guide. Pause both decks and stop recording, then enable **Isolate DDJ-SB input**. Follow the 13 prompts to check the crossfader, tempo, filter, LOW and channel faders, Play and headphone cue on both decks. The check resets if the controller disconnects. Restore the controls to their screen positions before leaving the tab. Test audio routing and LEDs separately.
+
+![Native DDJ-SB USB input check](docs/native-usb.png)
+
+### Practise EQ and effects on desktop
+
+Choose **Practice → Make space for the lead** to rehearse a midrange and bass handover. Choose **Filter and echo control** to explore a four-beat loop and effects. Use Mix or the DDJ-SB for controls not shown in the Guide. The listening checks are self-assessed. Effects routing depends on your Mixxx setup.
+
+![Native Guide showing the eight-bar grid check](docs/native-grid-check.png)
 
 ### Review a desktop practice blend
 
@@ -259,7 +278,7 @@ Load the included pair with the standard A/B fader assignments. Play both with c
 
 ![Native timing review with a Sync-assisted blend and a suggested manual beatmatching drill](docs/native-score.png)
 
-Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts and personal music. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, select the score event after stopping and use **Cue replay on A** to revisit the start of the blend.
+Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks and personal tracks whose analysed grids have a saved beat-one marker. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts, loops and unmarked personal music. Personal scores are labelled “Marked personal grid”. Your marker confirms a starting beat, so check later beats by ear and correct the Mixxx grid if it drifts. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
 
 ### Use the native Party and Progress tabs
 
@@ -267,11 +286,15 @@ In **Set planner**, add Glass Arcade and Velvet Line. Switch to **Party** and lo
 
 ![Native Party panel with two active playback clocks, a shared set and live tempo comparison](docs/native-party.png)
 
+With one deck playing, choose Hold, Build or Ease off and press **Suggest track**. The coach selects an available song using live tempo, original key and energy. Local songs need to have been loaded once during the session for their analysed tempo and key to be available.
+
 The countdown accounts for tempo changes. Yellow text and an exclamation mark warn at 20 seconds remaining. An active loop replaces the time with **Loop**. The coach compares the selected track with deck A, or uses B when only B is playing. With both decks playing, selecting A compares it against B. Once the target is loaded the coach uses the live tempo gap.
+
+If a set file has moved, select its entry in **Set planner** and choose **Relink selected file**. Choose the file at its new location. Its position and energy rating stay in the set. The music file is not changed. Load it and check its analysis and beat-one marker, which is stored by file path.
 
 Local songs need to be loaded onto a deck in the current session for the coach to see Mixxx's available BPM and key. Let analysis finish first. Key advice uses original track keys. Check by ear when using pitch adjustments.
 
-In **Progress**, choose a lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
+In **Progress**, the suggested exercise starts with your first unfinished foundation. Once those are complete, three similar timing problems in recent scored blends suggest the matching correction drill. Otherwise it suggests the first unfinished exercise. Select **Start** to open it, or choose any lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
 
 ![Native Progress panel after one completed transition](docs/native-progress.png)
 
@@ -288,6 +311,6 @@ DeckMentor code, lessons and original synthesized practice tracks are distribute
 
 ## Integration test notes
 
-The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and a fresh temporary HOME, and run in English with --safe-mode and the absolute resource directory. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
+The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and DM_SMOKE_DIR to a fresh temporary directory. Run in English with --safe-mode, --settings-path pointing to that directory and the absolute resource directory. The standalone compile also needs Qt Widgets, QML and XML headers. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
 
-The Linux integration check loaded the practice pair, completed a nine-step blend, checked the timing score and drill button, advanced from Learn to Practice, verified both Party load guards, advanced the shared queue, checked live tempo and harmonic advice, checked the active controls, changed the weekly goal and reopened a drill from Progress. It also analysed two local copies of the same WAV, saved their beat markers and reached the launch step with matching tempos. Missed launches and phase drift are covered by simulated deck tests. It passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. Intel Mac builds are unverified. The Apple silicon build passed the checks described above.
+The Linux integration check loaded the practice pair, completed a nine-step blend, checked the timing score and drill button, advanced from Learn to Practice, verified both Party load guards, advanced the shared queue, checked live tempo and harmonic advice, checked the active controls, changed the weekly goal and reopened a drill from Progress. It also analysed two local copies of the same WAV, saved their beat markers, checked the eight-bar jump and reached the launch step with matching tempos. A separate interactive Linux desktop check relinked a copied file and verified the saved path and energy. Missed launches and phase drift are covered by simulated deck tests. It passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. Intel Mac builds are unverified. The Apple silicon build passed the checks described above.
