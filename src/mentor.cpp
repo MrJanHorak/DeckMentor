@@ -739,6 +739,27 @@ struct Mentor::Studio {
                 ["ownFinish","Fade fully right to finish on B.","Listen for competing basslines. Reduce A’s LOW as you bring B in."],
                 ["check","Did the handover sound clean? Confirm after listening.","Check the grids and your downbeat markers if the timing feedback disagrees with your ears."]
             ]})").object());
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Make space for the lead","stage":"5 · EQ and effects","drill":true,"steps":[
+                ["left","Load the practice pair, centre both EQs and move the crossfader left.","Keep the volume low. Use Mix or the controller for MID and filter."],
+                ["playA","Start A and listen for its lead melody.","Count a phrase and choose a clean entry point for B."],
+                ["syncB","Enable Sync on B, then cue it on beat one.","Use headphones to preview B before the audience hears it."],
+                ["playB","Start B and blend towards centre.","Listen for two melodies competing. Avoid boosting both channels."],
+                ["middle","Centre the crossfader and listen to the overlap.","Keep B's LOW down if the basslines compete."],
+                ["check","In Mix, lower A's MID gradually. Can you hear B's lead more clearly?","Turn A's MID toward the left, then compare with its neutral position. Confirm after listening."],
+                ["lowA","Cut A's LOW before bringing in B's bass.","Use the LOW knob on A, or the Guide button."],
+                ["check","Restore B's LOW and listen for a clean bass handover.","Use Mix or your controller. Confirm once the bass sounds balanced."],
+                ["right","Fade fully to B, then return A's EQ to neutral.","Prepare A for the next song."]
+            ]})").object());
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Filter and echo control","stage":"5 · EQ and effects","drill":true,"steps":[
+                ["left","Load the practice pair and move the crossfader left.","Set a low volume before trying effects."],
+                ["playA","Start A and listen to its original sound.","In Mix, locate A's quick filter and effect controls."],
+                ["loop","Engage a four-beat loop on A.","Use Auto Loop on the controller or Mix."],
+                ["check","Sweep A's filter gently left and back to centre.","Listen for the high frequencies fading and returning. Confirm after returning to centre."],
+                ["check","Try a short echo at low wet level, then turn it off.","Effects routing and controls depend on your Mixxx setup. Leave the output below clipping."],
+                ["check","Exit the loop on beat one and listen to the release.","Replay a recording and decide whether the effect helped the transition."]
+            ]})").object());
         clock.start();
         ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
         ui->resize(480,660);
