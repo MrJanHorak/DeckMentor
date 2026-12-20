@@ -358,12 +358,14 @@ struct Mentor::Studio {
         }
         if(!list->count())label(layout,"No new scored blends yet. Earlier summary scores remain in Timeline.");
         else list->setCurrentRow(0);
-        button(layout,"Cue selected recording on A",[this,list,&dialog]{
+        auto* replayFeedback=label(layout,"Select an attempt with a recording to cue it on A.");
+        replayFeedback->setObjectName("attemptFeedback");
+        button(layout,"Cue selected recording on A",[this,list,&dialog,replayFeedback]{
             auto* item=list->currentItem();
             if(!item)return;
             const auto path=item->data(Qt::UserRole).toString();
             if(path.isEmpty() || !QFileInfo(path).isFile() || prev.recording || value(group(0),"play")>0){
-                status->setText("A recording is unavailable. Stop recording and pause A before replay.");
+                replayFeedback->setText("Recording unavailable or A is playing. Stop recording, pause A and check the file.");
                 return;
             }
             const int seconds=item->data(Qt::UserRole+1).toInt();
@@ -401,6 +403,7 @@ struct Mentor::Studio {
                 put(group(0),"playposition",seconds/t->getDuration());
                 status->setText("Press Play on A to listen from five seconds before the event.");
             } else if (++tries<50) return;
+            else status->setText("Could not cue the recording. Check the file and try again.");
             waiter->stop();
             waiter->deleteLater();
         });

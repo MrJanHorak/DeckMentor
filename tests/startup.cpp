@@ -209,6 +209,11 @@ static void startupCheck() {
                                 auto* attempts=dialog?dialog->findChild<QListWidget*>("attemptList"):nullptr;
                                 if(!attempts || attempts->count()!=1 || !attempts->item(0)->text().contains("% in time"))
                                     qFatal("Recent transition comparison missing");
+                                for(auto* b:dialog->findChildren<QPushButton*>())
+                                    if(b->text()=="Cue selected recording on A")b->click();
+                                auto* feedback=dialog->findChild<QLabel*>("attemptFeedback");
+                                if(!feedback || !feedback->text().startsWith("Recording unavailable"))
+                                    qFatal("Missing replay guidance");
                                 dialog->grab().save("native-attempts.png");
                                 dialog->accept();
                             });
