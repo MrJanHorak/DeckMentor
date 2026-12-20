@@ -2,6 +2,65 @@
 // Run with a temporary HOME, QT_QPA_PLATFORM=offscreen and --safe-mode.
 #include <QtWidgets>
 
+// Exercise Mixxx analysis on local paths, outside the verified practice library.
+static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) {
+    exercises->setCurrentRow(12);
+    w->findChild<QPushButton*>("resumeExercise")->click();
+    for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+        if(b->text().contains("▶"))b->click();
+    QTimer::singleShot(400,w,[w,tabs]{
+        tabs->setCurrentIndex(1);
+        auto* planner=tabs->currentWidget();
+        auto* list=planner->findChild<QListWidget*>();
+        for(int d=0;d<2;++d) {
+            auto* item=list->item(d);
+            const QString file=QDir::home().filePath(QString("Local%1.wav").arg(d));
+            if(!QFile::copy(list->item(0)->data(Qt::UserRole).toString(),file))qFatal("Could not copy test audio");
+            item->setData(Qt::UserRole,file);
+            list->setCurrentRow(d);
+            for(auto* b:planner->findChildren<QPushButton*>())
+                if(b->text()==(d?"Load B":"Load A"))b->click();
+        }
+        tabs->setCurrentIndex(0);
+        auto* timer=new QTimer(w);
+        QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w]{
+            const auto buttons=tabs->currentWidget()->findChildren<QPushButton*>();
+            int ready=0;
+            for(auto* b:buttons)if(b->text()=="Go to 1" && b->isEnabled())++ready;
+            if(ready==1){
+                for(auto* l:w->findChildren<QLabel*>()){
+                    if(!l->text().startsWith("STEP  4 / 7"))continue;
+                    qInfo()<<"DeckMentor local grid checks passed";
+                    timer->stop();
+                    QCoreApplication::exit(0);
+                    return;
+                }
+            }else if(ready==2){
+                for(auto* l:w->findChildren<QLabel*>()){
+                    if(!l->text().startsWith("STEP  2 / 7"))continue;
+                    for(auto* b:buttons)if(b->text()=="Go to 1")b->click();
+                    for(auto* b:buttons)
+                        if(b->text()=="Sync" && b->property("engaged").toBool())b->click();
+                    w->findChild<QSlider*>()->setValue(-100);
+                    return;
+                }
+                for(auto* l:w->findChildren<QLabel*>()){
+                    if(l->text().startsWith("STEP  3 / 7")){
+                        w->grab().save("native-local.png");
+                        for(auto* b:buttons)if(b->text().contains("▶")){b->click();break;}
+                        return;
+                    }
+                }
+            }else if(!ready){
+                int analyzed=0;
+                for(auto* b:buttons)if(b->text()=="Mark 1" && b->isEnabled())++analyzed;
+                if(analyzed==2)for(auto* b:buttons)if(b->text()=="Mark 1")b->click();
+            }
+        });
+        timer->start(200);
+    });
+}
+
 static void startupCheck() {
     if (qEnvironmentVariable("QT_QPA_PLATFORM")!="offscreen") return;
     auto* timer=new QTimer(qApp);
@@ -111,7 +170,7 @@ static void startupCheck() {
                                     w->findChild<QPushButton*>("resumeExercise")->click();
                                     if(tabs->currentIndex()!=0 || tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=4)
                                         qFatal("Could not reopen drill");
-                                    QCoreApplication::exit(0);
+                                    checkLocalGrids(w,tabs,exercises);
                                 });
                             });
                             return;
