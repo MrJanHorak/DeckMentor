@@ -166,6 +166,8 @@ Use **+ Set** to queue songs. Open **My set** to reorder them with the arrows, c
 
 On desktop, select **Practice → Double-time handoff** or **Pop to electronic cut**. Pause both decks and choose **Load pair** to load the tracks for that drill. Leave Sync and loops off and start at the tracks’ original speeds. The coach checks the selected pair and the launch at an eight-bar boundary. The cut exercise checks that the crossfader reaches B within one incoming beat. Use headphones and confirm the result by listening.
 
+![Native double-time lesson with Night Bus and Slipstream loaded](docs/native-open-format.png)
+
 
 
 In the browser choose **Practice**, select one of these drills and press **Load drill pair** with both decks paused. That button resets the mixer, loads the two practice songs and starts with the crossfader on A. Leave Sync and loops off. Start A and count eight bars.

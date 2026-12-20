@@ -39,7 +39,31 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
                     if(queue->currentIndex().row()!=1)qFatal("Wrong recommendation");
                     qInfo()<<"DeckMentor local grid checks passed";
                     timer->stop();
-                    QCoreApplication::exit(0);
+                    tabs->setCurrentIndex(4);
+                    auto* history=w->findChild<QListWidget*>("exerciseHistory");
+                    history->setCurrentRow(15);
+                    w->findChild<QPushButton*>("resumeExercise")->click();
+                    auto* guide=tabs->currentWidget();
+                    for(auto* b:guide->findChildren<QPushButton*>())
+                        if(b->text().contains("▶") && b->property("engaged").toBool())b->click();
+                    QTimer::singleShot(400,w,[w,tabs]{
+                        for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                            if(b->text()=="Load pair")b->click();
+                        auto* wait=new QTimer(w);
+                        QObject::connect(wait,&QTimer::timeout,w,[wait,w,tabs]{
+                            for(auto* l:w->findChildren<QLabel*>()){
+                                if(!l->text().contains("Night Bus") || !l->text().contains("Slipstream"))continue;
+                                auto* course=tabs->currentWidget()->findChild<QComboBox*>();
+                                if(!course || course->currentText()!="Double-time handoff")continue;
+                                w->grab().save("native-open-format.png");
+                                qInfo()<<"DeckMentor open-format pair loaded";
+                                wait->stop();
+                                QCoreApplication::exit(0);
+                                return;
+                            }
+                        });
+                        wait->start(200);
+                    });
                     return;
                 }
             }else if(ready==2){
