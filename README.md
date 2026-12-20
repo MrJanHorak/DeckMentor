@@ -52,7 +52,7 @@ Use **Progress** in the native app or **Review → Practice log** in the browser
 | 3 · Set building | Keep headroom, practise loops, vary the energy and record a mini-set. | Both |
 | 4 · Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Browser |
 | Your library | Mark two songs, launch on a phrase and hold a manual blend. | Native stage 4, browser stage 5 |
-| 6 · EQ and effects | Create space for a lead with echo, filtering and a midrange cut. | Browser |
+| EQ and effects | Create space for a lead with filtering, echo and a midrange cut. | Native stage 5, browser stage 6 |
 
 Set a weekly goal of one to seven days in **Progress** or **Review → Practice log**. Finish any exercise to count the day. Three completions on Tuesday still count as one day. The week starts on Monday in local time. The two editions store progress separately.
 
@@ -240,7 +240,7 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 2. Choose **Load pair** with both decks stopped. Allow analysis to finish, set both channel faders up, centre EQ and check the crossfader assignments. Follow the coach. PFL means headphone cue. The physical master and headphone volume controls require a listening check.
 3. Choose **Mix** to hide the panel and **F9** to restore it. The native Ear training option masks the panel readout. Use a waveform-free Mixxx layout to avoid seeing the main waveforms. **Set planner** accepts local files, practice tracks or the current A track. Drag to reorder, double-click to rate energy and select a practice target for a tempo comparison. Native Serato library browsing uses Mixxx’s supported reader. Keep automatic tag writing disabled, avoid explicit metadata export and back up your library first. No smart-crate conversion or Serato write-back is provided by DeckMentor.
 4. Select a recording folder under Preferences. Review displays the latest 300 events, including starts, crossfader endpoints, bass cuts and peaks. Stop recording, pause A, choose a recorded event and select **Cue replay on A**. Then press Play. Timing is approximate, especially at recording splits. Start a new recording for each practice attempt.
-5. The native profile defaults to ~/.deckmentor/ with a separate Mixxx library, a Practice folder and mentor.sqlite for local achievements, playlist and timeline. The coach observes control values on the UI thread every 60 ms. It can miss shorter events. Timing scores use the bundled practice files. The personal-track drill checks your chosen markers. Headroom checks are meter-based and do not assess sound quality. Listening and song selection are self-assessed.
+5. The native profile defaults to ~/.deckmentor/ with a separate Mixxx library, a Practice folder and mentor.sqlite for local achievements, playlist and timeline. The coach observes control values on the UI thread every 60 ms. It can miss shorter events. Timing scores use the bundled practice files or personal tracks with analysed grids and saved markers. Headroom checks are meter-based and do not assess sound quality. Listening and song selection are self-assessed.
 
 ### Mix two personal tracks on desktop
 
@@ -259,13 +259,17 @@ Open **USB** in the Guide. Pause both decks and stop recording, then enable **Is
 
 ![Native DDJ-SB USB input check](docs/native-usb.png)
 
+### Practise EQ and effects on desktop
+
+Choose **Practice → Make space for the lead** to rehearse a midrange and bass handover. Choose **Filter and echo control** to explore a four-beat loop and effects. Use Mix or the DDJ-SB for controls not shown in the Guide. The listening checks are self-assessed. Effects routing depends on your Mixxx setup.
+
 ### Review a desktop practice blend
 
 Load the included pair with the standard A/B fader assignments. Play both with channel faders up, crossfader near centre and both channels unmuted for at least two seconds. Finish the overlap by fading fully to one side or pausing a deck. Choose **Review** to see the latest score and launch its suggested drill.
 
 ![Native timing review with a Sync-assisted blend and a suggested manual beatmatching drill](docs/native-score.png)
 
-Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts and personal music. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
+Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks and personal tracks whose analysed grids have a saved beat-one marker. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts, loops and unmarked personal music. Personal scores are labelled “Marked personal grid”. Your marker confirms a starting beat, so check later beats by ear and correct the Mixxx grid if it drifts. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
 
 ### Use the native Party and Progress tabs
 
