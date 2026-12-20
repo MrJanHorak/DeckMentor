@@ -115,6 +115,9 @@ with sync_playwright() as p:
     page.click('#practiceSummary')
     assert page.locator('#practiceList h3').count()==5
     assert 'Foundations' in page.locator('#practiceList h3').first.inner_text()
+    assert '1 / 3 since Monday' in page.inner_text('#weekCount')
+    page.select_option('#weeklyGoal','1')
+    assert 'Goal met' in page.inner_text('#weekCount')
     assert '1 of 15' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')
@@ -258,6 +261,7 @@ with sync_playwright() as p:
     page.click('nav button:nth-child(4)')
     page.click('#practiceSummary')
     assert '1 logged' in page.locator('#practiceList').inner_text()
+    assert '1 / 1' in page.inner_text('#weekCount')
     page.click('#focus summary')
     assert '100%' in page.locator('#focus span').inner_text()
     page.click('.clearScores')
