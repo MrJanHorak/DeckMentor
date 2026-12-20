@@ -158,6 +158,9 @@ with sync_playwright() as p:
     grid=page.locator('.gridPanel').first
     page.evaluate('a.seek(2.814)')
     grid.locator('summary').click()
+    grid.locator('.findBeat').click()
+    assert page.evaluate('a.track.anchor==null')
+    page.evaluate('a.seek(2.814)')
     grid.locator('.markBeat').click()
     page.wait_for_function('a.track.anchor===2.814 && a.beats===0')
     grid.get_by_text('+10 ms').click()

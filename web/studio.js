@@ -47,7 +47,7 @@ class Deck{
    <div class="pads" role="group" aria-label="Hot cues and loops"></div>
    <details hidden class="gridPanel"><summary>Beat grid · 2 s zoom</summary>
    <canvas width="680" height="110" title="Pause and click a kick to centre it"></canvas>
-   <output></output><div class="row"><button class="markBeat">Set beat 1</button>
+   <output></output><div class="row"><button class="findBeat">Find beat 1</button><button class="markBeat">Set beat 1</button>
    <button data-move="-0.01">−10 ms</button><button data-move="0.01">+10 ms</button>
    <button class="clearBeat">Clear grid</button></div></details>`;
   this.find=s=>el.querySelector(s);
