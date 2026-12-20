@@ -85,7 +85,11 @@ Review estimates overlaps from deck playback and master fader settings. It skips
 
 For a steady blend of at least two seconds, **in time** shows the share of the overlap with tempos within 0.25 BPM and beats less than 0.09 beat apart. At 120 BPM that is about 45 ms. The other two percentages show time spent drifting in tempo or offset in phase. Percentages round independently. Half-time transitions, wide tempo changes and unmarked local tracks are unscored. The measurement uses deck clocks and faders. Listen back to judge phrasing, bass and sound quality.
 
-Open **Review → Timing trend** for the last eight scored blends and a suggested drill. Each blend counts equally. The trend includes Sync-assisted blends and shows how many used Sync. Only percentages and Sync status are stored for the trend in this browser. **Clear trend** removes these numbers and keeps your practice history.
+If a scored overlap contains a continuous stretch of tempo drift or beat offset lasting at least one second, select its timestamp in the score card. You’ll hear the longest such stretch with up to two seconds of lead-in. **Replay** still starts before the whole handover. Pause both decks first.
+
+![Recorded transition with a timestamp for replaying the longest tempo mismatch](docs/issues.png)
+
+Open **Review → Timing trend** for the last eight scored blends and a suggested drill. The average weights each blend equally. For coaching, a pattern in three of the last four scores takes priority. A problem counts when it accounts for at least a quarter of a blend and outweighs the other timing issue. Repeated tempo drift leads to **Beatmatch by ear**. Repeated offset leads to **Recover a mix**. The trend includes Sync-assisted blends and shows how many used Sync. Only percentages and Sync status are stored for the trend in this browser. **Clear trend** removes these numbers and keeps your practice history.
 
 ![Timing trend with a recommendation based on a Sync-assisted blend](docs/timing-trend.png)
 
@@ -176,6 +180,14 @@ The coach checks that B starts from the beginning with the fader left, within a 
 
 Use **+ Set** in the music library, then open **Party**. Pick a track from the queue, load it on a paused deck and press Play when ready. **Next** advances the selection only. You decide when to load, start and blend each track. If you reopen a set, use **Add music** to reselect any missing files.
 
+### Choose the next song
+
+With just one deck playing, open **Suggest a transition**. Choose **Hold**, **Build** or **Ease off** to target the current energy rating or one step above or below. The coach uses the playing deck’s live BPM, the original keys when available and your energy ratings. It favours small pitch changes and recognises half-time and double-time options. Check the suggestion in headphones, especially after changing pitch.
+
+The coach considers all available songs in **My set** with a BPM, including earlier entries. It skips the playing track and missing files. The first entry wins a tie. **Select** highlights the suggestion without loading a deck, reordering the set or starting playback.
+
+![Party mode suggesting Velvet Line to ease down from energy four to three](docs/suggestion.png)
+
 ![Party view showing 18 seconds left on A and Velvet Line queued on B](docs/party.png)
 
 The clocks account for tempo changes. An underline warns when a playing deck has 20 seconds or less remaining. An active loop shows **Loop** until you exit it. Playing decks cannot be reloaded. The lesson controls and Reset pair are hidden while this view is open.
@@ -197,10 +209,11 @@ Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Conn
 ### Check a controller before mixing
 
 1. Open **Control guide** and enable **Test controls without changing the mix**. Click **Check USB MIDI** and grant access if prompted.
-2. Move the crossfader, then turn each LOW knob. Check that the diagram highlights the matching control and the readout changes. An unmapped input means MIDI arrived but the browser has no action for it.
-3. Restore the physical knobs and faders to match the screen before closing the guide. Closing it restores live MIDI control. This test only isolates MIDI in DeckMentor. Physical output volume knobs can still affect your speakers or headphones.
+2. Follow the 13 prompts. Sweep the crossfader to both ends, then centre it. On A and then B, check Tempo, Filter, LOW and the channel fader, then press Play and headphone cue. The display shows the incoming MIDI number and range. Any mapped control can light up, but only the requested control advances the check.
+3. If a sweep stalls, check whether the range reached 4 or below and 123 or above. Return to 61–67 for centre, or to the bottom for a channel fader. **Restart check** clears the results. Disconnecting the tested input resets the check. These measurements only test incoming messages. They do not recalibrate the hardware or verify sound, LEDs or physical headphone routing.
+4. Restore the physical knobs and faders to match the screen before closing the guide. Closing it restores live MIDI control. This test only isolates MIDI in DeckMentor. Physical output volume knobs can still affect your speakers or headphones.
 
-![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
+![Simulated DDJ-SB input after all 13 checks with B headphone cue highlighted](docs/controller.png)
 
 Under **Review → Practice log**, open any of the 16 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
@@ -266,7 +279,7 @@ In **Progress**, choose a lesson or drill and select **Practise selected**. The 
 
 - `python tools/pack.py` produces dist/DeckMentor.html, dist/DeckMentor-source.zip and dist/DeckMentor-offline.zip using the standard library. Run `python tests/package.py` to verify the portable bundle. The source archive includes the overlay, lessons, music, tests, build scripts and license. The upstream source archive is fetched separately.
 - `python tools/music.py` with NumPy regenerates the original practice arrangements. Existing native practice files must match the packaged files for grading. Move older modified files somewhere safe before launching a new build.
-- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input and render test tones to check the filter response and echo delay. Run `node tests/downbeat.js`, `node tests/phrases.js`, `node tests/harmony.js`, `node tests/tempo.js`, `node tests/timing.js` and `node tests/review.js` for the coaching rules.
+- `python tests/content.py` validates resources, duration, phrase starts and lesson rules. `build/mentor-test` runs native simulated deck tests. `python tests/web.py` uses Playwright and Chromium with an intercepted local response to exercise the standalone build. Browser tests use synthetic MIDI input and render test tones to check the filter response and echo delay. Run `node tests/transitions.js`, `node tests/downbeat.js`, `node tests/phrases.js`, `node tests/harmony.js`, `node tests/tempo.js`, `node tests/timing.js` and `node tests/review.js` for the coaching rules.
 - Before release, test Windows 11 and macOS on actual original SB hardware. Verify LEDs, pad modes, jog, cue isolation, USB reconnect, Filter Fade, latency, 60-minute recording, replay offsets, disabled controller and profile isolation. Confirm personal music and Serato metadata remain untouched. Conduct the planned five beginner and two experienced DJ sessions and measure unaided first transitions within 15 minutes. Signing, notarization and publication are outstanding.
 
 ## License

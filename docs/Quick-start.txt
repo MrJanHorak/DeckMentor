@@ -9,6 +9,9 @@ DECKMENTOR    /    YOUR FIRST MIX
     Start with the on-screen controls, or close Serato, connect your
     original DDJ-SB over USB, then click Connect DDJ-SB. Allow MIDI
     access if prompted. The browser plays through its audio output.
+    In Control guide, turn on Test controls without changing the mix.
+    Follow the 13 prompts. Match the physical controls to the screen
+    before closing the guide. Test headphone routing separately.
     Leave Split cue off for speakers. It is for wired headphones only.
 
 3   Listen first
@@ -30,6 +33,8 @@ DECKMENTOR    /    YOUR FIRST MIX
     get much louder? Try the Bass swap drill. Save the recording before
     closing the tab. Select Reset pair to start again.
     Click a mint band in the Recording timeline to hear that moment.
+    A timestamp next to tempo drift or beat offset replays the longest
+    sustained problem with up to two seconds of lead-in.
     Open Timing trend for a drill based on your recent scored blends.
 
 6   Mix your own music
@@ -52,6 +57,8 @@ DECKMENTOR    /    YOUR FIRST MIX
     at low volume. Load a track on a paused deck. Next
     moves the selection only. Start each track yourself. Watch for
     the underlined countdown in the final 20 seconds.
+    While one deck plays, open Suggest a transition. Choose Hold,
+    Build or Ease off. Select highlights a track without loading it.
 
 9   Try a genre change
     Pause both decks. Open Practice, choose Double-time handoff and
