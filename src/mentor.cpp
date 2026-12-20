@@ -161,6 +161,55 @@ struct Mentor::Studio {
         put(group(d),"playposition",*target/current.duration);
         status->setText("Eight bars from beat one. Listen for the kick on the grid. If it drifts, correct the beat grid in Mix.");
     }
+    void editGrid(int d) {
+        const auto initial=deck(d);
+        if(initial.practice>=0 || !initial.grid || initial.play || initial.path.isEmpty()){
+            status->setText("Load a personal track with an analysed grid and pause it first.");
+            return;
+        }
+        const auto other=deck(1-d);
+        if(other.path==initial.path && other.play){
+            status->setText("Pause the same track on both decks before editing its grid.");
+            return;
+        }
+        QDialog dialog(ui);
+        dialog.setWindowTitle("Adjust beat grid · "+initial.name);
+        auto* layout=new QVBoxLayout(&dialog);
+        label(layout,"These controls edit Mixxx's beat grid for this track. Mixxx stores the grid in its library and may write metadata to the file if tag export is enabled. Back up your music first.");
+        label(layout,"Pause at a kick and align the nearest beat. Check again eight bars later. If it drifts, adjust BPM in small steps. Re-mark beat one after editing.");
+        auto* feedback=label(layout,"Choose an adjustment. Undo uses Mixxx's grid history.");
+        auto apply=[this,d,initial,feedback](const QString& key){
+            const auto current=deck(d);
+            const auto other=deck(1-d);
+            if(current.path!=initial.path || current.play || (other.path==current.path && other.play)){
+                feedback->setText("The track changed or is playing. Close this window and pause before editing.");
+                return;
+            }
+            auto player=core->getPlayerManager()->getPlayer(group(d));
+            auto track=player?player->getLoadedTrack():nullptr;
+            if(!track || !track->getBeats()){feedback->setText("No analysed beat grid available.");return;}
+            const auto before=track->getBeats();
+            put(group(d),key,1);
+            put(group(d),key,0);
+            const auto after=track->getBeats();
+            if(before==after){
+                feedback->setText("No change. The grid may be locked or this adjustment may not be supported.");
+                return;
+            }
+            for(auto& grid:grids)if(grid.path==initial.path)grid.path.clear();
+            feedback->setText("Grid updated in Mixxx. Check the result and re-mark beat one.");
+        };
+        button(layout,"Align nearest beat to playhead",[apply]{apply("beats_translate_curpos");});
+        auto* shift=row(layout);
+        button(shift,"Earlier",[apply]{apply("beats_translate_earlier");});
+        button(shift,"Later",[apply]{apply("beats_translate_later");});
+        auto* tempo=row(layout);
+        button(tempo,"BPM slightly slower",[apply]{apply("beats_adjust_slower");});
+        button(tempo,"BPM slightly faster",[apply]{apply("beats_adjust_faster");});
+        button(layout,"Undo last grid adjustment",[apply]{apply("beats_undo_adjustment");});
+        button(layout,"Close",[&dialog]{dialog.accept();});
+        dialog.exec();
+    }
     void reflectControls(const dm::Frame& frame) {
         for(int d=0;d<2;++d){
             const auto& state=d?frame.b:frame.a;
@@ -497,6 +546,8 @@ struct Mentor::Studio {
             diagram["sync"+side]=button(pads,"Sync",[this,g]{put(g,"sync_enabled",!value(g,"sync_enabled"));});
             diagram["play"+side+(d?" phrase":" count")]=button(pads,"▶  Ⅱ",[this,g]{put(g,"play",!value(g,"play"));});
         }
+        auto* editing=row(layout);
+        for(int d=0;d<2;++d)button(editing,d?"Edit B grid":"Edit A grid",[this,d]{editGrid(d);});
         fade->setRange(-100,100);
         fade->setAccessibleName("Crossfader");
         auto* strip=row(layout);

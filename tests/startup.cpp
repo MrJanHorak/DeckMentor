@@ -26,7 +26,7 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
         list->setCurrentRow(0);
         tabs->setCurrentIndex(0);
         auto* timer=new QTimer(w);
-        QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w]{
+        QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w,edited=false]() mutable {
             const auto buttons=tabs->currentWidget()->findChildren<QPushButton*>();
             int ready=0;
             for(auto* b:buttons)if(b->text()=="Go to 1" && b->isEnabled())++ready;
@@ -70,6 +70,28 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
             }else if(ready==2){
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(!l->text().startsWith("STEP  2 / 7"))continue;
+                    if(!edited){
+                        edited=true;
+                        timer->stop();
+                        QTimer::singleShot(150,w,[]{
+                            auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                            if(!dialog || !dialog->windowTitle().startsWith("Adjust beat grid"))qFatal("Grid editor missing");
+                            for(auto* b:dialog->findChildren<QPushButton*>())if(b->text()=="Earlier")b->click();
+                            bool changed=false;
+                            for(auto* label:dialog->findChildren<QLabel*>())
+                                changed |= label->text().startsWith("Grid updated");
+                            if(!changed)qFatal("Grid adjustment failed");
+                            for(auto* b:dialog->findChildren<QPushButton*>())if(b->text()=="Undo last grid adjustment")b->click();
+                            bool undone=false;
+                            for(auto* label:dialog->findChildren<QLabel*>())
+                                undone |= label->text().startsWith("Grid updated");
+                            if(!undone)qFatal("Grid undo failed");
+                            dialog->accept();
+                        });
+                        for(auto* b:buttons)if(b->text()=="Edit A grid")b->click();
+                        timer->start();
+                        return;
+                    }
                     bool checked=false;
                     for(auto* b:buttons){
                         if(b->text()=="Check +8" && b->isEnabled()){
