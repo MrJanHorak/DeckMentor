@@ -21,6 +21,7 @@ page=page.replace('@progress@',(root/'web/progress.js').read_text(encoding='utf8
 page=page.replace('@preflight@',(root/'web/preflight.js').read_text(encoding='utf8'))
 page=page.replace('@party@',(root/'web/party.js').read_text(encoding='utf8'))
 page=page.replace('@midi@',(root/'web/midi.js').read_text(encoding='utf8'))
+page=page.replace('@phrases@',(root/'web/phrases.js').read_text(encoding='utf8'))
 page=page.replace('@grid@',(root/'web/grid.js').read_text(encoding='utf8'))
 page=page.replace('@timing@',(root/'web/timing.js').read_text(encoding='utf8'))
 page=page.replace('@script@',(root/'web/studio.js').read_text(encoding='utf8'))

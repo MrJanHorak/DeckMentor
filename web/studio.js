@@ -39,6 +39,7 @@ class Deck{
   this.postEQ=tail;tail.connect(this.volume);
   el.innerHTML=`<div class="deckhead"><b>${names[i]}</b><h3></h3><small class="tempo"></small></div>
    <canvas width="680" height="128" title="Click to seek"></canvas>
+   <div hidden class="phrases"><div class="sectionStrip"></div><small class="sectionInfo"></small></div>
    <div class="disc" title="Use the nudge buttons to push or drag the beat"><span>0:00</span></div>
    <div class="row tempo"><small>−8%</small><input aria-label="Tempo ${names[i]}" type="range" min="-8" max="8" step=".01" value="0"><small>+8%</small></div>
    <div class="transport"><button class="cue">Cue</button><button class="play">▶︎ Play</button><button class="sync">Sync</button><button class="back">− Nudge</button><button class="loop">4 loop</button><button class="forward">+ Nudge</button></div>
@@ -50,6 +51,7 @@ class Deck{
    <button class="clearBeat">Clear grid</button></div></details>`;
   this.find=s=>el.querySelector(s);
   this.drawGrid=setupGrid(this);
+  this.drawPhrases=setupPhrases(this);
   this.slider=this.find('input');
   this.slider.oninput=()=>{this.unsync();this.speed(1+this.slider.value/100)};
   this.slider.ondblclick=()=>setRange(this.slider,0);
@@ -160,6 +162,7 @@ class Deck{
   if(!this.buffer)return;
   this.drawGrid();
   const t=this.time(), pos=t/this.buffer.duration;
+  this.drawPhrases(t);
   this.find('.disc').style.setProperty('--angle',t*180+'deg');
   this.find('.disc span').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   this.find('small.tempo').textContent=this.bpm?this.bpm.toFixed(1)+' BPM':'Set BPM';
