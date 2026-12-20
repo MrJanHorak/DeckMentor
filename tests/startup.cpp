@@ -95,7 +95,15 @@ static void startupCheck() {
                                     qInfo()<<"DeckMentor party checks passed";
                                     tabs->setCurrentIndex(4);
                                     auto* exercises=w->findChild<QListWidget*>("exerciseHistory");
-                                    if(!exercises || exercises->count()<5 ||
+                                    auto* goal=w->findChild<QSpinBox*>("weeklyGoal");
+                                    if(!goal || goal->value()!=3) qFatal("Missing weekly goal");
+                                    goal->setValue(1);
+                                    bool met=false;
+                                    for(auto* label:tabs->currentWidget()->findChildren<QLabel*>())
+                                        met |= label->text().contains("1 day · Goal met");
+                                    if(!met) qFatal("Weekly goal failed");
+                                    if(!exercises || exercises->count()!=13 ||
+                                            !exercises->item(12)->text().contains("Mix your own pair") ||
                                             !exercises->item(3)->text().contains("1 completed"))
                                         qFatal("Completion was not recorded");
                                     w->grab().save("native-progress.png");

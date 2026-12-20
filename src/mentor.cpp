@@ -541,6 +541,30 @@ struct Mentor::Studio {
     void progressTab(QVBoxLayout* layout) {
         auto* summary=label(layout);
         summary->setObjectName("accent");
+        auto* weekly=row(layout);
+        auto* week=new QLabel;
+        weekly->addWidget(week,1);
+        weekly->addWidget(new QLabel("Weekly goal"));
+        auto* days=new QSpinBox;
+        days->setObjectName("weeklyGoal");
+        days->setRange(1,7);
+        auto saved=query("SELECT days FROM goal WHERE id=1");
+        days->setValue(saved.next()?saved.value(0).toInt():3);
+        weekly->addWidget(days);
+        auto refresh=[this,days,week]{
+            const auto today=QDate::currentDate();
+            auto q=query("SELECT COUNT(DISTINCT date(completed,'localtime')) FROM progress "
+                         "WHERE date(completed,'localtime') BETWEEN ? AND ?",
+                         {today.addDays(1-today.dayOfWeek()).toString(Qt::ISODate),today.toString(Qt::ISODate)});
+            if(!q.next()) {week->setText("History unavailable");return;}
+            const int n=q.value(0).toInt();
+            week->setText(QString("Since Monday · %1 %2%3").arg(n).arg(n==1?"day":"days")
+                    .arg(n>=days->value()?" · Goal met":""));
+        };
+        QObject::connect(days,qOverload<int>(&QSpinBox::valueChanged),ui,[this,refresh](int value){
+            query("INSERT OR REPLACE INTO goal VALUES(1,?)",{value});
+            refresh();
+        });
         auto* exercises=new QListWidget;
         exercises->setObjectName("exerciseHistory");
         exercises->setAlternatingRowColors(true);
@@ -550,15 +574,17 @@ struct Mentor::Studio {
         });
         open->setObjectName("resumeExercise");
         QObject::connect(exercises,&QListWidget::itemActivated,open,[open]{open->click();});
-        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout](int page){
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout,refresh](int page){
             if (pages->widget(page)!=layout->parentWidget())return;
+            refresh();
             exercises->clear();
             int finished=0, next=-1;
             for(int id=0;id<courses.size();++id) {
                 auto q=query("SELECT count(*),date(max(completed),'localtime') FROM progress WHERE id=?",{id});
                 if(!q.next()){
                     summary->setText("Practice history unavailable");
-                    exercises->clear();
+                    refresh();
+            exercises->clear();
                     return;
                 }
                 const int count=q.value(0).toInt();
@@ -679,6 +705,7 @@ struct Mentor::Studio {
         if (!db.open()) status->setText(db.lastError().text());
         query("CREATE TABLE IF NOT EXISTS downbeats(path TEXT PRIMARY KEY, seconds REAL)");
         query("CREATE TABLE IF NOT EXISTS timing(note TEXT, drill INTEGER)");
+        query("CREATE TABLE IF NOT EXISTS goal(id INTEGER PRIMARY KEY, days INTEGER)");
         query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
         query("CREATE TABLE IF NOT EXISTS events(stamp TEXT, note TEXT, ms INTEGER, recording TEXT)");
         query("CREATE TABLE IF NOT EXISTS playlist(path TEXT, energy INTEGER)");
