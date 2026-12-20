@@ -16,3 +16,6 @@ for (const [a,b,expected] of [
  [deck(120,.99),deck(120,1.2),/early.*− Nudge/]
 ])assert.match(scope.timingAdvice(a,b).join(' '),expected);
 console.log('8 timing checks passed');
+const local=deck(120,1,true);
+local.track.anchor=0;
+assert.match(scope.timingAdvice(local,deck(120,1)).join(' '),/lined up/);

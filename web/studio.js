@@ -42,8 +42,14 @@ class Deck{
    <div class="disc" title="Use the nudge buttons to push or drag the beat"><span>0:00</span></div>
    <div class="row tempo"><small>−8%</small><input aria-label="Tempo ${names[i]}" type="range" min="-8" max="8" step=".01" value="0"><small>+8%</small></div>
    <div class="transport"><button class="cue">Cue</button><button class="play">▶︎ Play</button><button class="sync">Sync</button><button class="back">− Nudge</button><button class="loop">4 loop</button><button class="forward">+ Nudge</button></div>
-   <div class="pads" role="group" aria-label="Hot cues and loops"></div>`;
+   <div class="pads" role="group" aria-label="Hot cues and loops"></div>
+   <details hidden class="gridPanel"><summary>Beat grid · 2 s zoom</summary>
+   <canvas width="680" height="110" title="Pause and click a kick to centre it"></canvas>
+   <output></output><div class="row"><button class="markBeat">Set beat 1</button>
+   <button data-move="-0.01">−10 ms</button><button data-move="0.01">+10 ms</button>
+   <button class="clearBeat">Clear grid</button></div></details>`;
   this.find=s=>el.querySelector(s);
+  this.drawGrid=setupGrid(this);
   this.slider=this.find('input');
   this.slider.oninput=()=>{this.unsync();this.speed(1+this.slider.value/100)};
   this.slider.ondblclick=()=>setRange(this.slider,0);
@@ -56,7 +62,10 @@ class Deck{
    if(!this.buffer||!this.track.bpm)return say('Enter the track BPM for loops.');
    if(this.loop)return this.loopOff();
    const beat=60/this.track.bpm;
-   this.loop=Math.floor(this.time()/beat)*beat+4*beat;
+   const origin=this.track.anchor??0;
+   const start=origin+Math.floor((this.time()-origin)/beat+1e-9)*beat;
+   if(start<-.000001)return say('Move to the first grid beat before looping.');
+   this.loop=Math.max(0,start)+4*beat;
    if(this.loop>this.buffer.duration){this.loop=0;return say('Move earlier in the track to loop four beats.')}
    this.find('.loop').classList.add('lit');this.applyLoop();
   };
@@ -66,7 +75,7 @@ class Deck{
  }
  get other(){return decks[1-this.i]}
  get bpm(){return this.track?.bpm*this.rate||0}
- get beats(){return this.time()*(this.track?.bpm||0)/60}
+ get beats(){return (this.time()-(this.track?.anchor??0))*(this.track?.bpm||0)/60}
  time(){
   const raw=this.offset+(this.source?(ctx.currentTime-this.start)*this.rate:0);
   return this.loop && raw>=this.loop?this.loop-240/this.track.bpm+(raw-this.loop)%(240/this.track.bpm):raw;
@@ -84,6 +93,7 @@ class Deck{
    if(token!==this.version||this.source)return;
    this.loopOff();this.unsync();this.other.unsync();this.offset=0;this.id=id;this.track=track;this.buffer=buf;
    this.find('h3').textContent=track.name;
+   if(track.anchor>=buf.duration)track.anchor=null;
    loadPads(this);
    if(tab===4)say('Loaded '+track.name+' on '+names[this.i]+'. Check the faders before pressing Play.');
    setRange(this.slider,0);this.level();
@@ -148,6 +158,7 @@ class Deck{
  }
  draw(){
   if(!this.buffer)return;
+  this.drawGrid();
   const t=this.time(), pos=t/this.buffer.duration;
   this.find('.disc').style.setProperty('--angle',t*180+'deg');
   this.find('.disc span').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -209,7 +220,7 @@ function library(){
 }
 $('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
-const targets={pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
+const targets={halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
@@ -260,7 +271,7 @@ function switchTo(n){
   !$('#download').hidden?(count?count+' blend'+(count===1?'':'s')+' detected. Pause both decks to replay.':
   'No sustained blend detected. Try playing both tracks with the crossfader near centre.') :
   'Record a mix to revisit your transitions.';
- if(n===3)practiceLog.render();
+ if(n===3){practiceLog.render();timingHistory.render()}
  if(n<2){
   if(mode.selectedIndex===3)mode.selectedIndex=0;
   menu.replaceChildren();
@@ -318,7 +329,7 @@ function judge(now){
    if(missed)feedback='Missed the boundary. Cue B and retry after bar 8.';
   }
   if(courses[menu.value].pair){
-   const [result,tip]=checkHandoff(courses[menu.value].pair);
+   const [result,tip]=checkHandoff(courses[menu.value].pair,dt);
    if(result!==null)tests[rule()]=result;
    feedback=tip;
   }

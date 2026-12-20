@@ -60,7 +60,15 @@ On the browser decks, Cue returns to the beginning, Nudge shifts by 25 ms and th
 
 ![Transition review with track names, blend duration, Sync status and a replay button](docs/review.png)
 
-Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Only included tracks have verified beat timing. Use the session timeline to revisit other moments, including quick cuts.
+Review estimates overlaps from deck playback and master fader settings. It skips overlaps shorter than 0.6 seconds and decks routed only to headphone cue. It samples while the tab is active. A silent passage can still count if both faders are up. Included tracks have verified beat timing. Imported tracks use your manual grid when present. Use the session timeline to revisit other moments, including quick cuts.
+
+### Read your timing score
+
+For a steady blend of at least two seconds, **in time** shows the share of the overlap with tempos within 0.25 BPM and beats less than 0.09 beat apart. At 120 BPM that is about 45 ms. The other two percentages show time spent drifting in tempo or offset in phase. Percentages round independently. Half-time transitions, wide tempo changes and unmarked local tracks are unscored. The measurement uses deck clocks and faders. Listen back to judge phrasing, bass and sound quality.
+
+Open **Review → Timing trend** for the last eight scored blends and a suggested drill. Each blend counts equally. The trend includes Sync-assisted blends and shows how many used Sync. Only percentages and Sync status are stored for the trend in this browser. **Clear trend** removes these numbers and keeps your practice history.
+
+![Timing trend with a recommendation based on a Sync-assisted blend](docs/timing-trend.png)
 
 ## Practise beatmatching
 
@@ -78,7 +86,18 @@ The tip compares playback positions against the included beat grids. It cannot h
 
 **Music** accepts formats your browser can decode. **Add music** automatically estimates the tempo of each imported song on your device. Check the estimate before using Sync. Select **½** or **2×** if you count the pulse at half or double speed. Edit the BPM field for a manual correction. Saved set entries retain the corrected tempo.
 
-The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start and changes playback speed and pitch. For intros with silence, correct the timing with nudges. Use the native mixer for library analysis and adjustable grids. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
+The estimator analyses up to 60 seconds around the middle of a track. It searches 70–190 BPM and needs at least eight seconds of audio. Quiet, syncopated or changing-tempo music may need manual entry. The estimate does not establish where beat one falls. Sync assumes beat one at the start until you set a manual grid. It changes playback speed and pitch. Included files are 32 bars each, four beats to a bar and a fill every eight bars. For a genre change try Night Bus (85 BPM) into Slipstream (170 BPM). Count two fast beats for each slow beat. Keep Sync off.
+
+### Correct a local beat grid
+
+1. Load your track, check the BPM and pause it on both decks. Seek near a clear first beat of a bar.
+2. Open **Beat grid · 2 s zoom** under the pads. Click the start of the kick in the waveform to move it to the white centre line. Press **Set beat 1**.
+3. Use **−10 ms** or **+10 ms** to shift the grid. Gold lines mark the start of each bar and green lines show the other beats. Jump forward several bars. If the grid drifts, correct the BPM in the library.
+4. Check the mix by ear. The grid assumes a steady 4/4 beat. It can drift on live drums or songs that change speed. **Clear grid** removes the anchor and stops timing scores for this track.
+
+![Zoomed local waveform with an editable downbeat marker](docs/grid.png)
+
+The studio saves the marker and tempo in browser storage using the file name, size and modification time. Reselect the same file after reopening. Both decks share the marker. Editing it releases Sync and turns off active loops on that track. Hot cues and saved loops keep their original positions. Practice-track grading still uses the included practice audio.
 
 ### Check the key before blending
 
@@ -107,7 +126,10 @@ In the browser choose **Practice**, select one of these drills and press **Load 
 | Drill | Transition | What to listen for |
 | --- | --- | --- |
 | Double-time handoff | Night Bus (85 BPM) → Slipstream (170 BPM) | Start B on the next beat one. Centre the fader. Listen for two fast beats per slow beat before fading right. |
+| Half-time bass swap | Slipstream (170 BPM) → Night Bus (85 BPM) | Cut B’s bass before launching. Hold a shared pulse for four slow beats with the fader centred, then swap the basslines and finish on B. |
 | Pop to electronic cut | Soft Focus (104 BPM) → Voltage (128 BPM) | Start B on the next beat one. Move fully right within one incoming beat so the different tempos barely overlap. |
+
+For **Half-time bass swap**, listen for each slow kick landing with a fast beat. The counter resets if you lose alignment, raise B’s LOW too soon or leave the centre. Nudge B and listen again. The drill uses the included tracks and checks timing against the faster beat. A shared pulse in a recording links back to this drill.
 
 The coach checks that B starts from the beginning with the fader left, within a quarter beat of an eight-bar boundary on A. If you miss, press **Cue** on B, return the fader left and wait for the next phrase. Use **Load drill pair** to start over. Finish with the listening check to log the exercise.
 
@@ -141,7 +163,7 @@ Close Serato and other MIDI apps. Connect the original DDJ-SB by USB, click Conn
 
 ![Simulated DDJ-SB input showing deck B Low EQ and the received MIDI value](docs/controller.png)
 
-Under **Review → Practice log**, open any of the 13 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
+Under **Review → Practice log**, open any of the 14 exercises to try it again. Look for **Try next** to find the first unfinished exercise. The log saves completion counts and the most recent date in this browser when storage is available. Older checkmarks have no date or count. Local tracks and session history stay in memory and are cleared when you close the tab. Recordings use the browser’s MediaRecorder codec. Long sessions and large decoded tracks use additional memory.
 
 ## Native desktop build
 

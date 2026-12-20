@@ -14,8 +14,8 @@ function timingAdvice(a,b){
   return ['B is '+Math.abs(gap).toFixed(2)+' BPM '+(gap>0?'faster':'slower'),
    (gap>0?'Slow B down':'Speed B up')+' toward '+a.bpm.toFixed(2)+' BPM before nudging.'];
  }
- if(a.track.file || b.track.file)
-  return ['Tempos close','Listen for two separate kicks. Local tracks have no verified beat grid here.'];
+ if((a.track.file && a.track.anchor==null) || (b.track.file && b.track.anchor==null))
+  return ['Tempos close','Listen for two separate kicks. There is no verified grid yet. Open Beat grid and set beat 1.'];
  const beats=b.beats-a.beats;
  const offset=beats-Math.round(beats);
  if(Math.abs(offset)<.09)

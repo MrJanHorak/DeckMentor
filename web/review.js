@@ -20,7 +20,8 @@ function blendTracker(report){
   active.last=at;
   active.duration+=dt;
   active.assisted ||= !!(a.lock || b.lock);
-  if(a.track.file || b.track.file || !a.bpm || !b.bpm){
+  active.manualGrid ||= !!(a.track.file || b.track.file);
+  if((a.track.file && a.track.anchor==null) || (b.track.file && b.track.anchor==null) || !a.bpm || !b.bpm){
    active.unverified+=dt;
   }else if(Math.abs(Math.abs(Math.log2(a.bpm/b.bpm))-1)<=Math.log2(1.025)){
    active.shared+=dt;
@@ -38,7 +39,7 @@ function blendTracker(report){
 }
 
 function blendTip(result){
- if(result.unverified)return ['Listen by ear','Listen for a double kick. The local tracks have no verified beat grid.'];
+ if(result.unverified)return ['Listen by ear','Listen for a double kick. Mark beat one on each local track for timing scores.'];
  if(result.shared>=result.duration/2)return ['Shared pulse','Listen for two fast beats against each slow beat.'];
  if(result.wide>=result.duration/2)return ['Tempo change','Listen for a clean change on the first beat of a phrase.'];
  if(result.drift>=result.duration/4)return ['Check tempo','Do the kicks move apart? Match speed with the tempo slider before nudging.'];
@@ -60,6 +61,77 @@ function replayMoment(at){
  });
 }
 
+// Measure time on the grid, without assigning a quality grade to creative cuts.
+function timingScore(result){
+ if(result.duration<2 || result.unverified || result.wide || result.shared)return null;
+ return {
+  aligned:Math.round(100*result.aligned/result.duration),
+  drift:Math.round(100*result.drift/result.duration),
+  offset:Math.round(100*result.offset/result.duration),
+  assisted:result.assisted
+ };
+}
+
+function recommendation(scores){
+ const mean=field=>Math.round(scores.reduce((sum,x)=>sum+x[field],0)/scores.length);
+ if(mean('aligned')<80){
+  return mean('drift')>=mean('offset')?
+   ['Beatmatch by ear','Speed differences cost you the most time. Match the tempo before nudging.']:
+   ['Recover a mix','The speeds were close but the kicks were apart. Practise correcting the offset.'];
+ }
+ if(scores.some(x=>x.assisted))return ['Beatmatch by ear','Try the same handover with Sync off.'];
+ return ['Phrase launch','Your beats stayed close. Try landing the next track on beat one.'];
+}
+
+function openDrill(name){
+ document.querySelector('#review audio').pause();
+ switchTo(1);
+ menu.value=String(courses.findIndex(c=>c.name===name));
+ restart();
+}
+
+const timingHistory=(()=>{
+ const key='deckmentor-timing-v1';
+ let scores=[];
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(saved))scores=saved.filter(x=>x && typeof x.assisted==='boolean' &&
+   ['aligned','drift','offset'].every(k=>Number.isInteger(x[k]) && x[k]>=0 && x[k]<=100)).slice(-8);
+ }catch{}
+ function add(score){
+  scores=[...scores,score].slice(-8);
+  try{localStorage.setItem(key,JSON.stringify(scores))}catch{}
+ }
+ function render(){
+  const box=document.querySelector('#focus');
+  box.hidden=!scores.length;
+  if(!scores.length)return;
+  const [name,reason]=recommendation(scores);
+  const average=Math.round(scores.reduce((total,x)=>total+x.aligned,0)/scores.length);
+  box.querySelector('summary').textContent='Timing trend · '+average+'% in time';
+  box.querySelector('small').textContent=scores.length+' scored · '+scores.filter(x=>x.assisted).length+' with Sync · oldest first';
+  box.querySelector('p').textContent=reason;
+  const bars=box.querySelector('div');
+  bars.replaceChildren();
+  for(const score of scores){
+   const bar=document.createElement('span');
+   bar.textContent=score.aligned+'%';
+   bar.style.setProperty('--amount',score.aligned+'%');
+   bar.title=score.assisted?'Sync used':'Manual';
+   bars.append(bar);
+  }
+  const button=box.querySelector('button');
+  button.textContent='Practise · '+name;
+  button.onclick=()=>openDrill(name);
+  box.querySelector('.clearScores').onclick=()=>{
+   scores=[];
+   try{localStorage.removeItem(key)}catch{}
+   render();
+  };
+ }
+ return {add,render};
+})();
+
 function showBlend(result){
  const [title,tip]=blendTip(result);
  const card=document.createElement('article');
@@ -73,24 +145,32 @@ function showBlend(result){
  const t=Math.floor(result.start);
  replay.textContent='▶ Replay '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
  replay.onclick=()=>replayMoment(result.start);
+ const score=timingScore(result);
  const length=document.createElement('small');
- length.textContent=result.duration.toFixed(1)+' s'+(result.assisted?' · Sync used':'');
+ length.textContent=result.duration.toFixed(1)+' s'+(result.assisted?' · Sync used':'')+(score&&result.manualGrid?' · Manual grid':'');
  const row=document.createElement('div');
  row.className='spread';
  row.append(replay,length);
- card.append(heading,tracks,detail,row);
- const drill=title==='Beats together'?'Bass swap':
+ card.append(heading,tracks);
+ if(score){
+  timingHistory.add(score);
+  const value=document.createElement('div');
+  value.className='score';
+  value.textContent=score.aligned+'% in time';
+  const breakdown=document.createElement('small');
+  breakdown.textContent=score.drift+'% tempo drift · '+score.offset+'% beat offset';
+  card.append(value,breakdown);
+ }
+ card.append(detail,row);
+ const drill=title==='Shared pulse'?'Half-time bass swap':
+  title==='Tempo change'?'Pop to electronic cut':
+  title==='Beats together'?'Bass swap':
   (title==='Check timing'||title==='Check tempo')?'Beatmatch by ear':null;
  if(drill){
   const practice=document.createElement('button');
   practice.textContent='Practise · '+drill;
   practice.className='drill';
-  practice.onclick=()=>{
-   document.querySelector('#review audio').pause();
-   switchTo(1);
-   menu.value=String(courses.findIndex(c=>c.name===drill));
-   restart();
-  };
+  practice.onclick=()=>openDrill(drill);
   card.append(practice);
  }
  document.querySelector('#blends').append(card);

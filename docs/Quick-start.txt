@@ -29,6 +29,7 @@ DECKMENTOR    /    YOUR FIRST MIX
     to hear the lead-in to your transition. Did the bass disappear or
     get much louder? Try the Bass swap drill. Save the recording before
     closing the tab. Select Reset pair to start again.
+    Open Timing trend for a drill based on your recent scored blends.
 
 6   Mix your own music
     Use Add music and check the BPM estimate. Edit it or use the half
@@ -36,6 +37,8 @@ DECKMENTOR    /    YOUR FIRST MIX
     by ear and choose a correction if necessary. Use + Set
     to plan the order. The browser needs you to reselect personal audio
     files after you reopen it. Music stays on your device.
+    Pause a local track. Open Beat grid below the pads, select the
+    first kick of a bar and choose Set beat 1. Check later kicks too.
 
 7   Prepare the next transition
     Press an empty pad to mark a kick. Press it again to jump back.
@@ -51,7 +54,8 @@ DECKMENTOR    /    YOUR FIRST MIX
 9   Try a genre change
     Pause both decks. Open Practice, choose Double-time handoff and
     press Load drill pair. Listen for two fast beats per slow beat.
-    Next try Pop to electronic cut for a much quicker switch.
+    Reverse the transition with Half-time bass swap. Use Pop to
+    electronic cut for a much quicker switch.
 
 The browser uses a subset of the original DDJ-SB controls. A native
 Mixxx-based build is in development for separate stereo headphone and

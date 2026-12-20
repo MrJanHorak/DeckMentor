@@ -130,6 +130,7 @@ function tempoControls(row,track){
    }
   }
   track.bpm=Math.round(value*10)/10;
+  if(track.anchor!=null && !saveGrid(track))say('Grid tempo changes apply to this tab only.');
   track.analysis='Manual BPM';
   input.value=track.bpm;
   track.refreshTempo();
