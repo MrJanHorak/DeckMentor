@@ -18,7 +18,7 @@ function log(text){
 }
 function setRange(el,v){el.value=v;el.oninput()}
 function mixer(){
- for (const [key,label,min,max,v] of [['high','HI',-24,24,0],['mid','MID',-24,24,0],['low','LOW',-30,30,0],['gain','VOL',0,100,90]]){
+ for (const [key,label,min,max,v] of [['high','HI',-24,24,0],['mid','MID',-24,24,0],['low','LOW',-30,30,0],['filter','FILTER',-100,100,0],['echo','ECHO',0,40,0],['gain','VOL',0,100,90]]){
   const input=i=>`<input type="range" aria-label="${names[i]} ${label}" id="${key}${i}" min="${min}" max="${max}" value="${v}">`;
   $('#knobs').insertAdjacentHTML('beforeend',`<div class="row">${input(0)}<small>${label}</small>${input(1)}</div>`);
  }
@@ -37,6 +37,7 @@ class Deck{
    control.oninput=()=>node.gain.setTargetAtTime(control.value>0?6*control.value/control.max:+control.value,ctx.currentTime,.015);
    control.ondblclick=()=>setRange(control,0);
   }
+  tail=channelEffects(ctx,tail,$('#filter'+i),$('#echo'+i));
   this.postEQ=tail;tail.connect(this.volume);
   el.innerHTML=`<div class="deckhead"><b>${names[i]}</b><h3></h3><small class="tempo"></small></div>
    <canvas width="680" height="128" title="Click to seek"></canvas>
@@ -47,7 +48,7 @@ class Deck{
    <div class="pads" role="group" aria-label="Hot cues and loops"></div>
    <details hidden class="gridPanel"><summary>Beat grid · 2 s zoom</summary>
    <canvas width="680" height="110" title="Pause and click a kick to centre it"></canvas>
-   <output></output><div class="row"><button class="markBeat">Set beat 1</button>
+   <output></output><div class="row"><button class="findBeat">Find beat 1</button><button class="markBeat">Set beat 1</button>
    <button data-move="-0.01">−10 ms</button><button data-move="0.01">+10 ms</button>
    <button class="clearBeat">Clear grid</button></div></details>`;
   this.find=s=>el.querySelector(s);
@@ -192,7 +193,7 @@ cross.ondblclick=()=>setRange(cross,0);
 function reset(pair=[0,1]){
  decks.forEach((d,i)=>{
   d.pause();d.unsync();d.load(pair[i]);
-  for (const key of ['low','mid','high','gain']) setRange($('#'+key+i),key==='gain'?90:0);
+  for (const key of ['low','mid','high','filter','echo','gain']) setRange($('#'+key+i),key==='gain'?90:0);
  });
  setRange(cross,0);restart();say('Pair reset. Start with the crossfader on A.');
 }
@@ -227,7 +228,7 @@ function library(){
 }
 $('#files').onchange=e=>{for(const file of e.target.files)setPlanner.attach(file);library();setPlanner.render();e.target.value=''};
 const steps=()=>courses[menu.value]?.steps||[], rule=()=>steps()[step]?.[0];
-const targets={localCue:'#cross',localLaunch:'.deck:last-child .play',localHold:'#cross',localFinish:'#cross',halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
+const targets={leadStart:'.deck .play',echoOn:'#echo0',echoOff:'#echo0',thinB:'#filter1',dipMid:'#mid0',openB:'#filter1',restoreA:'#mid0',localCue:'#cross',localLaunch:'.deck:last-child .play',localHold:'#cross',localFinish:'#cross',halfPulse:'#cross',pair:'#drillPair',launch:'.deck:last-child .play',cut:'.deck:last-child .play',left:'#cross',right:'#cross',middle:'#cross',playA:'.deck .play',playB:'.deck:last-child .play',lowA:'#low0',lowB:'#low1',bassB:'#low1',syncB:'.deck:last-child .sync',tempo:'.deck:last-child input',phrase:'.deck:last-child .play',loop:'.deck .loop',record:'#rec',stop:'#rec'};
 function show(){
  const current=steps()[step], done=!current;
  $('#title').textContent=tab===4?'Party mode':tab===2?'Free mix':tab===3?'Review your mix':courses[menu.value]?.name;
@@ -327,7 +328,15 @@ function judge(now){
  if(tab<2&&rule()&&now-since>350){
   const lowA=+$('#low0').value,lowB=+$('#low1').value;
   const recording=recorder?.state==='recording';
-  const tests={pflB:b.pfl,left:cross.value<-90,right:both&&cross.value>90,middle:both&&mid,playA:a.source,playB:both,
+  const tests={
+    leadStart:a.source&&!b.source&&cross.value<-90,
+    echoOn:a.source&&cross.value<-90&&+$('#echo0').value>=20,
+    echoOff:a.source&&+$('#echo0').value===0,
+    thinB:a.source&&+$('#filter1').value>=40,
+    dipMid:both&&mid&&+$('#mid0').value<=-9,
+    openB:both&&lowA<=-24&&Math.abs($('#filter1').value)<=3,
+    restoreA:b.source&&cross.value>90&&Math.abs($('#mid0').value)<=2&&Math.abs(lowA)<=2,
+    pflB:b.pfl,left:cross.value<-90,right:both&&cross.value>90,middle:both&&mid,playA:a.source,playB:both,
     syncB:a.source&&b.lock,lowA:both&&lowA<=-24,lowB:lowB<=-24,bassB:both&&Math.abs(lowB)<=2,
     both:both&&mid,manual:both&&!a.lock&&!b.lock,tempo:matched&&!a.lock&&!b.lock,
     loop:a.source&&a.loop,record:recording,stop:!recording};
@@ -361,6 +370,10 @@ function judge(now){
    const [result,tip]=checkPersonal(dt);
    tests[rule()]=result;
    feedback=tip;
+  }
+  if(courses[menu.value].effects && (a.id!==0 || b.id!==1)){
+   tests[rule()]=false;
+   feedback='Use Reset pair to load Glass Arcade and Velvet Line.';
   }
   $('#feedback').textContent=feedback;
   if(tests[rule()])advance();

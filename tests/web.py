@@ -63,6 +63,9 @@ with sync_playwright() as p:
     assert 'Deck B · Pad 1' in page.locator('#midiEvent').inner_text()
     page.evaluate('sb.onmidimessage({data:[177,15,0]})')
     assert 'B1 0F 00' in page.locator('#midiEvent').inner_text()
+    page.evaluate('sb.onmidimessage({data:[182,23,0]})')
+    assert 'Filter' in page.inner_text('#midiEvent')
+    assert page.input_value('#filter0')=='0'
     page.locator('#explorer').screenshot(path='/tmp/controller.png')
     page.evaluate('sb.onmidimessage({data:[177,88,45]})')
     assert 'Unmapped' in page.locator('#midiEvent').inner_text()
@@ -113,9 +116,12 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#msg').innerText.includes('selected time')")
     page.evaluate("document.querySelector('audio').pause()")
     page.click('#practiceSummary')
-    assert page.locator('#practiceList h3').count()==5
+    assert page.locator('#practiceList h3').count()==6
     assert 'Foundations' in page.locator('#practiceList h3').first.inner_text()
-    assert '1 of 15' in page.locator('#practiceSummary').inner_text()
+    assert '1 / 3 since Monday' in page.inner_text('#weekCount')
+    page.select_option('#weeklyGoal','1')
+    assert 'Goal met' in page.inner_text('#weekCount')
+    assert '1 of 16' in page.locator('#practiceSummary').inner_text()
     assert '1 logged' in page.locator('#practiceList').inner_text()
     page.click('#practiceSummary')
     page.click('#blends .drill')
@@ -155,6 +161,9 @@ with sync_playwright() as p:
     grid=page.locator('.gridPanel').first
     page.evaluate('a.seek(2.814)')
     grid.locator('summary').click()
+    grid.locator('.findBeat').click()
+    assert page.evaluate('a.track.anchor==null')
+    page.evaluate('a.seek(2.814)')
     grid.locator('.markBeat').click()
     page.wait_for_function('a.track.anchor===2.814 && a.beats===0')
     grid.get_by_text('+10 ms').click()
@@ -258,6 +267,7 @@ with sync_playwright() as p:
     page.click('nav button:nth-child(4)')
     page.click('#practiceSummary')
     assert '1 logged' in page.locator('#practiceList').inner_text()
+    assert '1 / 1' in page.inner_text('#weekCount')
     page.click('#focus summary')
     assert '100%' in page.locator('#focus span').inner_text()
     page.click('.clearScores')
@@ -332,10 +342,52 @@ with sync_playwright() as p:
     assert page.locator('#step').inner_text()=='Complete'
     page.evaluate('a.pause();b.pause()')
     page.click('#next')
+    assert page.inner_text('#title')=='Space for the lead'
+    page.evaluate('reset();setRange(cross,-100)')
+    page.wait_for_function('a.id===0 && b.id===1 && a.buffer && b.buffer')
+    do(0,'a.play()')
+    do(1,'setRange($("#echo0"),20)')
+    do(2,'setRange($("#echo0"),0)')
+    do(3,'midi({data:[182,24,100]})')
+    do(4,'b.sync()')
+    do(5,'b.play()')
+    do(6,'setRange(cross,0)')
+    page.screenshot(path='/tmp/lead.png')
+    do(7,'setRange($("#mid0"),-12)')
+    do(8,'setRange($("#low0"),-30)')
+    do(9,'midi({data:[182,24,64]})')
+    do(10,'setRange(cross,100)')
+    do(11,'setRange($("#low0"),0);setRange($("#mid0"),0)')
+    page.click('#next')
+    page.evaluate('a.pause();b.pause()')
+    page.click('#next')
     assert page.locator('#practice').get_attribute('open') is not None
     page.click('nav button:nth-child(3)')
     page.set_viewport_size({'width':1100,'height':800})
     assert page.evaluate('document.body.scrollWidth<=1100')
+    # Render the actual channel graph so the controls must change the sound.
+    levels=page.evaluate("""async()=>{
+      async function render(hz,value,repeat=0){
+        const c=new OfflineAudioContext(1,24000,48000);
+        const tone=c.createOscillator();
+        tone.frequency.value=hz;
+        const filter=document.createElement('input'),echo=document.createElement('input');
+        filter.value=value;
+        channelEffects(c,tone,filter,echo).connect(c.destination);
+        echo.value=repeat;
+        echo.oninput();
+        tone.start(.1);
+        tone.stop(.2);
+        const wave=(await c.startRendering()).getChannelData(0);
+        const peak=at=>Math.max(...wave.slice(at,at+1200));
+        return [peak(6500),peak(18500)];
+      }
+      return Promise.all([render(80,0,30),render(80,100),render(8000,-100),
+                          render(8000,100),render(80,-100)]);
+    }""")
+    assert levels[0][0]>.99 and .29<levels[0][1]<.31,levels
+    assert levels[1][0]<.01 and levels[2][0]<.01,levels
+    assert levels[3][0]>.7 and levels[4][0]>.7,levels
     assert not errors,errors
     browser.close()
     print('Browser tests passed')

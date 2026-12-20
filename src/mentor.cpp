@@ -1,5 +1,7 @@
 #include "mentor.h"
 #include "coach.h"
+#include "phrases.h"
+#include "track/beats.h"
 #include "party.h"
 #include "timing.h"
 #include "track/keyutils.h"
@@ -87,6 +89,88 @@ struct Mentor::Studio {
         value(g,key);
         controls[g+key]->set(v);
     }
+    struct Grid {
+        QString path;
+        mixxx::BeatsPointer source;
+        double duration=0;
+        dm::PhraseMap map;
+    } grids[2];
+    QProgressBar* sections[2];
+    QPushButton *anchor[2], *jump[2];
+    void mapTrack(int d,dm::Deck& result,const mixxx::BeatsPointer& beats) {
+        auto& grid=grids[d];
+        if(grid.path!=result.path || grid.source!=beats || grid.duration!=result.duration){
+            grid={result.path,beats,result.duration,{}};
+            auto& map=grid.map;
+            if(result.practice>=0 && result.duration>0){
+                for(int i=0;i<128;++i)map.beats.push_back(i*result.duration/128);
+                map.marked=true;
+            }else if(beats && beats->getSampleRate().isValid()){
+                const double rate=beats->getSampleRate().value();
+                auto it=beats->iteratorFrom(mixxx::audio::kStartFramePos);
+                for(int i=0;i<200000 && it!=beats->cend();++i,++it){
+                    if(!it->isValid())break;
+                    const double t=it->value()/rate;
+                    if(t>=result.duration || (!map.beats.empty() && t<=map.beats.back()))break;
+                    map.beats.push_back(t);
+                }
+                auto q=query("SELECT seconds FROM downbeats WHERE path=?",{grid.path});
+                if(q.next() && map.beats.size()>=2){
+                    double at=q.value(0).toDouble();
+                    int nearest=map.nearest(at);
+                    if(std::abs(map.beats[nearest]-at)<.15){
+                        map.origin=nearest;
+                        map.marked=true;
+                    }
+                }
+            }
+        }
+        const auto& map=grid.map;
+        if(map.beats.size()<2)return;
+        result.grid=true;
+        result.marked=map.marked;
+        result.beats=map.count(result.position*result.duration);
+    }
+    void cueGrid(int d,bool markBeat) {
+        auto current=deck(d);
+        if(current.play || !current.grid)return;
+        auto& grid=grids[d];
+        if(markBeat){
+            if(current.practice>=0)return;
+            const auto& map=grid.map;
+            const int n=map.nearest(current.position*current.duration);
+            if(!query("INSERT OR REPLACE INTO downbeats VALUES(?,?)",{current.path,map.beats[n]}).isActive())return;
+            for(auto& other:grids)if(other.path==current.path)other.path.clear();
+            status->setText("Beat one saved in DeckMentor. Check the phrasing by ear.");
+        }else if(current.marked){
+            put(group(d),"playposition",grid.map.beats[grid.map.origin]/current.duration);
+        }
+    }
+    void reflectControls(const dm::Frame& frame) {
+        for(int d=0;d<2;++d){
+            const auto& state=d?frame.b:frame.a;
+            const QString side=d?"B":"A";
+            sections[d]->setVisible(help->currentIndex()!=2);
+            sections[d]->setValue(state.grid && state.beats>=0?int(state.beats)%32+1:0);
+            sections[d]->setFormat(!state.grid?"No beat grid":!state.marked?"Estimated · mark beat 1":dm::phraseText(state.beats));
+            anchor[d]->setEnabled(state.grid && !state.play && state.practice<0);
+            jump[d]->setEnabled(state.marked && !state.play);
+            auto light=[this](const QString& key,bool active){
+                auto* control=diagram.value(key);
+                if(control->property("engaged").toBool()==active)return;
+                control->setProperty("engaged",active);
+                control->style()->unpolish(control);
+                control->style()->polish(control);
+                control->update();
+            };
+            light("play"+side+(d?" phrase":" count"),state.play);
+            light("sync"+side,state.sync);
+            light("pfl"+side,state.pfl);
+            light("low"+side,state.bass<.16);
+            light("bass"+side,std::abs(state.bass-1)<.05);
+        }
+    }
+
     dm::Deck deck(int d) {
         dm::Deck out;
         auto g = group(d);
@@ -110,6 +194,7 @@ struct Mentor::Studio {
         out.loop = value(g,"loop_enabled")>0;
         out.bass = value(eqGroup(g),"parameter1");
         out.position = value(g,"playposition");
+        if(track)mapTrack(d,out,track->getBeats());
         out.phase = value(g,"beat_distance");
         out.bpm = value(g,"bpm");
         if (out.practice>=0) {
@@ -217,12 +302,15 @@ struct Mentor::Studio {
         hint->setText(current().at(2).toString());
         hint->hide();
         tip->setVisible(!done);
-        const bool mixing=rule()=="left" || rule()=="middle" || rule()=="right";
+        const auto target=rule()=="ownLaunch" ? QString("playB") :
+                rule()=="ownTempo" ? QString("playA") : rule();
+        const bool mixing=rule()=="ownCue" || rule()=="ownHold" || rule()=="ownFinish" ||
+                rule()=="left" || rule()=="middle" || rule()=="right";
         fade->setStyleSheet(mixing && help->currentIndex()==0?"border:1px solid #68ebce;":"");
         confirm->setVisible(done || rule()=="check");
         confirm->setText(done?(index()+1<courses.size()?"Next lesson":"View progress"):"Checked");
         for (auto it=diagram.begin();it!=diagram.end();++it) {
-            const bool active = it.key().split(' ').contains(rule()) && help->currentIndex()==0;
+            const bool active = it.key().split(' ').contains(target) && help->currentIndex()==0;
             it.value()->setStyleSheet(active?"background:#6af5cc;color:#101722;":"");
         }
     }
@@ -301,6 +389,7 @@ struct Mentor::Studio {
             auto info=[](const dm::Deck& d){
                 return QString("%1 %2  %3").arg(d.play?"▶":"Ⅱ",d.name.left(15)).arg(d.bpm,0,'f',1);
             };
+            if(pages->currentIndex()==0)reflectControls(f);
             if(pages->currentIndex()==3)updateParty(f);
             if(pages->currentIndex()==1)plannerNote->setText(set->currentItem()?
                     adviceFor(set->currentItem(),f):"Choose a track to plan your transition.");
@@ -309,6 +398,8 @@ struct Mentor::Studio {
             QString msg;
             if (f.peak) msg="Peak detected · lower gain";
             else if (judge.missed) msg="Missed the phrase · pause B and cue it again";
+            else if (rule().startsWith("own") && rule()!="ownGrid" &&
+                    (f.a.sync || f.b.sync || f.a.loop || f.b.loop)) msg="Disable Sync and loops on both decks";
             else if ((rule()=="align" && (f.a.practice<0 || f.b.practice<0)) ||
                     (rule()=="phrase" && f.a.practice<0)) msg="Load the practice tracks to check timing";
             else if (help->currentIndex()!=2 && f.a.play && f.a.practice>=0)
@@ -345,6 +436,16 @@ struct Mentor::Studio {
             });
             jog->setStyleSheet("border-radius:18px;background:#273651;border:2px solid #506286;");
             jog->setMinimumHeight(42);
+            sections[d]=new QProgressBar;
+            sections[d]->setRange(0,32);
+            sections[d]->setAlignment(Qt::AlignCenter);
+            sections[d]->setAccessibleName(side+" phrase");
+            column->addWidget(sections[d]);
+            auto* beat=row(column);
+            anchor[d]=button(beat,"Mark 1",[this,d]{cueGrid(d,true);});
+            jump[d]=button(beat,"Go to 1",[this,d]{cueGrid(d,false);});
+            anchor[d]->setToolTip("Pause at a phrase start. Save the nearest analyzed beat as beat one.");
+            jump[d]->setToolTip("Cue the marked beat while paused.");
             auto* knobs=row(column);
             diagram["low"+side]=button(knobs,"LOW −",[this,g]{put(eqGroup(g),"parameter1",0);});
             diagram["bass"+side]=button(knobs,"12:00",[this,g]{put(eqGroup(g),"parameter1",1);});
@@ -440,6 +541,30 @@ struct Mentor::Studio {
     void progressTab(QVBoxLayout* layout) {
         auto* summary=label(layout);
         summary->setObjectName("accent");
+        auto* weekly=row(layout);
+        auto* week=new QLabel;
+        weekly->addWidget(week,1);
+        weekly->addWidget(new QLabel("Weekly goal"));
+        auto* days=new QSpinBox;
+        days->setObjectName("weeklyGoal");
+        days->setRange(1,7);
+        auto saved=query("SELECT days FROM goal WHERE id=1");
+        days->setValue(saved.next()?saved.value(0).toInt():3);
+        weekly->addWidget(days);
+        auto refresh=[this,days,week]{
+            const auto today=QDate::currentDate();
+            auto q=query("SELECT COUNT(DISTINCT date(completed,'localtime')) FROM progress "
+                         "WHERE date(completed,'localtime') BETWEEN ? AND ?",
+                         {today.addDays(1-today.dayOfWeek()).toString(Qt::ISODate),today.toString(Qt::ISODate)});
+            if(!q.next()) {week->setText("History unavailable");return;}
+            const int n=q.value(0).toInt();
+            week->setText(QString("Since Monday · %1 %2%3").arg(n).arg(n==1?"day":"days")
+                    .arg(n>=days->value()?" · Goal met":""));
+        };
+        QObject::connect(days,qOverload<int>(&QSpinBox::valueChanged),ui,[this,refresh](int value){
+            query("INSERT OR REPLACE INTO goal VALUES(1,?)",{value});
+            refresh();
+        });
         auto* exercises=new QListWidget;
         exercises->setObjectName("exerciseHistory");
         exercises->setAlternatingRowColors(true);
@@ -449,15 +574,17 @@ struct Mentor::Studio {
         });
         open->setObjectName("resumeExercise");
         QObject::connect(exercises,&QListWidget::itemActivated,open,[open]{open->click();});
-        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout](int page){
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this,exercises,summary,layout,refresh](int page){
             if (pages->widget(page)!=layout->parentWidget())return;
+            refresh();
             exercises->clear();
             int finished=0, next=-1;
             for(int id=0;id<courses.size();++id) {
                 auto q=query("SELECT count(*),date(max(completed),'localtime') FROM progress WHERE id=?",{id});
                 if(!q.next()){
                     summary->setText("Practice history unavailable");
-                    exercises->clear();
+                    refresh();
+            exercises->clear();
                     return;
                 }
                 const int count=q.value(0).toInt();
@@ -529,6 +656,16 @@ struct Mentor::Studio {
     }
 
     Studio(Mentor* window,std::shared_ptr<mixxx::CoreServices> services):ui(window),core(services) {
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Mix your own pair","stage":"4 · Your library","drill":true,"steps":[
+                ["ownGrid","Load two different local tracks in Set planner. Pause both and mark beat one on each.","Choose steady tempos within 8%. Seek to the start of a phrase in Mix. Mark 1 uses the nearest analyzed beat."],
+                ["ownCue","Turn off Sync and loops. Press Go to 1 on each deck, then move the crossfader left.","Keep both decks paused. The phrase bars show the selected starting beats."],
+                ["ownTempo","Play A. Match the two speeds with B’s tempo slider.","Use the DDJ-SB or Mix. Bring B within 0.25 BPM of A, then return with F9."],
+                ["ownLaunch","Start B on the next eight-bar boundary on A.","Press Play on B as A returns to bar one. If you miss, pause B and use Go to 1."],
+                ["ownHold","Centre the fader. Keep the kicks aligned for four seconds.","Use the jog rim for small corrections. If the gap keeps changing, match the tempos again."],
+                ["ownFinish","Fade fully right to finish on B.","Listen for competing basslines. Reduce A’s LOW as you bring B in."],
+                ["check","Did the handover sound clean? Confirm after listening.","Check the grids and your downbeat markers if the timing feedback disagrees with your ears."]
+            ]})").object());
         clock.start();
         ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
         ui->resize(480,660);
@@ -536,6 +673,9 @@ struct Mentor::Studio {
             QWidget{background:#101723;color:#e5efff;font-size:14px}
             QTabWidget::pane{border:0}
             QPushButton,QComboBox,QTabBar::tab{background:#22304a;padding:8px;border:1px solid #354561;border-radius:6px}
+            QProgressBar{background:#192637;border:1px solid #425372;padding:3px;font-size:12px}
+            QProgressBar::chunk{background:#21635f}
+            QPushButton[engaged="true"]{background:#195b56;border:1px solid #75f1d3;color:#efffff}
             QPushButton:disabled{color:#8894ab;background:#172234}
             QPushButton:hover,QComboBox:hover,QTabBar::tab:selected{background:#334767;color:#80ffdd}
             QPushButton:focus{border:1px solid #72e7c6}
@@ -563,7 +703,9 @@ struct Mentor::Studio {
         status=label(main,"F9 opens the coach from Mix. Pause decks before loading.");
         db.setDatabaseName(dir.filePath("mentor.sqlite"));
         if (!db.open()) status->setText(db.lastError().text());
+        query("CREATE TABLE IF NOT EXISTS downbeats(path TEXT PRIMARY KEY, seconds REAL)");
         query("CREATE TABLE IF NOT EXISTS timing(note TEXT, drill INTEGER)");
+        query("CREATE TABLE IF NOT EXISTS goal(id INTEGER PRIMARY KEY, days INTEGER)");
         query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
         query("CREATE TABLE IF NOT EXISTS events(stamp TEXT, note TEXT, ms INTEGER, recording TEXT)");
         query("CREATE TABLE IF NOT EXISTS playlist(path TEXT, energy INTEGER)");

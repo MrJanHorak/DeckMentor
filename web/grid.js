@@ -36,6 +36,14 @@ function editGrid(deck,at){
 function setupGrid(deck){
  const panel=deck.find('.gridPanel');
  const wave=panel.querySelector('canvas');
+ const find=panel.querySelector('.findBeat');
+ find.onclick=()=>{
+  if(deck.source || !deck.track?.file)return;
+  const at=suggestDownbeat(deck.buffer,deck.track.bpm);
+  if(at==null)return say('No clear repeating accent. Select a kick manually.');
+  deck.seek(at);
+  say('Possible beat one. Listen, then pause and select Set beat 1 to save.');
+ };
  const mark=panel.querySelector('.markBeat');
  const clear=panel.querySelector('.clearBeat');
  const text=panel.querySelector('output');
@@ -59,7 +67,7 @@ function setupGrid(deck){
   const state=[deck.version,Math.floor(time*30),at,track.bpm,!!deck.source].join('/');
   if(state===last)return;
   last=state;
-  mark.disabled=!!deck.source || !track.bpm;
+  find.disabled=mark.disabled=!!deck.source || !track.bpm;
   clear.disabled=!!deck.source || at==null;
   for(const button of panel.querySelectorAll('[data-move]')){
    const next=at+Number(button.dataset.move);

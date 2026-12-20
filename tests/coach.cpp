@@ -1,6 +1,7 @@
 #include "../src/coach.h"
 #include "../src/party.h"
 #include "../src/timing.h"
+#include "../src/phrases.h"
 #include <cassert>
 #include <iostream>
 int main(){
@@ -69,6 +70,43 @@ int main(){
     blend.b.practice=-1;
     run(0,3000);
     assert(!timing.finish());
+    dm::PhraseMap map{{0,.5,1,1.4,1.8},2,true};
+    assert(map.nearest(.82)==2 && map.nearest(2)==4);
+    assert(map.count(.5)==-1 && map.count(1)==0);
+    assert(std::abs(map.count(1.6)-1.5)<.001);
+    assert(dm::phraseText(32).startsWith("P2"));
+    assert(dm::phraseText(31.8).endsWith("Beat 4"));
+    {
+        dm::Frame f;
+        dm::Judge j;
+        f.a.path=f.b.path="song";
+        f.a.marked=f.b.marked=f.a.grid=f.b.grid=true;
+        assert(!j.pass("ownGrid",f,{},.1));
+        f.b.path="other";
+        assert(j.pass("ownGrid",f,{},.1));
+        f.fade=-1;
+        assert(j.pass("ownCue",f,{},.1));
+        f.a.play=true;
+        f.a.bpm=f.b.bpm=120;
+        assert(j.pass("ownTempo",f,{},.1));
+        f.b.play=true;
+        f.a.beats=30;
+        assert(!j.pass("ownLaunch",f,{},.1) && j.missed);
+        f.a.beats=32;
+        assert(!j.pass("ownLaunch",f,f,.1));
+        assert(j.pass("ownLaunch",f,{},.1));
+        f.fade=0;
+        for(int i=0;i<15;++i)assert(!j.pass("ownHold",f,f,.25));
+        f.b.beats=.2;
+        assert(!j.pass("ownHold",f,f,.25) && !j.held);
+        f.b.beats=.01;
+        for(int i=0;i<16;++i)j.pass("ownHold",f,f,.25);
+        assert(j.held==4);
+        f.fade=1;
+        assert(j.pass("ownFinish",f,f,.1));
+        f.b.sync=true;
+        assert(!j.pass("ownFinish",f,f,.1));
+    }
     dm::Judge judge;
     dm::Frame f, prev;
     auto pass=[&](QString rule){return judge.pass(rule,f,prev,.1);};

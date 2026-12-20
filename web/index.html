@@ -119,6 +119,8 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 <div id="review" hidden><h2>Transition review</h2><audio controls hidden></audio><a id="download" hidden>Save recording</a><p id="summary"></p><div id="blends"></div><details id="focus" hidden><summary></summary><small></small><div></div><p></p><button></button> <button class="clearScores">Clear trend</button></details>
 <details id="practice"><summary id="practiceSummary">Practice log</summary>
 <small id="storageNotice" hidden>Browser storage unavailable. Progress may be temporary.</small>
+<div class="row"><label>Days per week <select id="weeklyGoal" aria-label="Days per week"></select></label>
+<output id="weekCount" aria-live="polite"></output></div>
 <div id="practiceList"></div></details><details open><summary>Session timeline</summary><div id="history"></div></details></div><div id="party" hidden>
 <span class="tag">Time remaining</span>
 <div class="spread" id="clocks"><b id="remaining0">A</b><b id="remaining1">B</b></div>
@@ -157,12 +159,14 @@ dialog g:hover rect,dialog .selected rect{fill:#196859;stroke:var(--a)}dialog p{
 @tempo@
 @pads@
 @phrases@
+@downbeat@
 @grid@
 @timing@
 @timeline@
 @review@
 @openformat@
 @challenge@
+@effects@
 @progress@
 @party@
 @script@

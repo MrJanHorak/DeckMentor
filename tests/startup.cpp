@@ -2,6 +2,65 @@
 // Run with a temporary HOME, QT_QPA_PLATFORM=offscreen and --safe-mode.
 #include <QtWidgets>
 
+// Exercise Mixxx analysis on local paths, outside the verified practice library.
+static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) {
+    exercises->setCurrentRow(12);
+    w->findChild<QPushButton*>("resumeExercise")->click();
+    for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+        if(b->text().contains("▶"))b->click();
+    QTimer::singleShot(400,w,[w,tabs]{
+        tabs->setCurrentIndex(1);
+        auto* planner=tabs->currentWidget();
+        auto* list=planner->findChild<QListWidget*>();
+        for(int d=0;d<2;++d) {
+            auto* item=list->item(d);
+            const QString file=QDir::home().filePath(QString("Local%1.wav").arg(d));
+            if(!QFile::copy(list->item(0)->data(Qt::UserRole).toString(),file))qFatal("Could not copy test audio");
+            item->setData(Qt::UserRole,file);
+            list->setCurrentRow(d);
+            for(auto* b:planner->findChildren<QPushButton*>())
+                if(b->text()==(d?"Load B":"Load A"))b->click();
+        }
+        tabs->setCurrentIndex(0);
+        auto* timer=new QTimer(w);
+        QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w]{
+            const auto buttons=tabs->currentWidget()->findChildren<QPushButton*>();
+            int ready=0;
+            for(auto* b:buttons)if(b->text()=="Go to 1" && b->isEnabled())++ready;
+            if(ready==1){
+                for(auto* l:w->findChildren<QLabel*>()){
+                    if(!l->text().startsWith("STEP  4 / 7"))continue;
+                    qInfo()<<"DeckMentor local grid checks passed";
+                    timer->stop();
+                    QCoreApplication::exit(0);
+                    return;
+                }
+            }else if(ready==2){
+                for(auto* l:w->findChildren<QLabel*>()){
+                    if(!l->text().startsWith("STEP  2 / 7"))continue;
+                    for(auto* b:buttons)if(b->text()=="Go to 1")b->click();
+                    for(auto* b:buttons)
+                        if(b->text()=="Sync" && b->property("engaged").toBool())b->click();
+                    w->findChild<QSlider*>()->setValue(-100);
+                    return;
+                }
+                for(auto* l:w->findChildren<QLabel*>()){
+                    if(l->text().startsWith("STEP  3 / 7")){
+                        w->grab().save("native-local.png");
+                        for(auto* b:buttons)if(b->text().contains("▶")){b->click();break;}
+                        return;
+                    }
+                }
+            }else if(!ready){
+                int analyzed=0;
+                for(auto* b:buttons)if(b->text()=="Mark 1" && b->isEnabled())++analyzed;
+                if(analyzed==2)for(auto* b:buttons)if(b->text()=="Mark 1")b->click();
+            }
+        });
+        timer->start(200);
+    });
+}
+
 static void startupCheck() {
     if (qEnvironmentVariable("QT_QPA_PLATFORM")!="offscreen") return;
     auto* timer=new QTimer(qApp);
@@ -95,7 +154,15 @@ static void startupCheck() {
                                     qInfo()<<"DeckMentor party checks passed";
                                     tabs->setCurrentIndex(4);
                                     auto* exercises=w->findChild<QListWidget*>("exerciseHistory");
-                                    if(!exercises || exercises->count()<5 ||
+                                    auto* goal=w->findChild<QSpinBox*>("weeklyGoal");
+                                    if(!goal || goal->value()!=3) qFatal("Missing weekly goal");
+                                    goal->setValue(1);
+                                    bool met=false;
+                                    for(auto* label:tabs->currentWidget()->findChildren<QLabel*>())
+                                        met |= label->text().contains("1 day · Goal met");
+                                    if(!met) qFatal("Weekly goal failed");
+                                    if(!exercises || exercises->count()!=13 ||
+                                            !exercises->item(12)->text().contains("Mix your own pair") ||
                                             !exercises->item(3)->text().contains("1 completed"))
                                         qFatal("Completion was not recorded");
                                     w->grab().save("native-progress.png");
@@ -103,7 +170,7 @@ static void startupCheck() {
                                     w->findChild<QPushButton*>("resumeExercise")->click();
                                     if(tabs->currentIndex()!=0 || tabs->currentWidget()->findChild<QComboBox*>()->currentData().toInt()!=4)
                                         qFatal("Could not reopen drill");
-                                    QCoreApplication::exit(0);
+                                    checkLocalGrids(w,tabs,exercises);
                                 });
                             });
                             return;
@@ -128,7 +195,16 @@ static void startupCheck() {
                         case 6:fader->setValue(0);break;
                         case 7:click("LOW",0);break;
                         case 8:click("12:00",1);break;
-                        case 9:QTimer::singleShot(2300,fader,[fader]{fader->setValue(100);});break;
+                        case 9:{
+                            int playing=0;
+                            for(auto* b:buttons)
+                                if(b->text().contains("▶") && b->property("engaged").toBool())++playing;
+                            if(playing!=2)qFatal("Deck lights missing");
+                            auto bars=w->findChildren<QProgressBar*>();
+                            if(bars.size()!=2 || !bars.first()->format().contains("Bar"))qFatal("Phrase display missing");
+                            w->grab().save("native-live.png");
+                            }
+                            QTimer::singleShot(2300,fader,[fader]{fader->setValue(100);});break;
                         }
                         return;
                     }
