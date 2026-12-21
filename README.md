@@ -16,17 +16,23 @@ If you already have **DeckMentor.html**, open it in your browser and skip to [yo
 
 ### Try the native Windows x64 build
 
-Sign in to GitHub, open a successful [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml) and choose **DeckMentor-Windows-x64-development** under **Artifacts**. Downloads expire after seven days. This is an unsigned development build. Windows may display a security warning.
+Sign in to GitHub and open a successful [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml). Under **Artifacts**, choose **DeckMentor-Windows-Setup** for a per-user installer or **DeckMentor-Windows-x64-development** for a portable folder. Downloads expire after seven days. These are unsigned development builds, so Windows may display a security warning.
 
-Extract **all** files into a new folder. Launch **mixxx.exe** inside it. Keep the included libraries, controller mappings and skins together. DeckMentor uses the Mixxx executable name and its own settings folder. Start at low volume and follow [Native setup and use](#native-setup-and-use). The browser studio has its own Party mode, practice log and set planner. It does not share its saved metadata with the native app.
+For the portable build, extract **all** files into a new folder. Launch **mixxx.exe** inside it. Keep the included libraries, controller mappings and skins together. DeckMentor uses the Mixxx executable name and its own settings folder. Start at low volume and follow [Native setup and use](#native-setup-and-use). The browser studio has its own Party mode, practice log and set planner. It does not share its saved metadata with the native app.
 
 ### Try the native Apple silicon build
 
 The [macOS 15 ARM64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/mac-arm64.yml) passed compilation, coaching tests, signature and architecture checks, and a command-line launch. The executable targets Apple silicon, including M2–M5. Full graphical startup, live audio, and USB hardware still need testing.
 
-1. Sign in to GitHub and open a successful [Apple silicon build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/mac-arm64.yml). Under **Artifacts** download **DeckMentor-Apple-silicon-development**. Artifacts expire after seven days.
-2. Extract the downloaded archive, then open **DeckMentor-macOS-arm64.zip** in Finder. Move **DeckMentor.app** to Applications. This development build is ad-hoc signed and has no Apple notarization. Gatekeeper may block it. The offline studio is available if you cannot launch it.
+1. Sign in to GitHub and open a successful [Apple silicon build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/mac-arm64.yml). Under **Artifacts**, download **DeckMentor-Apple-silicon-DMG** or **DeckMentor-Apple-silicon-development**. Artifacts expire after seven days.
+2. For the DMG artifact, extract the GitHub archive, open the disk image and drag **DeckMentor.app** to Applications. For the development artifact, extract its archive and then open **DeckMentor-macOS-arm64.zip**. Move the app to Applications. This development build is ad-hoc signed and has no Apple notarization. Gatekeeper may block it. The offline studio is available if you cannot launch it.
 3. Start with low volume and the built-in speakers. Follow [Native setup and use](#native-setup-and-use) to load the practice pair and test the DDJ-SB. Check that cueing the muted deck is audible only in headphones before raising the master volume.
+
+### Try the native Intel Mac build
+
+The [Intel Mac workflow](https://github.com/MrJanHorak/DeckMentor/actions/workflows/mac-x64.yml) passed compilation, coaching tests, architecture and signature checks, and a command-line launch on a macOS 15 Intel runner. Full graphical startup, live audio and controller use remain to be checked.
+
+Download **DeckMentor-Intel-Mac-DMG** from a successful run. Extract the GitHub archive, open the disk image and drag the app to Applications. The build is ad-hoc signed and has no Apple notarization, so Gatekeeper may block it. Start with low volume and follow [Native setup and use](#native-setup-and-use).
 
 ### Build the offline studio from GitHub
 
@@ -53,6 +59,7 @@ Use **Progress** in the native app or **Review → Practice log** in the browser
 | Open format | Switch between 85 and 170 BPM and practise a one-beat cut. | Native stage 6, browser stage 4 |
 | Your library | Mark two songs, launch on a phrase and hold a manual blend. | Native stage 4, browser stage 5 |
 | EQ and effects | Create space for a lead with filtering, echo and a midrange cut. | Native stage 5, browser stage 6 |
+| 7 · Playing a set | Recover a missed phrase and listen to the handover. | Native |
 
 Set a weekly goal of one to seven days in **Progress** or **Review → Practice log**. Finish any exercise to count the day. Three completions on Tuesday still count as one day. The week starts on Monday in local time. The two editions store progress separately.
 
@@ -233,7 +240,7 @@ Install CMake, a C++20 compiler, Qt 6 with SQLite and the Mixxx build dependenci
 
 * **Windows x64** · Use a Visual Studio 2022 x64 Native Tools command prompt with CMake and Ninja. Run `call vendor\mixxx-2.5.7\tools\windows_buildenv.bat setup` to prepare the upstream dependencies, then `python tools/build.py -G Ninja` in the same prompt. Run the built mixxx.exe with the resource path below.
 * **Apple silicon (M1 and newer, including M2–M5)** · Use an ARM64 Python 3.12+, Xcode with the macOS SDK, CMake 3.31 and Ninja. Run `python3 tools/macos_arm64.py`. The helper verifies the 1.28 GB Mixxx dependency download, builds for ARM64 in a separate directory, runs the coaching tests and checks the installed bundle architecture, ad-hoc signature, controller mapping and version command. Some build tools in the upstream cross-build SDK may require Rosetta. The target app is ARM64. The local developer archive at `dist/DeckMentor-macOS-arm64.zip` has no Developer ID signature or notarization. This is an experimental build path. No specific Mac or controller combination has been hardware-tested.
-* **macOS Intel** · Install Xcode tools, CMake and Ninja. In bash run `source vendor/mixxx-2.5.7/tools/macos_buildenv.sh setup` then `python3 tools/build.py -G Ninja`.
+* **macOS Intel** · Use native x86_64 Python 3.12+, Xcode with the macOS SDK, CMake 3.31 and Ninja. Run `python3 tools/macos_x64.py`. It verifies the pinned Mixxx x64 dependency bundle, builds and runs the coaching tests, and checks the installed app architecture, ad-hoc signature, mapping and version command. The development ZIP is `dist/DeckMentor-macOS-x64.zip` and is not notarized.
 * **Linux** · See vendor/mixxx-2.5.7/tools/debian_buildenv.sh for dependencies. Run `python3 tools/build.py -G Ninja`.
 
 Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For development, launch the mixxx executable from the project root with `--resource-path vendor/mixxx-2.5.7/res/`. For a bundle use the executable inside Contents/MacOS. The regular Qt Widgets UI hosts the mentor. Use the default legacy UI, not a QML build. The overlay keeps Mixxx’s original library, deck, track analysis, effects, recording, shortcuts and controller manager. Engine Prime export and the optional external KeyFinder backend are disabled in the build helper.
@@ -252,9 +259,12 @@ Set CMAKE_BUILD_PARALLEL_LEVEL to limit concurrent compiler jobs. For developmen
 
 1. Choose **Practice → Mix your own pair**. Use **Set planner** to load two different local songs with steady tempos within about 8% of each other. Wait for Mixxx to analyse the beats.
 2. In **Mix**, pause on the first kick of an eight-bar phrase. Return with **F9** and press **Mark 1** on that deck. Repeat on the other deck. The coach saves the nearest grid beat by file path in the local profile. Mark again to replace it. This leaves the music file unchanged.
-3. While paused, press **Check +8** to jump eight bars ahead. Listen for the kick against the grid in Mix. If the beat drifts, correct the grid in Mixxx and check again. **Go to 1** returns to the saved marker. Check +8 is unavailable when fewer than eight bars of grid remain.
-4. Turn off Sync and loops. Click **Go to 1** on each paused deck and move the fader left. Play A and adjust B’s pitch to within 0.25 BPM. Keep the Guide open for the launch.
-5. Start B when A rolls from bar 8 to bar 1. If you miss, pause B and press **Go to 1** on B before the next boundary. Centre the fader and hold the beats together for four seconds. Fade right and check the result by ear.
+3. While paused, press **Check +8** to jump eight bars ahead. Listen for the kick against the grid in Mix. **Go to 1** returns to the saved marker. Check +8 is unavailable when fewer than eight bars of grid remain.
+4. If the grid is off, pause the track and choose **Edit A grid** or **Edit B grid** in the Guide. Align the closest beat to the playhead, move the grid earlier or later, or make small BPM adjustments. **Undo last grid adjustment** uses Mixxx’s undo history. Re-mark beat one and check later beats again. These controls edit Mixxx’s actual beat grid. Mixxx stores changes in its library and may write metadata to the music file if tag export is enabled. Back up your music and check your Mixxx metadata settings first.
+5. Turn off Sync and loops. Click **Go to 1** on each paused deck and move the fader left. Play A and adjust B’s pitch to within 0.25 BPM. Keep the Guide open for the launch.
+6. Start B when A rolls from bar 8 to bar 1. If you miss, pause B and press **Go to 1** on B before the next boundary. Centre the fader and hold the beats together for four seconds. Fade right and check the result by ear.
+
+![Native beat-grid editor](docs/native-grid-editor.png)
 
 The bars follow the analysed grid. They count groups of 32 beats from your marker and cannot identify a verse or chorus. Active Play, PFL, Sync and LOW buttons reflect Mixxx control values from the screen or controller.
 
@@ -278,7 +288,11 @@ Load the included pair with the standard A/B fader assignments. Play both with c
 
 ![Native timing review with a Sync-assisted blend and a suggested manual beatmatching drill](docs/native-score.png)
 
-Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks and personal tracks whose analysed grids have a saved beat-one marker. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts, loops and unmarked personal music. Personal scores are labelled “Marked personal grid”. Your marker confirms a starting beat, so check later beats by ear and correct the Mixxx grid if it drifts. It records Sync use and stores the latest result and timeline events in the native profile. Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
+Native scoring uses the [timing thresholds](#read-your-timing-score) above on verified practice tracks and personal tracks whose analysed grids have a saved beat-one marker. It estimates overlap from playback and mixer controls. Keep the default crossfader routing, since custom curves or routing can change what you hear. It skips wide tempo gaps, brief cuts, loops and unmarked personal music. Personal scores are labelled “Marked personal grid”. Your marker confirms a starting beat, so check later beats by ear and correct the Mixxx grid if it drifts. It records Sync use and stores the latest result and timeline events in the native profile. Open **Compare recent transitions** to see up to 12 newly scored blends with drift, offset, Sync use and grid source. Select an entry and choose **Cue selected recording on A** if the recording is available. Scores recorded before this comparison feature remain in the original Timeline summary.
+
+![Comparison of recent native transitions](docs/native-attempts.png)
+
+Recording is optional. With recording enabled, the timeline marks the longest continuous tempo drift or beat offset lasting at least one second. Stop recording, pause A, select that marker and use **Cue replay on A** to listen from five seconds before it. Three similar issues among the last four scored blends take priority in the drill suggestion.
 
 ### Use the native Party and Progress tabs
 
@@ -290,13 +304,19 @@ With one deck playing, choose Hold, Build or Ease off and press **Suggest track*
 
 The countdown accounts for tempo changes. Yellow text and an exclamation mark warn at 20 seconds remaining. An active loop replaces the time with **Loop**. The coach compares the selected track with deck A, or uses B when only B is playing. With both decks playing, selecting A compares it against B. Once the target is loaded the coach uses the live tempo gap.
 
+Missing files are labelled **Missing** when you open Set planner or Party. To reconnect several missing files in one folder, choose **Find missing in folder**. Review the preview before confirming. Matching uses filenames only, searches the selected folder without subfolders and skips ambiguous names. It does not check audio contents.
+
 If a set file has moved, select its entry in **Set planner** and choose **Relink selected file**. Choose the file at its new location. Its position and energy rating stay in the set. The music file is not changed. Load it and check its analysis and beat-one marker, which is stored by file path.
 
 Local songs need to be loaded onto a deck in the current session for the coach to see Mixxx's available BPM and key. Let analysis finish first. Key advice uses original track keys. Check by ear when using pitch adjustments.
 
-In **Progress**, the suggested exercise starts with your first unfinished foundation. Once those are complete, three similar timing problems in recent scored blends suggest the matching correction drill. Otherwise it suggests the first unfinished exercise. Select **Start** to open it, or choose any lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson, so its total is 12 exercises.
+In **Progress**, the suggested exercise starts with your first unfinished foundation. Once those are complete, three similar timing problems in recent scored blends suggest the matching correction drill. Otherwise it suggests the first unfinished exercise. Select **Start** to open it, or choose any lesson or drill and select **Practise selected**. The list shows completion counts and the most recent local date from the native profile. **Try next** marks the first unfinished exercise. The desktop includes a Sound check lesson and a phrase-recovery exercise.
 
 ![Native Progress panel after one completed transition](docs/native-progress.png)
+
+## Preparing a release
+
+[Release preparation](docs/RELEASING.md) explains how to stage versioned build artifacts, checksums and the matching source archive. Signing, notarization and publication are separate steps.
 
 ## Development and checks
 
@@ -313,4 +333,4 @@ DeckMentor code, lessons and original synthesized practice tracks are distribute
 
 The Linux Qt test uses a second executable built by linking tests/startup.cpp alongside the native objects. For a local test build only, add `target_sources(mixxx PRIVATE "${DM_ROOT}/tests/startup.cpp")` just after the overlay's Qt6::Sql link line in the generated vendor CMakeLists.txt. Use a separate build folder. Set QT_QPA_PLATFORM=offscreen and DM_SMOKE_DIR to a fresh temporary directory. Run in English with --safe-mode, --settings-path pointing to that directory and the absolute resource directory. The standalone compile also needs Qt Widgets, QML and XML headers. Set a 60-second external timeout. The test dismisses the first-launch prompts, loads the practice pair, exercises the nine on-screen steps, saves native-preview.png and exits. Check the temporary profile's mixxx.log for “DeckMentor transition complete” and the progress table in mentor.sqlite. Keep this test object out of distribution builds.
 
-The Linux integration check loaded the practice pair, completed a nine-step blend, checked the timing score and drill button, advanced from Learn to Practice, verified both Party load guards, advanced the shared queue, checked live tempo and harmonic advice, checked the active controls, changed the weekly goal and reopened a drill from Progress. It also analysed two local copies of the same WAV, saved their beat markers, checked the eight-bar jump and reached the launch step with matching tempos. A separate interactive Linux desktop check relinked a copied file and verified the saved path and energy. Missed launches and phase drift are covered by simulated deck tests. It passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. Intel Mac builds are unverified. The Apple silicon build passed the checks described above.
+The Linux integration check loaded the practice pair, completed a nine-step blend, checked the timing score and drill button, advanced from Learn to Practice, verified both Party load guards, advanced the shared queue, checked live tempo and harmonic advice, checked the active controls, changed the weekly goal and reopened a drill from Progress. It also analysed two local copies of the same WAV, saved their beat markers, checked the eight-bar jump and reached the launch step with matching tempos. A separate interactive Linux desktop check relinked a copied file and verified the saved path and energy. Missed launches and phase drift are covered by simulated deck tests. It passed with no USB devices and a software audio clock. The headless session logged platform and GLib warnings and a Mixxx scanner database warning during shutdown. No physical audio or real MIDI hardware was tested. The [Windows x64 build](https://github.com/MrJanHorak/DeckMentor/actions/workflows/windows.yml) passed coaching tests, checks for the DDJ-SB mapping and Qt plugins, and an installed version command on Windows Server 2022. Full Windows GUI and audio tests remain outstanding. The Intel Mac and Apple silicon builds passed the checks described above. Full Mac GUI and audio checks remain outstanding.

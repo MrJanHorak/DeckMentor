@@ -26,7 +26,7 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
         list->setCurrentRow(0);
         tabs->setCurrentIndex(0);
         auto* timer=new QTimer(w);
-        QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w]{
+        QObject::connect(timer,&QTimer::timeout,w,[timer,tabs,w,edited=false]() mutable {
             const auto buttons=tabs->currentWidget()->findChildren<QPushButton*>();
             int ready=0;
             for(auto* b:buttons)if(b->text()=="Go to 1" && b->isEnabled())++ready;
@@ -70,6 +70,29 @@ static void checkLocalGrids(QWidget* w,QTabWidget* tabs,QListWidget* exercises) 
             }else if(ready==2){
                 for(auto* l:w->findChildren<QLabel*>()){
                     if(!l->text().startsWith("STEP  2 / 7"))continue;
+                    if(!edited){
+                        edited=true;
+                        timer->stop();
+                        QTimer::singleShot(150,w,[]{
+                            auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                            if(!dialog || !dialog->windowTitle().startsWith("Adjust beat grid"))qFatal("Grid editor missing");
+                            for(auto* b:dialog->findChildren<QPushButton*>())if(b->text()=="Earlier")b->click();
+                            bool changed=false;
+                            for(auto* label:dialog->findChildren<QLabel*>())
+                                changed |= label->text().startsWith("Grid updated");
+                            if(!changed)qFatal("Grid adjustment failed");
+                            dialog->grab().save("native-grid-editor.png");
+                            for(auto* b:dialog->findChildren<QPushButton*>())if(b->text()=="Undo last grid adjustment")b->click();
+                            bool undone=false;
+                            for(auto* label:dialog->findChildren<QLabel*>())
+                                undone |= label->text().startsWith("Grid updated");
+                            if(!undone)qFatal("Grid undo failed");
+                            dialog->accept();
+                        });
+                        for(auto* b:buttons)if(b->text()=="Edit A grid")b->click();
+                        timer->start();
+                        return;
+                    }
                     bool checked=false;
                     for(auto* b:buttons){
                         if(b->text()=="Check +8" && b->isEnabled()){
@@ -180,6 +203,23 @@ static void startupCheck() {
                                 if(l->text().contains("% in time"))scored=true;
                             if(!scored)qFatal("Practice timing score missing");
                             w->grab().save("native-score.png");
+                            timer->stop();
+                            QTimer::singleShot(150,w,[]{
+                                auto* dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                                auto* attempts=dialog?dialog->findChild<QListWidget*>("attemptList"):nullptr;
+                                if(!attempts || attempts->count()!=1 || !attempts->item(0)->text().contains("% in time"))
+                                    qFatal("Recent transition comparison missing");
+                                for(auto* b:dialog->findChildren<QPushButton*>())
+                                    if(b->text()=="Cue selected recording on A")b->click();
+                                auto* feedback=dialog->findChild<QLabel*>("attemptFeedback");
+                                if(!feedback || !feedback->text().startsWith("Recording unavailable"))
+                                    qFatal("Missing replay guidance");
+                                dialog->grab().save("native-attempts.png");
+                                dialog->accept();
+                            });
+                            for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
+                                if(b->text()=="Compare recent transitions")b->click();
+                            timer->start();
                             for(auto* b:tabs->currentWidget()->findChildren<QPushButton*>())
                                 if(b->text().startsWith("Practise ·"))b->click();
                             if(tabs->currentIndex()!=0)qFatal("Suggested exercise did not open");
@@ -221,7 +261,7 @@ static void startupCheck() {
                                     for(auto* label:tabs->currentWidget()->findChildren<QLabel*>())
                                         met |= label->text().contains("1 day · Goal met");
                                     if(!met) qFatal("Weekly goal failed");
-                                    if(!exercises || exercises->count()!=17 ||
+                                    if(!exercises || exercises->count()!=18 ||
                                             !exercises->item(12)->text().contains("Mix your own pair") ||
                                             !exercises->item(3)->text().contains("1 completed"))
                                         qFatal("Completion was not recorded");

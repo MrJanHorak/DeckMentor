@@ -10,6 +10,8 @@ on:
       - 'tests/*.js'
       - 'tests/web.py'
       - 'tests/package.py'
+      - 'tests/release.py'
+      - 'tools/release_stage.py'
       - 'tests/content.py'
       - 'content/**'
       - 'docs/**'
@@ -37,6 +39,7 @@ jobs:
           python tools/pack.py
           python tests/content.py
           python tests/package.py
+          python tests/release.py
           node tests/harmony.js
           node tests/tempo.js
           node tests/downbeat.js

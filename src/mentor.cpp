@@ -161,6 +161,55 @@ struct Mentor::Studio {
         put(group(d),"playposition",*target/current.duration);
         status->setText("Eight bars from beat one. Listen for the kick on the grid. If it drifts, correct the beat grid in Mix.");
     }
+    void editGrid(int d) {
+        const auto initial=deck(d);
+        if(initial.practice>=0 || !initial.grid || initial.play || initial.path.isEmpty()){
+            status->setText("Load a personal track with an analysed grid and pause it first.");
+            return;
+        }
+        const auto other=deck(1-d);
+        if(other.path==initial.path && other.play){
+            status->setText("Pause the same track on both decks before editing its grid.");
+            return;
+        }
+        QDialog dialog(ui);
+        dialog.setWindowTitle("Adjust beat grid · "+initial.name);
+        auto* layout=new QVBoxLayout(&dialog);
+        label(layout,"These controls edit Mixxx's beat grid for this track. Mixxx stores the grid in its library and may write metadata to the file if tag export is enabled. Back up your music first.");
+        label(layout,"Pause at a kick and align the nearest beat. Check again eight bars later. If it drifts, adjust BPM in small steps. Re-mark beat one after editing.");
+        auto* feedback=label(layout,"Choose an adjustment. Undo uses Mixxx's grid history.");
+        auto apply=[this,d,initial,feedback](const QString& key){
+            const auto current=deck(d);
+            const auto other=deck(1-d);
+            if(current.path!=initial.path || current.play || (other.path==current.path && other.play)){
+                feedback->setText("The track changed or is playing. Close this window and pause before editing.");
+                return;
+            }
+            auto player=core->getPlayerManager()->getPlayer(group(d));
+            auto track=player?player->getLoadedTrack():nullptr;
+            if(!track || !track->getBeats()){feedback->setText("No analysed beat grid available.");return;}
+            const auto before=track->getBeats();
+            put(group(d),key,1);
+            put(group(d),key,0);
+            const auto after=track->getBeats();
+            if(before==after){
+                feedback->setText("No change. The grid may be locked or this adjustment may not be supported.");
+                return;
+            }
+            for(auto& grid:grids)if(grid.path==initial.path)grid.path.clear();
+            feedback->setText("Grid updated in Mixxx. Check the result and re-mark beat one.");
+        };
+        button(layout,"Align nearest beat to playhead",[apply]{apply("beats_translate_curpos");});
+        auto* shift=row(layout);
+        button(shift,"Earlier",[apply]{apply("beats_translate_earlier");});
+        button(shift,"Later",[apply]{apply("beats_translate_later");});
+        auto* tempo=row(layout);
+        button(tempo,"BPM slightly slower",[apply]{apply("beats_adjust_slower");});
+        button(tempo,"BPM slightly faster",[apply]{apply("beats_adjust_faster");});
+        button(layout,"Undo last grid adjustment",[apply]{apply("beats_undo_adjustment");});
+        button(layout,"Close",[&dialog]{dialog.accept();});
+        dialog.exec();
+    }
     void reflectControls(const dm::Frame& frame) {
         for(int d=0;d<2;++d){
             const auto& state=d?frame.b:frame.a;
@@ -247,6 +296,8 @@ struct Mentor::Studio {
         const qint64 at=recording.isEmpty()?-1:qMax(qint64(0),r.start-started);
         query("INSERT INTO events VALUES(datetime('now','localtime'),?,?,?)",{note,at,recording});
         query("INSERT OR REPLACE INTO timing(rowid,note,drill) VALUES(1,?,?)",{note,r.drill()});
+        query("INSERT INTO attempts VALUES(datetime('now','localtime'),?,?,?,?,?,?,?)",
+              {r.score(),r.percent(r.drift),r.percent(r.offset),r.sync?1:0,r.personal?1:0,recording,at});
         query("INSERT INTO recent VALUES(?)",{r.pattern()});
         query("DELETE FROM recent WHERE rowid NOT IN (SELECT rowid FROM recent ORDER BY rowid DESC LIMIT 4)");
         if(at>=0 && r.longest>=1000){
@@ -286,6 +337,44 @@ struct Mentor::Studio {
             item->setData(Qt::UserRole+1,t);
         }
     }
+    void compareAttempts() {
+        QDialog dialog(ui);
+        dialog.setWindowTitle("Compare recent transitions");
+        dialog.resize(520,420);
+        auto* layout=new QVBoxLayout(&dialog);
+        label(layout,"Recent scored blends · Newest first. Each score is the share of the overlap with the beats aligned. Listen back for phrasing and sound.");
+        auto* list=new QListWidget;
+        list->setObjectName("attemptList");
+        layout->addWidget(list);
+        auto q=query("SELECT stamp,score,drift,offset,sync,personal,recording,ms FROM attempts ORDER BY rowid DESC LIMIT 12");
+        while(q.next()){
+            const auto text=QString("%1   ·   %2% in time\n%3% drift  ·  %4% offset  ·  %5%6")
+                    .arg(q.value(0).toString()).arg(q.value(1).toInt()).arg(q.value(2).toInt())
+                    .arg(q.value(3).toInt()).arg(q.value(4).toBool()?"Sync":"Manual")
+                    .arg(q.value(5).toBool()?"  ·  Personal grid":"  ·  Practice");
+            auto* item=new QListWidgetItem(text,list);
+            item->setData(Qt::UserRole,q.value(6));
+            item->setData(Qt::UserRole+1,q.value(7).toLongLong()/1000);
+        }
+        if(!list->count())label(layout,"No new scored blends yet. Earlier summary scores remain in Timeline.");
+        else list->setCurrentRow(0);
+        auto* replayFeedback=label(layout,"Select an attempt with a recording to cue it on A.");
+        replayFeedback->setObjectName("attemptFeedback");
+        button(layout,"Cue selected recording on A",[this,list,&dialog,replayFeedback]{
+            auto* item=list->currentItem();
+            if(!item)return;
+            const auto path=item->data(Qt::UserRole).toString();
+            if(path.isEmpty() || !QFileInfo(path).isFile() || prev.recording || value(group(0),"play")>0){
+                replayFeedback->setText("Recording unavailable or A is playing. Stop recording, pause A and check the file.");
+                return;
+            }
+            const int seconds=item->data(Qt::UserRole+1).toInt();
+            dialog.accept();
+            cueReplay(path,seconds);
+        });
+        button(layout,"Close",[&dialog]{dialog.accept();});
+        dialog.exec();
+    }
     void load(QString path, int d) {
         if (path.isEmpty()) return;
         if (value(group(d),"play")>0 || !QFileInfo::exists(path) || path==recording) {
@@ -297,14 +386,15 @@ struct Mentor::Studio {
     }
     void replay() {
         auto* item=timeline->currentItem();
-        if (!item) return;
-        auto path=item->data(Qt::UserRole).toString();
-        if (path.isEmpty() || prev.recording || value(group(0),"play")>0) {
-            status->setText("Choose a recorded marker, stop recording and pause A first.");
+        if(item)cueReplay(item->data(Qt::UserRole).toString(),item->data(Qt::UserRole+1).toInt());
+    }
+    void cueReplay(const QString& path,int eventSeconds) {
+        if (path.isEmpty() || !QFileInfo(path).isFile() || prev.recording || value(group(0),"play")>0) {
+            status->setText("Choose an available recorded marker, stop recording and pause A first.");
             return;
         }
         load(path,0);
-        const int seconds=qMax(0,item->data(Qt::UserRole+1).toInt()-5);
+        const int seconds=qMax(0,eventSeconds-5);
         auto* waiter=new QTimer(ui);
         QObject::connect(waiter,&QTimer::timeout,ui,[this,path,seconds,waiter,tries=0]() mutable {
             auto p=core->getPlayerManager()->getPlayer(group(0));
@@ -313,6 +403,7 @@ struct Mentor::Studio {
                 put(group(0),"playposition",seconds/t->getDuration());
                 status->setText("Press Play on A to listen from five seconds before the event.");
             } else if (++tries<50) return;
+            else status->setText("Could not cue the recording. Check the file and try again.");
             waiter->stop();
             waiter->deleteLater();
         });
@@ -497,6 +588,8 @@ struct Mentor::Studio {
             diagram["sync"+side]=button(pads,"Sync",[this,g]{put(g,"sync_enabled",!value(g,"sync_enabled"));});
             diagram["play"+side+(d?" phrase":" count")]=button(pads,"▶  Ⅱ",[this,g]{put(g,"play",!value(g,"play"));});
         }
+        auto* editing=row(layout);
+        for(int d=0;d<2;++d)button(editing,d?"Edit B grid":"Edit A grid",[this,d]{editGrid(d);});
         fade->setRange(-100,100);
         fade->setAccessibleName("Crossfader");
         auto* strip=row(layout);
@@ -730,7 +823,8 @@ struct Mentor::Studio {
         for(int d=0;d<2;d++) button(actions,d?"Load B":"Load A",[this,d]{
             if(set->currentItem()) load(set->currentItem()->data(Qt::UserRole).toString(),d);
         });
-        auto* replace=button(layout,"Relink selected file",[this]{
+        auto* repairs=row(layout);
+        auto* replace=button(repairs,"Relink selected file",[this]{
             auto* item=set->currentItem();
             if(!item){status->setText("Select a track in the set first.");return;}
             const auto file=QFileDialog::getOpenFileName(ui,"Relink music",{},
@@ -749,6 +843,36 @@ struct Mentor::Studio {
             status->setText("Set entry updated. Load the file and check its analysed grid and beat-one marker.");
         });
         replace->setObjectName("relinkTrack");
+        button(repairs,"Find missing in folder",[this]{
+            const auto folder=QFileDialog::getExistingDirectory(ui,"Find missing tracks in folder");
+            if(folder.isEmpty())return;
+            QStringList paths;
+            for(int i=0;i<set->count();++i)paths.append(set->item(i)->data(Qt::UserRole).toString());
+            const auto matches=dm::matchMissing(paths,QDir(folder));
+            if(matches.isEmpty()){status->setText("No unambiguous filename matches in that folder.");return;}
+            QStringList preview;
+            for(const auto& match:matches)
+                preview.append(QFileInfo(paths.at(match.row)).fileName()+" → "+match.path);
+            const auto result=QMessageBox::question(ui,"Relink missing tracks",
+                    QString("Match by filename only. Check that these are the correct files:\n\n%1\n\nRelink %2 entries?")
+                    .arg(preview.join("\n")).arg(matches.size()),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel);
+            if(result!=QMessageBox::Yes)return;
+            for(const auto& match:matches){
+                auto* item=set->item(match.row);
+                item->setData(Qt::UserRole,match.path);
+                rate(item,item->data(Qt::UserRole+1).toInt());
+            }
+            if(!saveSet()){
+                for(const auto& match:matches){
+                    auto* item=set->item(match.row);
+                    item->setData(Qt::UserRole,paths.at(match.row));
+                    rate(item,item->data(Qt::UserRole+1).toInt());
+                }
+                status->setText("Could not save the set. Original entries restored.");
+                return;
+            }
+            status->setText(QString("Relinked %1 entries. Load each track and check its grid.").arg(matches.size()));
+        });
         button(actions,"Remove",[this]{delete set->takeItem(set->currentRow());saveSet();});
         plannerNote=label(layout);
         QObject::connect(set,&QListWidget::itemDoubleClicked,ui,[this](QListWidgetItem* item){
@@ -762,7 +886,8 @@ struct Mentor::Studio {
     }
     void rate(QListWidgetItem* item,int e) {
         item->setData(Qt::UserRole+1,e);
-        item->setText(QString::number(e)+"    "+QFileInfo(item->data(Qt::UserRole).toString()).completeBaseName());
+        const QFileInfo file(item->data(Qt::UserRole).toString());
+        item->setText(QString::number(e)+"    "+file.completeBaseName()+(file.isFile()?"":"  ·  Missing"));
     }
     void add(QString path,int e,bool save=true) {
         auto* item=new QListWidgetItem(set);
@@ -829,6 +954,17 @@ struct Mentor::Studio {
                 ["openCutCut","Start B at the next eight-bar boundary and move the crossfader fully right within one incoming beat.","Keep the fader left until B starts. If you miss, pause B and press Cue before retrying."],
                 ["check","Did B replace A cleanly on the downbeat? Confirm after listening.","Record another attempt and compare it. A cut can work without overlapping the two tempos."]
             ]})").object());
+        courses.append(QJsonDocument::fromJson(R"({
+            "name":"Recover a late phrase","stage":"7 · Playing a set","drill":true,"steps":[
+                ["left","Pause both decks, load the practice pair and move the crossfader left.","Keep A audible and B ready in headphones."],
+                ["playA","Start A. Count an eight-bar phrase.","Listen for the fill before the next phrase."],
+                ["pflB","Enable headphone cue on B and find its first beat.","Preview B without bringing it into the audience mix."],
+                ["check","Imagine you missed the phrase. Keep A playing and cue B again.","Wait for the next phrase rather than rushing. Confirm when B is ready."],
+                ["phrase","Start B on A’s next eight-bar boundary.","If you miss the boundary, pause B and cue it again."],
+                ["middle","Blend to centre and listen for the kicks.","Nudge gently or fade back to A if the beats separate."],
+                ["right","Finish on B when the transition feels steady.","Listen back to the recovery if you recorded it."],
+                ["check","Did the recovery preserve the flow? Confirm after listening.","Try again without looking at the phrase display."]
+            ]})").object());
         clock.start();
         ui->setWindowTitle("DeckMentor   /   Pioneer DDJ-SB");
         ui->resize(480,660);
@@ -869,6 +1005,7 @@ struct Mentor::Studio {
         query("CREATE TABLE IF NOT EXISTS downbeats(path TEXT PRIMARY KEY, seconds REAL)");
         query("CREATE TABLE IF NOT EXISTS recent(drill INTEGER)");
         query("CREATE TABLE IF NOT EXISTS timing(note TEXT, drill INTEGER)");
+        query("CREATE TABLE IF NOT EXISTS attempts(stamp TEXT, score INTEGER, drift INTEGER, offset INTEGER, sync INTEGER, personal INTEGER, recording TEXT, ms INTEGER)");
         query("CREATE TABLE IF NOT EXISTS goal(id INTEGER PRIMARY KEY, days INTEGER)");
         query("CREATE TABLE IF NOT EXISTS progress(id INTEGER, completed TEXT)");
         query("CREATE TABLE IF NOT EXISTS events(stamp TEXT, note TEXT, ms INTEGER, recording TEXT)");
@@ -927,6 +1064,7 @@ struct Mentor::Studio {
         suggested=button(history,"Practise",[this]{
             openExercise(suggestedId);
         });
+        button(history,"Compare recent transitions",[this]{compareAttempts();});
         label(history,"Latest events • Choose a recording marker to revisit it.");
         timeline->setAlternatingRowColors(true);
         timeline->setWordWrap(true);
@@ -960,7 +1098,13 @@ struct Mentor::Studio {
             checkPrompt->setText(enabled?"Waiting for input…":"Enable isolation to start.");
         });
         QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int){isolate->setChecked(false);});
-        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){if(i==2)review();});
+        QObject::connect(pages,&QTabWidget::currentChanged,ui,[this](int i){
+            if(i==2)review();
+            if(i==1 || i==3)for(int row=0;row<set->count();++row){
+                auto* item=set->item(row);
+                rate(item,item->data(Qt::UserRole+1).toInt());
+            }
+        });
         QObject::connect(course,&QComboBox::currentIndexChanged,ui,[this]{reset();});
         QObject::connect(help,&QComboBox::currentIndexChanged,ui,[this](int i){
             if(i==3) {ui->hide();help->setCurrentIndex(0);}
